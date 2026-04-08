@@ -13,7 +13,7 @@ import {
 
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
 
   // (time value is derived where needed)
 
@@ -92,7 +92,13 @@ export const MyComposition: React.FC = () => {
   });
 
   const floatT = Math.max(0, layoutFrame) / fps;
-  const drift = Math.sin(floatT * 0.7) * 2;
+
+  // Keep the whole layout inside 1280x720 reliably
+  const padX = 28;
+  const padY = 22;
+  const designW = 1080;
+  const designH = 640;
+  const layoutScale = Math.min(1, (width - padX * 2) / designW, (height - padY * 2) / designH);
 
   const cardStyleBase: React.CSSProperties = {
     background: "rgba(10, 10, 10, 0.40)",
@@ -224,112 +230,22 @@ export const MyComposition: React.FC = () => {
       <Sequence from={layoutStart} durationInFrames={layoutDuration}>
         <AbsoluteFill
           style={{
-            padding: "56px 56px",
+            padding: `${padY}px ${padX}px`,
             opacity: layoutOpacity,
           }}
         >
           <div
             style={{
-              width: "min(1180px, 100%)",
+              width: "min(1120px, 100%)",
               height: "100%",
               margin: "0 auto",
+              position: "relative",
               display: "grid",
-              gridTemplateColumns: "260px 1fr 260px",
-              gap: 26,
-              alignItems: "center",
+              placeItems: "center",
+              transform: `scale(${layoutScale})`,
+              transformOrigin: "50% 50%",
             }}
           >
-            {/* Left column (2 cards) */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              {[
-                { file: "2.jpg", kicker: "[ FABRIC_PRESERVATION ]", title: "Item Two", price: "$—" },
-                { file: "3.jpg", kicker: "[ ATELIER_GRADE ]", title: "Item Three", price: "$—" },
-              ].map((it, idx) => {
-                const local = Math.max(0, layoutFrame - idx * 6);
-                const p = spring({
-                  frame: local,
-                  fps,
-                  config: { damping: 20, mass: 0.9, stiffness: 120 },
-                });
-                const y = interpolate(p, [0, 1], [18, 0]);
-                const o = interpolate(local, [0, 12], [0, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                });
-                return (
-                  <div
-                    key={it.file}
-                    style={{
-                      ...cardStyleBase,
-                      padding: 14,
-                      opacity: o,
-                      transform: `translate3d(0, ${y + drift}px, 0)`,
-                    }}
-                  >
-                    <div
-                      style={{
-                        height: 160,
-                        borderRadius: 12,
-                        overflow: "hidden",
-                        background: "rgba(255,255,255,0.02)",
-                        border: "1px solid rgba(255,255,255,0.06)",
-                      }}
-                    >
-                      <Img
-                        src={staticFile(it.file)}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          filter: "grayscale(1)",
-                          opacity: 0.9,
-                          display: "block",
-                        }}
-                      />
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12, gap: 10 }}>
-                      <div>
-                        <div
-                          style={{
-                            fontFamily:
-                              'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-                            fontSize: 9,
-                            letterSpacing: "0.14em",
-                            color: "rgba(191,161,95,0.70)",
-                            marginBottom: 4,
-                          }}
-                        >
-                          {it.kicker}
-                        </div>
-                        <div
-                          style={{
-                            fontFamily:
-                              'var(--ktly-font-serif, ui-serif), Georgia, "Times New Roman", serif',
-                            fontStyle: "italic",
-                            fontSize: 18,
-                            color: "rgba(242,240,233,0.95)",
-                          }}
-                        >
-                          {it.title}
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          fontFamily:
-                            'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-                          fontSize: 12,
-                          color: "rgba(191,161,95,0.90)",
-                          alignSelf: "flex-end",
-                        }}
-                      >
-                        {it.price}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
             {/* Center portrait */}
             <div
               style={{
@@ -355,7 +271,7 @@ export const MyComposition: React.FC = () => {
                   <div
                     style={{
                       position: "relative",
-                      width: "min(420px, 100%)",
+                      width: "min(340px, 100%)",
                       opacity: o,
                       transform: `translate3d(0, ${y}px, 0) scale(${s})`,
                     }}
@@ -439,45 +355,107 @@ export const MyComposition: React.FC = () => {
               })()}
             </div>
 
-            {/* Right column (3 cards) */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              {[
-                { file: "4.jpg", kicker: "[ MAPPING_ACTIVE ]", title: "Item Four", price: "$—", highlight: true },
-                { file: "5.jpg", kicker: "[ ERGONOMIC_FLOW ]", title: "Item Five", price: "$—" },
-                { file: "6.jpg", kicker: "[ ALTERNATIVE_OPTION ]", title: "Item Six", price: "$—" },
-              ].map((it, idx) => {
-                const local = Math.max(0, layoutFrame - (10 + idx * 6));
-                const p = spring({
-                  frame: local,
-                  fps,
-                  config: { damping: 20, mass: 0.9, stiffness: 120 },
-                });
-                const y = interpolate(p, [0, 1], [18, 0]);
-                const o = interpolate(local, [0, 12], [0, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                });
-                return (
+            {/* Floating side cards (asymmetric placement) */}
+            {[
+              {
+                file: "2.jpg",
+                kicker: "[ FABRIC_PRESERVATION ]",
+                title: "Item Two",
+                price: "$—",
+                x: -430,
+                y: -145,
+                delay: 0,
+                highlight: false,
+              },
+              {
+                file: "3.jpg",
+                kicker: "[ ATELIER_GRADE ]",
+                title: "Item Three",
+                price: "$—",
+                x: -455,
+                y: 90,
+                delay: 6,
+                highlight: false,
+              },
+              {
+                file: "4.jpg",
+                kicker: "[ MAPPING_ACTIVE ]",
+                title: "Item Four",
+                price: "$—",
+                x: 435,
+                y: -215,
+                delay: 10,
+                highlight: true,
+              },
+              {
+                file: "5.jpg",
+                kicker: "[ ERGONOMIC_FLOW ]",
+                title: "Item Five",
+                price: "$—",
+                x: 420,
+                y: 0,
+                delay: 14,
+                highlight: false,
+              },
+              {
+                file: "6.jpg",
+                kicker: "[ ALTERNATIVE_OPTION ]",
+                title: "Item Six",
+                price: "$—",
+                x: 450,
+                y: 220,
+                delay: 18,
+                highlight: false,
+              },
+            ].map((it) => {
+              const local = Math.max(0, layoutFrame - it.delay);
+              const p = spring({
+                frame: local,
+                fps,
+                config: { damping: 20, mass: 0.9, stiffness: 120 },
+              });
+              const inY = interpolate(p, [0, 1], [22, 0]);
+              const inO = interpolate(local, [0, 12], [0, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              });
+              const wobble = Math.sin(floatT * 0.9 + it.delay) * 2.2;
+
+              return (
+                <div
+                  key={it.file}
+                  style={{
+                    ...cardStyleBase,
+                    position: "absolute",
+                    width: 166,
+                    padding: 10,
+                    borderColor: it.highlight ? "rgba(191, 161, 95, 0.40)" : "rgba(217, 119, 6, 0.20)",
+                    boxShadow: it.highlight
+                      ? "0 0 0 1px rgba(191,161,95,0.18) inset, 0 4px 24px rgba(0,0,0,0.25), 0 0 28px rgba(191,161,95,0.10)"
+                      : cardStyleBase.boxShadow,
+                    opacity: inO,
+                    transform: `translate3d(${it.x}px, ${it.y + inY + wobble}px, 0)`,
+                  }}
+                >
                   <div
-                    key={it.file}
                     style={{
-                      ...cardStyleBase,
-                      padding: 14,
-                      borderColor: it.highlight ? "rgba(191, 161, 95, 0.40)" : "rgba(217, 119, 6, 0.20)",
-                      boxShadow: it.highlight
-                        ? "0 0 0 1px rgba(191,161,95,0.18) inset, 0 4px 24px rgba(0,0,0,0.25), 0 0 28px rgba(191,161,95,0.10)"
-                        : cardStyleBase.boxShadow,
-                      opacity: o,
-                      transform: `translate3d(0, ${y - drift}px, 0)`,
+                      height: 172,
+                      borderRadius: 12,
+                      overflow: "hidden",
+                      background: "rgba(255,255,255,0.02)",
+                      border: "1px solid rgba(255,255,255,0.06)",
+                      display: "grid",
+                      placeItems: "center",
                     }}
                   >
                     <div
                       style={{
-                        height: 148,
-                        borderRadius: 12,
-                        overflow: "hidden",
+                        width: "100%",
+                        height: "100%",
+                        padding: 6,
+                        display: "grid",
+                        placeItems: "center",
                         background: "rgba(255,255,255,0.02)",
-                        border: "1px solid rgba(255,255,255,0.06)",
                       }}
                     >
                       <Img
@@ -485,55 +463,54 @@ export const MyComposition: React.FC = () => {
                         style={{
                           width: "100%",
                           height: "100%",
-                          objectFit: "cover",
-                          filter: it.highlight ? "none" : "grayscale(1)",
-                          opacity: 0.95,
+                          objectFit: "scale-down",
+                          objectPosition: "center center",
                           display: "block",
                         }}
                       />
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12, gap: 10 }}>
-                      <div>
-                        <div
-                          style={{
-                            fontFamily:
-                              'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-                            fontSize: 9,
-                            letterSpacing: "0.14em",
-                            color: it.highlight ? "rgba(191,161,95,0.90)" : "rgba(191,161,95,0.70)",
-                            marginBottom: 4,
-                          }}
-                        >
-                          {it.kicker}
-                        </div>
-                        <div
-                          style={{
-                            fontFamily:
-                              'var(--ktly-font-serif, ui-serif), Georgia, "Times New Roman", serif',
-                            fontStyle: "italic",
-                            fontSize: 18,
-                            color: "rgba(242,240,233,0.95)",
-                          }}
-                        >
-                          {it.title}
-                        </div>
-                      </div>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, gap: 8 }}>
+                    <div>
                       <div
                         style={{
                           fontFamily:
                             'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-                          fontSize: 12,
-                          color: "rgba(191,161,95,0.90)",
-                          alignSelf: "flex-end",
+                          fontSize: 8,
+                          letterSpacing: "0.12em",
+                          color: it.highlight ? "rgba(191,161,95,0.90)" : "rgba(191,161,95,0.70)",
+                          marginBottom: 3,
                         }}
                       >
-                        {it.price}
+                        {it.kicker}
+                      </div>
+                      <div
+                        style={{
+                          fontFamily:
+                            'var(--ktly-font-serif, ui-serif), Georgia, "Times New Roman", serif',
+                          fontStyle: "italic",
+                          fontSize: 12,
+                          color: "rgba(242,240,233,0.95)",
+                        }}
+                      >
+                        {it.title}
                       </div>
                     </div>
+                    <div
+                      style={{
+                        fontFamily:
+                          'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
+                        fontSize: 9,
+                        color: "rgba(191,161,95,0.90)",
+                        alignSelf: "flex-end",
+                      }}
+                    >
+                      {it.price}
+                    </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </AbsoluteFill>
       </Sequence>
