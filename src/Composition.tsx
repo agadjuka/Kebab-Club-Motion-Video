@@ -75,22 +75,42 @@ export const MyComposition: React.FC = () => {
   return (
     <AbsoluteFill
       style={{
-        background:
-          // Inspired by site styles: bg-[#050505] + mesh-gradient
-          `radial-gradient(at 0% 0%, rgba(217, 119, 6, 0.15) 0px, rgba(0,0,0,0) 55%), radial-gradient(at 100% 100%, rgba(191, 161, 95, 0.10) 0px, rgba(0,0,0,0) 55%), radial-gradient(1100px 620px at ${
-            50 + bgDriftX
-          }% ${
-            45 + bgDriftY
-          }%, rgba(217, 119, 6, ${bgPulse}) 0%, rgba(0,0,0,0) 62%), linear-gradient(180deg, #050505 0%, #050505 100%)`,
+        background: "#050505",
       }}
     >
-      {/* grid-lines overlay (80px) */}
+      {/* ktly-fluid-bg (blurred blob) */}
+      <AbsoluteFill
+        style={{
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          width: "90vw",
+          height: "90vh",
+          transform: "translate(-50%, -50%)",
+          background:
+            "radial-gradient(circle, rgba(60, 60, 60, 1) 0%, rgba(0, 0, 0, 1) 100%)",
+          filter: "blur(80px)",
+          opacity: 0.6,
+          borderRadius: "40%",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* ktly-mesh-bg */}
       <AbsoluteFill
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, rgba(0,0,0,0) 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, rgba(0,0,0,0) 1px)",
-          backgroundSize: "80px 80px",
-          opacity: 1,
+            "radial-gradient(at 0% 0%, rgba(217, 119, 6, 0.15) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(191, 161, 95, 0.10) 0px, transparent 50%)",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* ktly-grid-lines (100px, 0.03) */}
+      <AbsoluteFill
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
+          backgroundSize: "100px 100px",
           pointerEvents: "none",
         }}
       />
@@ -99,7 +119,7 @@ export const MyComposition: React.FC = () => {
       <AbsoluteFill
         style={{
           background:
-            "radial-gradient(900px 520px at 50% 42%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.30) 70%, rgba(0,0,0,0.75) 100%)",
+            "radial-gradient(900px 520px at 50% 42%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 70%, rgba(0,0,0,0.7) 100%)",
           pointerEvents: "none",
         }}
       />
