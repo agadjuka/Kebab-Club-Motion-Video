@@ -366,12 +366,12 @@ export const MyComposition: React.FC = () => {
                 Left  2: tops 90, 322       (centered in available height). */}
             {([
               // LEFT — 2 cards, big gap so they never touch
-              { file: "2.jpg", kicker: "[ FABRIC_PRESERVATION ]", title: "Item Two",   left:  14, top:  80, side: "left"  as const, delay:  0, highlight: false },
-              { file: "3.jpg", kicker: "[ ATELIER_GRADE ]",       title: "Item Three", left:  26, top: 390, side: "left"  as const, delay:  6, highlight: false },
+              { file: "2.jpg", title: "Casual Jumpsuit", left:  14, top:  80, side: "left"  as const, delay:  0, highlight: false, price: "$55.00" },
+              { file: "3.jpg", title: "Denim Overall",   left:  26, top: 390, side: "left"  as const, delay:  6, highlight: false, price: "$65.00" },
               // RIGHT — top+bottom shifted left, middle stays far right
-              { file: "4.jpg", kicker: "[ MAPPING_ACTIVE ]",      title: "Item Four",  left: 820, top:  20, side: "right" as const, delay: 10, highlight: true  },
-              { file: "5.jpg", kicker: "[ ERGONOMIC_FLOW ]",      title: "Item Five",  left: 972, top: 240, side: "right" as const, delay: 16, highlight: false },
-              { file: "6.jpg", kicker: "[ ALTERNATIVE_OPTION ]",  title: "Item Six",   left: 810, top: 440, side: "right" as const, delay: 22, highlight: false },
+              { file: "4.jpg", title: "Midi Dress", left: 820, top:  20, side: "right" as const, delay: 10, highlight: true,  price: "$60.00" },
+              { file: "5.jpg", title: "Maxi Dress", left: 972, top: 240, side: "right" as const, delay: 16, highlight: false, price: "$45.00" },
+              { file: "6.jpg", title: "Tailored Pantsuit", left: 810, top: 440, side: "right" as const, delay: 22, highlight: false, price: "$120.00" },
             ] as const).map((it) => {
               const local = Math.max(0, layoutFrame - it.delay);
 
@@ -408,6 +408,8 @@ export const MyComposition: React.FC = () => {
                     top: it.top,
                     width: 130,
                     padding: 10,
+                    display: "flex",
+                    flexDirection: "column",
                     borderColor: it.highlight ? "rgba(191,161,95,0.42)" : "rgba(217,119,6,0.22)",
                     boxShadow: shadow,
                     opacity: inO,
@@ -428,28 +430,25 @@ export const MyComposition: React.FC = () => {
                   }}>
                     <Img
                       src={staticFile(it.file)}
-                      style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain", display: "block" }}
+                      style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain", display: "block", borderRadius: 8 }}
                     />
                   </div>
 
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 10, gap: 6 }}>
-                    <div>
-                      <div style={{
-                        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                        fontSize: 8, letterSpacing: "0.13em",
-                        color: it.highlight ? "rgba(191,161,95,0.92)" : "rgba(191,161,95,0.66)",
-                        marginBottom: 4,
-                      }}>{it.kicker}</div>
-                      <div style={{
-                        fontFamily: 'Georgia, "Times New Roman", serif',
-                        fontStyle: "italic", fontSize: 14, lineHeight: 1.2,
-                        color: "rgba(242,240,233,0.95)",
-                      }}>{it.title}</div>
-                    </div>
+                  <div style={{ marginTop: 10, minHeight: 38, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
                     <div style={{
+                      fontFamily: 'Georgia, "Times New Roman", serif',
+                      fontStyle: "normal", fontSize: 14, lineHeight: 1.15,
+                      color: "rgba(242,240,233,0.95)",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}>{it.title}</div>
+                    <div style={{
+                      marginTop: 4,
                       fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                      fontSize: 9, color: "rgba(191,161,95,0.86)", flexShrink: 0,
-                    }}>$—</div>
+                      fontSize: 11, color: "rgba(191,161,95,0.86)",
+                      lineHeight: 1,
+                    }}>{it.price}</div>
                   </div>
                 </div>
               );
