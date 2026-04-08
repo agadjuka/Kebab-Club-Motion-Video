@@ -20,7 +20,7 @@ export const MyComposition: React.FC = () => {
 
   // Timeline (logo -> fashion layout)
   const logoDuration = 90;
-  const layoutDuration = 150;
+  const layoutDuration = 180;
   const layoutStart = logoDuration;
 
   // --- Logo animation (intro + premium outro) ---
@@ -269,6 +269,7 @@ export const MyComposition: React.FC = () => {
                 });
                 const heroBreathe = 1 + Math.sin(floatT * 0.7) * 0.01;
                 const heroLift = Math.sin(floatT * 0.6 + 0.8) * 2;
+                const lookStage = layoutFrame >= 126 ? 3 : layoutFrame >= 84 ? 2 : 1;
 
                 return (
                   <div
@@ -282,11 +283,25 @@ export const MyComposition: React.FC = () => {
                   >
                     <div
                       style={{
+                        position: "absolute",
+                        inset: "-10% -14% -14%",
+                        background:
+                          "radial-gradient(60% 65% at 50% 42%, rgba(217,119,6,0.22) 0%, rgba(191,161,95,0.16) 42%, rgba(0,0,0,0) 100%)",
+                        filter: "blur(22px)",
+                        opacity: 0.72,
+                        pointerEvents: "none",
+                        transform: `scale(${1 + Math.sin(floatT * 0.7) * 0.02})`,
+                      }}
+                    />
+                    <div
+                      style={{
+                        position: "relative",
                         aspectRatio: "3 / 4",
                         borderRadius: 18,
                         overflow: "hidden",
-                        border: "1px solid rgba(191,161,95,0.20)",
-                        boxShadow: "0 26px 90px rgba(0,0,0,0.60)",
+                        border: "1px solid rgba(191,161,95,0.26)",
+                        boxShadow:
+                          "0 0 0 1px rgba(255,255,255,0.03) inset, 0 26px 90px rgba(0,0,0,0.60), 0 0 42px rgba(191,161,95,0.18)",
                         background: "rgba(0,0,0,0.25)",
                       }}
                     >
@@ -299,61 +314,56 @@ export const MyComposition: React.FC = () => {
                           display: "block",
                         }}
                       />
-                    </div>
-
-                    {/* Neural mapping line + label (styled, subtle) */}
-                    <div
-                      style={{
-                        position: "absolute",
-                        left: "-16%",
-                        right: "-16%",
-                        top: "32%",
-                        height: 1,
-                        background:
-                          "linear-gradient(90deg, rgba(0,0,0,0), rgba(191,161,95,0.55), rgba(0,0,0,0))",
-                        opacity: 0.8,
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: "32%",
-                        left: "-14%",
-                        width: 6,
-                        height: 6,
-                        borderRadius: 999,
-                        background: "rgba(191,161,95,0.95)",
-                        boxShadow: "0 0 12px rgba(191,161,95,0.55)",
-                        transform: `translate3d(0, ${Math.sin(floatT * 1.1) * 1.2}px, 0)`,
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: "30.5%",
-                        right: 14,
-                        padding: "6px 10px",
-                        borderRadius: 999,
-                        background: "rgba(0,0,0,0.40)",
-                        border: "1px solid rgba(191,161,95,0.20)",
-                        backdropFilter: "blur(10px)",
-                        WebkitBackdropFilter: "blur(10px)",
-                      }}
-                    >
+                      <Img
+                        src={staticFile("1.2.jpg")}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                          display: "block",
+                          opacity: lookStage === 2 ? 1 : 0,
+                        }}
+                      />
+                      <Img
+                        src={staticFile("1.3.jpg")}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                          display: "block",
+                          opacity: lookStage === 3 ? 1 : 0,
+                        }}
+                      />
                       <div
                         style={{
-                          fontFamily:
-                            'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-                          fontSize: 10,
-                          letterSpacing: "0.12em",
-                          textTransform: "uppercase",
-                          color: "rgba(191,161,95,0.82)",
-                          whiteSpace: "nowrap",
+                          position: "absolute",
+                          inset: 0,
+                          background:
+                            "linear-gradient(155deg, rgba(242,240,233,0.16) 0%, rgba(242,240,233,0.00) 24%, rgba(191,161,95,0.08) 58%, rgba(0,0,0,0.16) 100%)",
+                          mixBlendMode: "screen",
+                          pointerEvents: "none",
                         }}
-                      >
-                        [ MAPPING_ACTIVE ]
-                      </div>
+                      />
                     </div>
+                    <div
+                      style={{
+                        position: "absolute",
+                        left: "10%",
+                        right: "10%",
+                        bottom: -16,
+                        height: 24,
+                        borderRadius: 999,
+                        background: "radial-gradient(ellipse at center, rgba(191,161,95,0.28) 0%, rgba(191,161,95,0.06) 52%, rgba(0,0,0,0) 100%)",
+                        filter: "blur(8px)",
+                        opacity: 0.8,
+                        pointerEvents: "none",
+                      }}
+                    />
+
                   </div>
                 );
               })()}
