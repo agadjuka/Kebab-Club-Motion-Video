@@ -365,13 +365,13 @@ export const MyComposition: React.FC = () => {
                 Right 3: tops 15, 235, 455  (gap 14px between each, fits 676px).
                 Left  2: tops 90, 322       (centered in available height). */}
             {([
-              // LEFT — far left zone (0–360px), stagger slightly
-              { file: "2.jpg", kicker: "[ FABRIC_PRESERVATION ]", title: "Item Two",   left:  14, top:  90, side: "left"  as const, delay:  0, highlight: false },
-              { file: "3.jpg", kicker: "[ ATELIER_GRADE ]",       title: "Item Three", left:  26, top: 322, side: "left"  as const, delay:  6, highlight: false },
-              // RIGHT — far right zone (750–1120px), stagger slightly
-              { file: "4.jpg", kicker: "[ MAPPING_ACTIVE ]",      title: "Item Four",  left: 976, top:  15, side: "right" as const, delay: 10, highlight: true  },
-              { file: "5.jpg", kicker: "[ ERGONOMIC_FLOW ]",      title: "Item Five",  left: 988, top: 235, side: "right" as const, delay: 16, highlight: false },
-              { file: "6.jpg", kicker: "[ ALTERNATIVE_OPTION ]",  title: "Item Six",   left: 972, top: 455, side: "right" as const, delay: 22, highlight: false },
+              // LEFT — 2 cards, big gap so they never touch
+              { file: "2.jpg", kicker: "[ FABRIC_PRESERVATION ]", title: "Item Two",   left:  14, top:  80, side: "left"  as const, delay:  0, highlight: false },
+              { file: "3.jpg", kicker: "[ ATELIER_GRADE ]",       title: "Item Three", left:  26, top: 390, side: "left"  as const, delay:  6, highlight: false },
+              // RIGHT — top+bottom shifted left, middle stays far right
+              { file: "4.jpg", kicker: "[ MAPPING_ACTIVE ]",      title: "Item Four",  left: 820, top:  20, side: "right" as const, delay: 10, highlight: true  },
+              { file: "5.jpg", kicker: "[ ERGONOMIC_FLOW ]",      title: "Item Five",  left: 972, top: 240, side: "right" as const, delay: 16, highlight: false },
+              { file: "6.jpg", kicker: "[ ALTERNATIVE_OPTION ]",  title: "Item Six",   left: 810, top: 440, side: "right" as const, delay: 22, highlight: false },
             ] as const).map((it) => {
               const local = Math.max(0, layoutFrame - it.delay);
 
