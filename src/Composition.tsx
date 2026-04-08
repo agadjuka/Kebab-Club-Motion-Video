@@ -10,6 +10,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import {LayoutCursorGuide} from "./components/LayoutCursorGuide";
 
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
@@ -453,6 +454,7 @@ export const MyComposition: React.FC = () => {
                 </div>
               );
             })}
+            <LayoutCursorGuide layoutFrame={layoutFrame} fps={fps} />
           </div>
         </AbsoluteFill>
       </Sequence>
