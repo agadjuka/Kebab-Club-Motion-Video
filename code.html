@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VYON: The Neural Fitting Room | Ketly AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&amp;family=Inter:wght@300;400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "neutral-950": "#050505",
+                        "neutral-900": "#111111",
+                        "neutral-800": "#222222",
+                        "neutral-100": "#f5f5f5",
+                        "alabaster": "#f2f0e9",
+                        "accent-amber": "#d97706",
+                        "accent-gold": "#bfa15f",
+                    },
+                    backgroundImage: {
+                        'golden-glow': 'linear-gradient(135deg, #d97706 0%, #fcd34d 50%, #fffbeb 100%)',
+                        'mesh-gradient': 'radial-gradient(at 0% 0%, rgba(217, 119, 6, 0.15) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(191, 161, 95, 0.1) 0px, transparent 50%)',
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"],
+                        "serif": ["Playfair Display", "serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "mono": ["Space Mono", "monospace"], 
+                    }
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-[#050505] text-white font-body antialiased overflow-x-hidden selection:bg-accent-gold selection:text-black;
+            }
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(191, 161, 95, 0.15);
+        }
+        .grid-lines {
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+        .shopify-card-shadow {
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+        .dashed-area {
+            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='4' ry='4' stroke='%23BFA15F33' stroke-width='1' stroke-dasharray='10%2c 10' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+        }
+        .amber-glow-bg {
+            background: radial-gradient(circle, rgba(217,119,6,0.1) 0%, rgba(0,0,0,0) 70%);
+        }
+    </style>
+</head>
+<body class="grid-lines">
+<div class="relative flex min-h-screen w-full flex-col bg-mesh-gradient">
+<header class="fixed top-0 z-50 w-full px-8 py-8 mix-blend-difference text-white">
+<div class="flex items-center justify-between max-w-[1600px] mx-auto">
+<div class="flex items-center gap-2">
+<div class="size-2 rounded-full bg-white animate-pulse"></div>
+<span class="text-sm font-display font-bold tracking-[0.2em] uppercase">VYON <span class="font-light opacity-60">| Ketly AI</span></span>
+</div>
+<nav class="hidden md:flex items-center gap-12">
+<a class="text-xs uppercase tracking-widest hover:text-accent-gold transition-all duration-300 opacity-60 hover:opacity-100" href="#">Atelier</a>
+<a class="text-xs uppercase tracking-widest hover:text-accent-gold transition-all duration-300 opacity-60 hover:opacity-100" href="#">Technology</a>
+<a class="text-xs uppercase tracking-widest hover:text-accent-gold transition-all duration-300 opacity-60 hover:opacity-100" href="#">Partners</a>
+</nav>
+<div class="flex items-center gap-4">
+<span class="text-[10px] font-mono opacity-40">[ SYS.ONLINE ]</span>
+</div>
+</div>
+</header>
+<main class="flex-1">
+<section class="relative min-h-screen flex flex-col justify-center items-center px-6 overflow-hidden">
+<div class="absolute inset-0 z-0 opacity-20 mix-blend-screen">
+<div class="w-full h-full bg-[url('https://images.unsplash.com/photo-1549439602-43ebca2327af?q=80&amp;w=2970&amp;auto=format&amp;fit=crop')] bg-cover bg-center filter grayscale contrast-125 brightness-50"></div>
+</div>
+<div class="relative z-10 max-w-[1200px] w-full text-center">
+<div class="mb-8 flex justify-center">
+<div class="flex items-center gap-3 px-4 py-1.5 border border-accent-gold/20 rounded-full bg-black/40 backdrop-blur-sm">
+<div class="w-1.5 h-1.5 bg-accent-gold rounded-full animate-pulse"></div>
+<p class="font-mono text-[10px] uppercase tracking-[0.2em] text-accent-gold/80 font-medium">[ VYON BY KETLY AI • PERFORMANCE MODULE ]</p>
+</div>
+</div>
+<h1 class="font-serif text-5xl md:text-8xl lg:text-[7rem] font-light leading-[1.0] tracking-tight text-alabaster mb-8 py-4">
+<span class="block">VYON: The</span>
+<span class="block italic text-accent-gold/90">Neural Fitting Room.</span>
+</h1>
+<p class="font-display text-neutral-400 text-sm md:text-lg font-light tracking-wide max-w-xl mx-auto leading-relaxed">
+                        Transform passive browsing into confident buying. An autonomous AI try-on experience that integrates seamlessly into your store.
+                    </p>
+</div>
+</section>
+<section class="relative py-32 px-6 border-t border-white/5 bg-neutral-950">
+<div class="max-w-[1400px] mx-auto">
+<div class="text-center mb-24">
+<h2 class="text-4xl md:text-5xl font-serif text-alabaster mb-6">The Economics of <i class="text-accent-gold">Visual Trust.</i></h2>
+<p class="text-neutral-400 font-light text-lg tracking-wide max-w-2xl mx-auto">
+                            Empowering your buyers to see themselves in your garments eliminates purchase anxiety and fundamentally shifts your unit economics.
+                        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-24 mb-16">
+<div class="flex flex-col items-center text-center p-8 border-l border-white/5">
+<span class="text-6xl md:text-7xl font-serif text-accent-gold mb-4">+25%</span>
+<h3 class="text-xs font-mono uppercase tracking-[0.3em] text-white mb-4">CONVERSION UPLIFT</h3>
+<p class="text-xs text-neutral-500 font-light leading-relaxed max-w-[200px]">
+                                For users who engage with the neural try-on widget.
+                            </p>
+</div>
+<div class="flex flex-col items-center text-center p-8 border-l border-white/5">
+<span class="text-6xl md:text-7xl font-serif text-accent-gold mb-4">-15%</span>
+<h3 class="text-xs font-mono uppercase tracking-[0.3em] text-white mb-4">ESTIMATED RMA REDUCTION</h3>
+<p class="text-xs text-neutral-500 font-light leading-relaxed max-w-[200px]">
+                                Buyers know the exact fit and look before the transaction.
+                            </p>
+</div>
+<div class="flex flex-col items-center text-center p-8 border-l border-white/5">
+<span class="text-6xl md:text-7xl font-serif text-accent-gold mb-4">1.5x</span>
+<h3 class="text-xs font-mono uppercase tracking-[0.3em] text-white mb-4">HIGHER CART VALUE</h3>
+<p class="text-xs text-neutral-500 font-light leading-relaxed max-w-[200px]">
+                                Driven by autonomous full-outfit recommendations.
+                            </p>
+</div>
+</div>
+<div class="text-center">
+<p class="text-[9px] font-mono text-neutral-600 uppercase tracking-widest italic">
+                            * PROJECTED PERFORMANCE METRICS BASED ON INDUSTRY BENCHMARKS FOR AI VIRTUAL TRY-ON ENGAGEMENT.
+                        </p>
+</div>
+</div>
+</section>
+<section class="relative py-32 border-t border-white/5 amber-glow-bg">
+<div class="max-w-[1200px] mx-auto px-6">
+<div class="text-center mb-20">
+<h2 class="text-3xl md:text-4xl font-serif text-alabaster mb-4">Sell Complete Looks, <i class="text-accent-gold">Not Single Items.</i></h2>
+<p class="text-neutral-400 font-light text-sm tracking-wide max-w-xl mx-auto uppercase tracking-widest">Increase AOV by 42% through autonomous styling.</p>
+</div>
+<div class="relative flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12">
+<div class="flex flex-col items-center">
+<div class="w-32 h-32 rounded-full border border-white/10 bg-neutral-900 p-1 relative overflow-hidden group">
+<img alt="Silk Shirt" class="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVPjLGRKVjv-cgc3uU-IOPIpU7eyKAthYfsgZ8afMcnfQEpFs_X3cRr9nLs8_Eiww_rfAxM8g5OIo8bLpUSphdYrwUvzdM8mx21QiVb8laKHd2uFmZxE2P7ja7yJLinB7ioGmjEk2Q-P5IVh-laA-_VsiK5aw1yl3SR0ztgX1mXj6_V45uAlyjJbirKqy6IlCFPmdisG7QnC20qPMoYX-rJ6veFbv7C_8vFkpMFTFmoCoeaZSrUDjcHJa765CkXmtmJaHPOlXI8vq9"/>
+</div>
+<div class="mt-6 text-center">
+<span class="text-[10px] font-mono uppercase tracking-widest text-neutral-500 block mb-1">The Base</span>
+<span class="text-sm font-serif text-white block">Silk Shirt — $450</span>
+</div>
+</div>
+<div class="flex items-center justify-center">
+<div class="w-10 h-10 rounded-full border border-accent-gold/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-accent-gold text-sm">add</span>
+</div>
+</div>
+<div class="flex flex-col items-center gap-4">
+<span class="text-[9px] font-mono text-accent-gold uppercase tracking-[0.3em] mb-2 px-3 py-1 border border-accent-gold/20 rounded-full">AI Recommendations</span>
+<div class="flex gap-4">
+<div class="flex flex-col items-center">
+<div class="w-24 h-24 rounded-full border border-white/10 bg-neutral-900 p-1 overflow-hidden">
+<img alt="Slim Trousers" class="w-full h-full object-cover rounded-full opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDWtUGB69pycoc3h0-mKGJtVUxKRTzOYqEPhgupp_F8jwm0Qya5TFwmMFKjcPDzRLldfJdeYpH-4cdbyUoLld2OpaME4acVyIh18lHNFjJriYv60n8hLV1h97mpqxroB3W-ULsiFq48osRxMrEQtLv4OssOC1rhJ4Rxnjif_EhKUqd0XDNf6pjqNsTSMg4KUU7tsKYuGCF0qcShfuIF66GnmULh27tqmnkeOSEnyFInvSPa3X0jD4zlaEFVxgFg9M9X-6riDacUJSTC"/>
+</div>
+<span class="text-[9px] font-mono text-neutral-500 mt-3 uppercase tracking-wider">Slim Trousers ($600)</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-24 h-24 rounded-full border border-white/10 bg-neutral-900 p-1 overflow-hidden">
+<img alt="Leather Sneakers" class="w-full h-full object-cover rounded-full opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkC9Nu-XjtJMKa3s_YaU5uz5t3Hlqq9I2hOZTCCopN4EXFID8PcIv7ZD_m_-on0m8tjfYw8_bmCSQcdKt2TxXLvhjbKpbHl8OMlpwOhv1-9KkMa_H2MCEY89e_uYr5SfJGqkd76m4EqBig_uElqPIpxxogI0ZwlNrmOfSjWzh_T2wOflkbd7BMY6KtHMwRvpWkKaaH0CPNuaQU06ffyAmQTNoucnL5spnPfi7L8_ADRUQRLfCSGt8q3Qm5XpHR5GOnXpx7531o7x86"/>
+</div>
+<span class="text-[9px] font-mono text-neutral-500 mt-3 uppercase tracking-wider">Leather Sneakers ($850)</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-center px-4">
+<span class="material-symbols-outlined text-accent-gold/40 text-4xl font-extralight">east</span>
+</div>
+<div class="flex flex-col items-center scale-110">
+<div class="relative">
+<div class="absolute inset-0 bg-accent-gold/20 blur-3xl rounded-full"></div>
+<div class="w-48 h-48 rounded-full border-2 border-accent-gold bg-neutral-900 p-1.5 relative z-10 overflow-hidden shadow-[0_0_50px_rgba(191,161,95,0.2)]">
+<img alt="Full Look" class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAv1My1oDsyhsYSFUScqrf09AgapaVPcwIDqeh0DN04T1W7Hv9IhqsGVR1-cVInpPyi5o_fXgaAHjWTzWnbK-zNHrODx8dogQMwnYkpNYITVa8cKQHw433Kxh1vUkMuSTuvu33ro9Gvo6kUEfX5byPEaJidcgXLJi7eSD0lD6DWhb8-qLPHX6BO8yPSqmT_Hx8JNh9qSxzNYP6XZ0vvkv29Wc19MVibEG_X13UMTdpfXA05S62TfUidLAoLvhfBnX65qYOGqp5C_V_e"/>
+</div>
+</div>
+<div class="mt-8 text-center relative z-10">
+<span class="text-[10px] font-mono uppercase tracking-[0.3em] text-accent-gold font-bold block mb-2">The Full Look: Generated Identity</span>
+<div class="flex flex-col items-center">
+<span class="text-[10px] text-neutral-600 line-through tracking-wider">Base Item: $450</span>
+<span class="text-2xl font-serif italic text-white mt-1">Total Outfit: $1,900</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="relative py-32 px-6 md:px-12 border-t border-white/5">
+<div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+<div class="order-2 lg:order-1">
+<h2 class="text-4xl md:text-5xl font-serif text-alabaster mb-6">Native Shopify <i class="text-accent-gold">Deployment.</i></h2>
+<p class="text-neutral-400 font-light text-lg leading-relaxed mb-10 max-w-xl">
+                            No complex development. No broken themes. The VYON architecture integrates seamlessly into your Shopify or Shopify Plus store, acting as a natural extension of your brand.
+                        </p>
+<div class="space-y-8">
+<div class="flex gap-6 group">
+<div class="flex-shrink-0 w-px h-16 bg-gradient-to-b from-accent-gold to-transparent opacity-40"></div>
+<div>
+<h4 class="text-xs font-mono uppercase tracking-[0.2em] text-accent-gold mb-2">[ ZERO CODE REQUIRED ]</h4>
+<p class="text-neutral-400 text-sm font-light leading-relaxed max-w-md">Installs directly via the Shopify ecosystem. Your IT team doesn’t need to write a single line of code.</p>
+</div>
+</div>
+<div class="flex gap-6 group">
+<div class="flex-shrink-0 w-px h-16 bg-gradient-to-b from-accent-gold to-transparent opacity-40"></div>
+<div>
+<h4 class="text-xs font-mono uppercase tracking-[0.2em] text-accent-gold mb-2">[ BRAND PRESERVATION ]</h4>
+<p class="text-neutral-400 text-sm font-light leading-relaxed max-w-md">The UI automatically inherits your store's exact typography, colors, and button styling.</p>
+</div>
+</div>
+<div class="flex gap-6 group">
+<div class="flex-shrink-0 w-px h-16 bg-gradient-to-b from-accent-gold to-transparent opacity-40"></div>
+<div>
+<h4 class="text-xs font-mono uppercase tracking-[0.2em] text-accent-gold mb-2">[ HEADLESS READY ]</h4>
+<p class="text-neutral-400 text-sm font-light leading-relaxed max-w-md">Fully compatible with custom React/Next.js storefronts via our lightweight API.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="relative order-1 lg:order-2 flex justify-center">
+<div class="relative shopify-card-shadow bg-[#111] border border-white/10 rounded-sm overflow-hidden max-w-[400px] w-full">
+<div class="relative aspect-[4/5] bg-neutral-900">
+<img alt="Silk Blazer" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDoXKqyavM5gODYiKOcqe2PKETe4UC5TtXYXvBCrx08923XDDgiGKtpPSWfhVRiR3vsM2pFpJSqrHmd5vGOPK2EPjIzTrgyYBSc8yoytSKbUKwkdmkHwk_q2WaTbNAHmzro0tpU7MZ0z3nTLerKiOeAdo_DvpzfZ_C7lDbtahIs3wrzsm5Kees1mmUKfA6FolSe2pSbTxex6wH2A_2misKk8Fl2nCf07Ewc6etylU9P0sknGvolVHbRIRbz0Tl2B8hNNnVCttvQyc2I"/>
+<div class="absolute top-4 right-4">
+<span class="material-symbols-outlined text-white/40 font-light cursor-pointer hover:text-white transition-colors">favorite</span>
+</div>
+</div>
+<div class="p-8">
+<div class="flex justify-between items-baseline mb-4">
+<h3 class="font-serif text-2xl text-white">Silk Blazer</h3>
+<span class="font-mono text-sm text-neutral-400">$1,200</span>
+</div>
+<div class="flex gap-2 mb-8">
+<div class="w-3 h-3 rounded-full bg-neutral-800 border border-white/20"></div>
+<div class="w-3 h-3 rounded-full bg-neutral-500"></div>
+<div class="w-3 h-3 rounded-full bg-neutral-900 border border-white/10"></div>
+</div>
+<div class="space-y-3">
+<button class="w-full py-4 bg-white text-black font-display text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-neutral-200 transition-colors">
+                                        Add to Cart
+                                    </button>
+<button class="w-full py-3.5 border border-accent-gold/40 text-accent-gold font-display text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-accent-gold/10 transition-colors flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-sm">view_in_ar</span>
+                                        Try on with VYON
+                                    </button>
+</div>
+</div>
+<div class="absolute -left-4 -bottom-4 z-20">
+<div class="bg-black/80 backdrop-blur border border-accent-gold/30 px-4 py-2 rounded-sm shadow-xl flex items-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+<span class="text-[9px] font-mono text-white uppercase tracking-widest">Shopify API Connected</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-32 px-6">
+<div class="max-w-4xl mx-auto text-center">
+<h2 class="text-4xl md:text-5xl font-serif text-alabaster mb-12">Initiate a Proof of Concept.</h2>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+<button class="w-full sm:w-auto px-12 py-5 bg-accent-gold text-black font-display text-xs font-bold tracking-[0.2em] uppercase transition-all duration-300 hover:bg-white hover:shadow-[0_0_30px_rgba(255,255,255,0.2)]">
+                            Request Integration
+                        </button>
+<button class="w-full sm:w-auto px-12 py-5 border border-white/20 text-white font-display text-xs font-bold tracking-[0.2em] uppercase transition-all duration-300 hover:border-accent-gold hover:text-accent-gold backdrop-blur-sm bg-black/30">
+<span class="flex items-center justify-center gap-2">
+                                Contact Engineering
+                                <span class="material-symbols-outlined text-sm">terminal</span>
+</span>
+</button>
+</div>
+<p class="mt-12 text-[10px] font-mono text-neutral-600 uppercase tracking-widest">
+                        LIMITED API PROVISIONING FOR Q4 2024
+                    </p>
+</div>
+</section>
+</main>
+<footer class="py-12 border-t border-white/5 bg-neutral-950 relative z-10">
+<div class="max-w-[1600px] mx-auto px-6 md:px-12 flex flex-col md:flex-row justify-between items-center gap-8">
+<div class="text-center md:text-left">
+<h2 class="text-xl font-display font-bold tracking-tight mb-1 text-white">VYON.</h2>
+<p class="text-[10px] text-neutral-600 font-mono uppercase tracking-widest">
+                        A KETLY AI TECHNOLOGY PARTNER
+                    </p>
+</div>
+<div class="flex gap-8">
+<a class="text-[10px] uppercase tracking-widest text-neutral-500 hover:text-accent-gold transition-colors" href="#">Privacy Protocol</a>
+<a class="text-[10px] uppercase tracking-widest text-neutral-500 hover:text-accent-gold transition-colors" href="#">System Status</a>
+<a class="text-[10px] uppercase tracking-widest text-neutral-500 hover:text-accent-gold transition-colors" href="#">Contact Lab</a>
+</div>
+</div>
+</footer>
+</div>
+
+</body></html>

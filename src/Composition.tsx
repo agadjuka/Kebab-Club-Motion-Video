@@ -76,16 +76,30 @@ export const MyComposition: React.FC = () => {
     <AbsoluteFill
       style={{
         background:
-          `radial-gradient(1100px 620px at ${50 + bgDriftX}% ${
+          // Inspired by site styles: bg-[#050505] + mesh-gradient
+          `radial-gradient(at 0% 0%, rgba(217, 119, 6, 0.15) 0px, rgba(0,0,0,0) 55%), radial-gradient(at 100% 100%, rgba(191, 161, 95, 0.10) 0px, rgba(0,0,0,0) 55%), radial-gradient(1100px 620px at ${
+            50 + bgDriftX
+          }% ${
             45 + bgDriftY
-          }%, rgba(255,130,35,${bgPulse}) 0%, rgba(0,0,0,0) 62%), radial-gradient(900px 520px at 55% 35%, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0) 55%), linear-gradient(180deg, #050509 0%, #000 100%)`,
+          }%, rgba(217, 119, 6, ${bgPulse}) 0%, rgba(0,0,0,0) 62%), linear-gradient(180deg, #050505 0%, #050505 100%)`,
       }}
     >
+      {/* grid-lines overlay (80px) */}
+      <AbsoluteFill
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, rgba(0,0,0,0) 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, rgba(0,0,0,0) 1px)",
+          backgroundSize: "80px 80px",
+          opacity: 1,
+          pointerEvents: "none",
+        }}
+      />
+
       {/* vignette */}
       <AbsoluteFill
         style={{
           background:
-            "radial-gradient(900px 520px at 50% 42%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 70%, rgba(0,0,0,0.7) 100%)",
+            "radial-gradient(900px 520px at 50% 42%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.30) 70%, rgba(0,0,0,0.75) 100%)",
           pointerEvents: "none",
         }}
       />
