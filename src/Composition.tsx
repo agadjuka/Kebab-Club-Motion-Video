@@ -266,6 +266,8 @@ export const MyComposition: React.FC = () => {
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
                 });
+                const heroBreathe = 1 + Math.sin(floatT * 0.7) * 0.01;
+                const heroLift = Math.sin(floatT * 0.6 + 0.8) * 2;
 
                 return (
                   <div
@@ -273,7 +275,8 @@ export const MyComposition: React.FC = () => {
                       position: "relative",
                       width: "min(340px, 100%)",
                       opacity: o,
-                      transform: `translate3d(0, ${y}px, 0) scale(${s})`,
+                      transform: `translate3d(0, ${y + heroLift}px, 0) scale(${s * heroBreathe})`,
+                      willChange: "transform, opacity",
                     }}
                   >
                     <div
@@ -320,7 +323,7 @@ export const MyComposition: React.FC = () => {
                         borderRadius: 999,
                         background: "rgba(191,161,95,0.95)",
                         boxShadow: "0 0 12px rgba(191,161,95,0.55)",
-                        transform: `translate3d(0, ${Math.sin(floatT * 1.4) * 1}px, 0)`,
+                        transform: `translate3d(0, ${Math.sin(floatT * 1.1) * 1.2}px, 0)`,
                       }}
                     />
                     <div
@@ -355,71 +358,45 @@ export const MyComposition: React.FC = () => {
               })()}
             </div>
 
-            {/* Floating side cards (asymmetric placement) */}
-            {[
-              {
-                file: "2.jpg",
-                kicker: "[ FABRIC_PRESERVATION ]",
-                title: "Item Two",
-                price: "$—",
-                x: -430,
-                y: -145,
-                delay: 0,
-                highlight: false,
-              },
-              {
-                file: "3.jpg",
-                kicker: "[ ATELIER_GRADE ]",
-                title: "Item Three",
-                price: "$—",
-                x: -455,
-                y: 90,
-                delay: 6,
-                highlight: false,
-              },
-              {
-                file: "4.jpg",
-                kicker: "[ MAPPING_ACTIVE ]",
-                title: "Item Four",
-                price: "$—",
-                x: 435,
-                y: -215,
-                delay: 10,
-                highlight: true,
-              },
-              {
-                file: "5.jpg",
-                kicker: "[ ERGONOMIC_FLOW ]",
-                title: "Item Five",
-                price: "$—",
-                x: 420,
-                y: 0,
-                delay: 14,
-                highlight: false,
-              },
-              {
-                file: "6.jpg",
-                kicker: "[ ALTERNATIVE_OPTION ]",
-                title: "Item Six",
-                price: "$—",
-                x: 450,
-                y: 220,
-                delay: 18,
-                highlight: false,
-              },
-            ].map((it) => {
+            {/* Side cards
+                Container = 1120 × 676 px. Center photo 340px wide centered at left=390.
+                Card width = 130px. Image slot aspectRatio 3/4 → height ≈ 147px.
+                Total card height ≈ 206px.
+                Right 3: tops 15, 235, 455  (gap 14px between each, fits 676px).
+                Left  2: tops 90, 322       (centered in available height). */}
+            {([
+              // LEFT — far left zone (0–360px), stagger slightly
+              { file: "2.jpg", kicker: "[ FABRIC_PRESERVATION ]", title: "Item Two",   left:  14, top:  90, side: "left"  as const, delay:  0, highlight: false },
+              { file: "3.jpg", kicker: "[ ATELIER_GRADE ]",       title: "Item Three", left:  26, top: 322, side: "left"  as const, delay:  6, highlight: false },
+              // RIGHT — far right zone (750–1120px), stagger slightly
+              { file: "4.jpg", kicker: "[ MAPPING_ACTIVE ]",      title: "Item Four",  left: 976, top:  15, side: "right" as const, delay: 10, highlight: true  },
+              { file: "5.jpg", kicker: "[ ERGONOMIC_FLOW ]",      title: "Item Five",  left: 988, top: 235, side: "right" as const, delay: 16, highlight: false },
+              { file: "6.jpg", kicker: "[ ALTERNATIVE_OPTION ]",  title: "Item Six",   left: 972, top: 455, side: "right" as const, delay: 22, highlight: false },
+            ] as const).map((it) => {
               const local = Math.max(0, layoutFrame - it.delay);
-              const p = spring({
-                frame: local,
-                fps,
-                config: { damping: 20, mass: 0.9, stiffness: 120 },
+
+              // Entry spring: slide from side + rise from below
+              const enterS = spring({ frame: local, fps, config: { damping: 20, mass: 0.85, stiffness: 110 } });
+              const enterSlide = interpolate(enterS, [0, 1], [1, 0]);
+              const slideDir = it.side === "left" ? -1 : 1;
+              const inX  = slideDir * 36 * enterSlide;
+              const inYe = 16 * enterSlide;
+              const inO  = interpolate(local, [0, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+              // Idle hover (kicks in after card has arrived)
+              const phase = it.delay * 0.31;
+              const hoverMix = interpolate(local, [0, 35], [0, 1], {
+                extrapolateLeft: "clamp", extrapolateRight: "clamp",
+                easing: Easing.out(Easing.cubic),
               });
-              const inY = interpolate(p, [0, 1], [22, 0]);
-              const inO = interpolate(local, [0, 12], [0, 1], {
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
-              });
-              const wobble = Math.sin(floatT * 0.9 + it.delay) * 2.2;
+              const hoverY  = Math.sin(floatT * 0.72 + phase) * 4.5 * hoverMix;
+              const hoverX  = Math.cos(floatT * 0.50 + phase) * 1.8 * hoverMix;
+              const breathe = 1 + Math.sin(floatT * 0.85 + phase) * 0.022 * hoverMix;
+              const glow    = 0.75 + Math.sin(floatT * 0.78 + phase) * 0.25;
+
+              const shadow = it.highlight
+                ? `0 0 0 1px rgba(191,161,95,0.20) inset, 0 10px 36px rgba(0,0,0,0.40), 0 0 ${36 * glow}px rgba(191,161,95,0.18)`
+                : `0 0 0 1px rgba(255,255,255,0.025) inset, 0 8px 28px rgba(0,0,0,0.32), 0 0 ${18 * glow}px rgba(217,119,6,0.09)`;
 
               return (
                 <div
@@ -427,86 +404,52 @@ export const MyComposition: React.FC = () => {
                   style={{
                     ...cardStyleBase,
                     position: "absolute",
-                    width: 166,
+                    left: it.left,
+                    top: it.top,
+                    width: 130,
                     padding: 10,
-                    borderColor: it.highlight ? "rgba(191, 161, 95, 0.40)" : "rgba(217, 119, 6, 0.20)",
-                    boxShadow: it.highlight
-                      ? "0 0 0 1px rgba(191,161,95,0.18) inset, 0 4px 24px rgba(0,0,0,0.25), 0 0 28px rgba(191,161,95,0.10)"
-                      : cardStyleBase.boxShadow,
+                    borderColor: it.highlight ? "rgba(191,161,95,0.42)" : "rgba(217,119,6,0.22)",
+                    boxShadow: shadow,
                     opacity: inO,
-                    transform: `translate3d(${it.x}px, ${it.y + inY + wobble}px, 0)`,
+                    transform: `translate3d(${inX + hoverX}px, ${inYe + hoverY}px, 0) scale(${breathe})`,
+                    willChange: "transform, opacity",
                   }}
                 >
-                  <div
-                    style={{
-                      height: 172,
-                      borderRadius: 12,
-                      overflow: "hidden",
-                      background: "rgba(255,255,255,0.02)",
-                      border: "1px solid rgba(255,255,255,0.06)",
-                      display: "grid",
-                      placeItems: "center",
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        padding: 6,
-                        display: "grid",
-                        placeItems: "center",
-                        background: "rgba(255,255,255,0.02)",
-                      }}
-                    >
-                      <Img
-                        src={staticFile(it.file)}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "scale-down",
-                          objectPosition: "center center",
-                          display: "block",
-                        }}
-                      />
-                    </div>
+                  {/* Image — portrait 3:4 slot, full contain, zero crop */}
+                  <div style={{
+                    aspectRatio: "3 / 4",
+                    borderRadius: 10,
+                    overflow: "hidden",
+                    background: "rgba(0,0,0,0.15)",
+                    border: "1px solid rgba(255,255,255,0.05)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}>
+                    <Img
+                      src={staticFile(it.file)}
+                      style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain", display: "block" }}
+                    />
                   </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, gap: 8 }}>
+
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 10, gap: 6 }}>
                     <div>
-                      <div
-                        style={{
-                          fontFamily:
-                            'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-                          fontSize: 8,
-                          letterSpacing: "0.12em",
-                          color: it.highlight ? "rgba(191,161,95,0.90)" : "rgba(191,161,95,0.70)",
-                          marginBottom: 3,
-                        }}
-                      >
-                        {it.kicker}
-                      </div>
-                      <div
-                        style={{
-                          fontFamily:
-                            'var(--ktly-font-serif, ui-serif), Georgia, "Times New Roman", serif',
-                          fontStyle: "italic",
-                          fontSize: 12,
-                          color: "rgba(242,240,233,0.95)",
-                        }}
-                      >
-                        {it.title}
-                      </div>
+                      <div style={{
+                        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                        fontSize: 8, letterSpacing: "0.13em",
+                        color: it.highlight ? "rgba(191,161,95,0.92)" : "rgba(191,161,95,0.66)",
+                        marginBottom: 4,
+                      }}>{it.kicker}</div>
+                      <div style={{
+                        fontFamily: 'Georgia, "Times New Roman", serif',
+                        fontStyle: "italic", fontSize: 14, lineHeight: 1.2,
+                        color: "rgba(242,240,233,0.95)",
+                      }}>{it.title}</div>
                     </div>
-                    <div
-                      style={{
-                        fontFamily:
-                          'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-                        fontSize: 9,
-                        color: "rgba(191,161,95,0.90)",
-                        alignSelf: "flex-end",
-                      }}
-                    >
-                      {it.price}
-                    </div>
+                    <div style={{
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                      fontSize: 9, color: "rgba(191,161,95,0.86)", flexShrink: 0,
+                    }}>$—</div>
                   </div>
                 </div>
               );
