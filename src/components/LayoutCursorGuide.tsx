@@ -1,5 +1,5 @@
 import React from "react";
-import {Easing, interpolate} from "remotion";
+import {Easing, Img, interpolate, staticFile} from "remotion";
 
 type Point = {
   x: number;
@@ -64,9 +64,6 @@ export const LayoutCursorGuide: React.FC<LayoutCursorGuideProps> = ({layoutFrame
   const currentClick = t >= click2Start ? click2 : t >= click1Start ? click1 : 0;
   const clickPulse = Math.sin(currentClick * Math.PI);
   const pointerScale = 1 - clickPulse * 0.12;
-  const ringScale = 0.8 + clickPulse * 0.55;
-  const ringOpacity = clickPulse * 0.42;
-
   return (
     <div
       style={{
@@ -76,50 +73,25 @@ export const LayoutCursorGuide: React.FC<LayoutCursorGuideProps> = ({layoutFrame
         opacity: visible,
       }}
     >
-      {/* click ripple */}
+      {/* classic hand cursor PNG */}
       <div
         style={{
           position: "absolute",
-          left: cursorPos.x - 17,
-          top: cursorPos.y - 17,
-          width: 34,
-          height: 34,
-          borderRadius: 999,
-          border: "2px solid rgba(191,161,95,0.75)",
-          boxShadow: "0 0 24px rgba(191,161,95,0.35)",
-          transform: `scale(${ringScale})`,
-          opacity: ringOpacity,
-        }}
-      />
-
-      {/* cursor arrow */}
-      <div
-        style={{
-          position: "absolute",
-          left: cursorPos.x - 6,
-          top: cursorPos.y - 20 + handFloat,
+          left: cursorPos.x - 18,
+          top: cursorPos.y - 28 + handFloat,
           transform: `rotate(-18deg) scale(${pointerScale})`,
           transformOrigin: "0 0",
           filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.45))",
         }}
       >
-        <div
+        <Img
+          src={staticFile("hand-cursor.png")}
           style={{
-            width: 0,
-            height: 0,
-            borderLeft: "10px solid #f5f6f8",
-            borderTop: "17px solid transparent",
-            borderBottom: "6px solid transparent",
-          }}
-        />
-        <div
-          style={{
-            width: 5,
-            height: 14,
-            background: "#f5f6f8",
-            marginLeft: 6,
-            marginTop: -2,
-            borderRadius: 2,
+            width: 42,
+            height: 42,
+            objectFit: "contain",
+            display: "block",
+            filter: "brightness(0) invert(1)",
           }}
         />
       </div>

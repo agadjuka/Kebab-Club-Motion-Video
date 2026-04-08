@@ -399,6 +399,15 @@ export const MyComposition: React.FC = () => {
                 ? `0 0 0 1px rgba(191,161,95,0.20) inset, 0 10px 36px rgba(0,0,0,0.40), 0 0 ${36 * glow}px rgba(191,161,95,0.18)`
                 : `0 0 0 1px rgba(255,255,255,0.025) inset, 0 8px 28px rgba(0,0,0,0.32), 0 0 ${18 * glow}px rgba(217,119,6,0.09)`;
 
+              const click1Progress = Math.max(0, Math.min(1, (layoutFrame - 84) / 10));
+              const click2Progress = Math.max(0, Math.min(1, (layoutFrame - 126) / 10));
+              const click1Pulse = Math.sin(click1Progress * Math.PI);
+              const click2Pulse = Math.sin(click2Progress * Math.PI);
+              const cardPress =
+                it.file === "6.jpg" ? click1Pulse : it.file === "5.jpg" ? click2Pulse : 0;
+              const pressScale = 1 - cardPress * 0.08;
+              const pressGlow = cardPress * 0.22;
+
               return (
                 <div
                   key={it.file}
@@ -412,9 +421,9 @@ export const MyComposition: React.FC = () => {
                     display: "flex",
                     flexDirection: "column",
                     borderColor: it.highlight ? "rgba(191,161,95,0.42)" : "rgba(217,119,6,0.22)",
-                    boxShadow: shadow,
                     opacity: inO,
-                    transform: `translate3d(${inX + hoverX}px, ${inYe + hoverY}px, 0) scale(${breathe})`,
+                    boxShadow: `${shadow}, 0 0 ${18 + 20 * pressGlow}px rgba(191,161,95,${0.10 + pressGlow})`,
+                    transform: `translate3d(${inX + hoverX}px, ${inYe + hoverY}px, 0) scale(${breathe * pressScale})`,
                     willChange: "transform, opacity",
                   }}
                 >
