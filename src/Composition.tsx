@@ -10,20 +10,22 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import {LayoutCursorGuide} from "./components/LayoutCursorGuide";
+import { LayoutCursorGuide } from "./components/LayoutCursorGuide";
+import { TextScene } from "./scenes/TextScene";
 
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
 
-  // (time value is derived where needed)
+  // ── Timeline ────────────────────────────────────────────────────────────────
+  const logoDuration    = 90;
+  const layoutStart     = logoDuration;
+  const layoutDuration  = 165; // extended: exit animation uses frames 110-158
+  // Start the text right when the layout starts exiting to avoid empty pauses.
+  const textSceneStart  = layoutStart + 110; // abs frame
+  const textSceneDuration = 183;
 
-  // Timeline (logo -> fashion layout)
-  const logoDuration = 90;
-  const layoutDuration = 150;
-  const layoutStart = logoDuration;
-
-  // --- Logo animation (intro + premium outro) ---
+  // ── Logo animation (intro + premium outro) ──────────────────────────────────
   const logoIntro = spring({
     frame,
     fps,
@@ -35,21 +37,21 @@ export const MyComposition: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const logoScaleIn = interpolate(logoIntro, [0, 1], [0.9, 1]);
-  const logoTranslateYIn = interpolate(logoIntro, [0, 1], [22, 0]);
-  const logoBlurIn = interpolate(frame, [0, 14], [18, 0], {
+  const logoScaleIn       = interpolate(logoIntro, [0, 1], [0.9, 1]);
+  const logoTranslateYIn  = interpolate(logoIntro, [0, 1], [22, 0]);
+  const logoBlurIn        = interpolate(frame, [0, 14], [18, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  const logoReveal = interpolate(frame, [4, 30], [0, 1], {
+  const logoReveal     = interpolate(frame, [4, 30], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
   const logoMaskSpread = interpolate(logoReveal, [0, 1], [6, 58]);
-  const logoMaskAlpha = interpolate(logoReveal, [0, 1], [0.0, 1.0]);
-  const logoMaskY = interpolate(logoReveal, [0, 1], [65, 50]);
+  const logoMaskAlpha  = interpolate(logoReveal, [0, 1], [0.0, 1.0]);
+  const logoMaskY      = interpolate(logoReveal, [0, 1], [65, 50]);
 
   const logoSweep = interpolate(frame, [26, 54], [-60, 60], {
     extrapolateLeft: "clamp",
@@ -84,8 +86,9 @@ export const MyComposition: React.FC = () => {
   });
   const logoGlow = interpolate(logoIntro, [0, 1], [0, 1]) * (1 - logoOutro);
 
-  // --- Layout animation ---
+  // ── Layout animation ────────────────────────────────────────────────────────
   const layoutFrame = frame - layoutStart;
+
   const layoutOpacity = interpolate(layoutFrame, [0, 18], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -94,7 +97,6 @@ export const MyComposition: React.FC = () => {
 
   const floatT = Math.max(0, layoutFrame) / fps;
 
-  // Keep the whole layout inside 1280x720 reliably
   const padX = 28;
   const padY = 22;
   const designW = 1080;
@@ -111,12 +113,38 @@ export const MyComposition: React.FC = () => {
     overflow: "hidden",
   };
 
+  // ── Layout exit animation ────────────────────────────────────────────────────
+  // Cards exit sharply — short window (25 frames = 0.83 s) + strong ease-in for snap
+  const exitProgress = interpolate(layoutFrame, [110, 124], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.in(Easing.cubic),
+  });
+
+  // Hero follows 2 frames later with the same tight window
+  const heroExitProgress = interpolate(layoutFrame, [112, 126], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
+
+  // Opacity drops faster than motion to read as a snappy UI exit.
+  const exitOpacityProgress = interpolate(layoutFrame, [110, 120], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+  const heroExitOpacityProgress = interpolate(layoutFrame, [112, 122], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+
+  const exitBlurCards = 10 * exitProgress;
+  const exitBlurHero  = 12 * heroExitProgress;
+
   return (
-    <AbsoluteFill
-      style={{
-        background: "#050505",
-      }}
-    >
+    <AbsoluteFill style={{ background: "#050505" }}>
       {/* ktly-fluid-bg (blurred blob) */}
       <AbsoluteFill
         style={{
@@ -154,7 +182,7 @@ export const MyComposition: React.FC = () => {
         }}
       />
 
-      {/* vignette */}
+      {/* Vignette */}
       <AbsoluteFill
         style={{
           background:
@@ -163,14 +191,10 @@ export const MyComposition: React.FC = () => {
         }}
       />
 
-      {/* Scene 1: Logo */}
+      {/* ── Scene 1: Logo ───────────────────────────────────────────────── */}
       <Sequence from={0} durationInFrames={logoDuration}>
         <AbsoluteFill
-          style={{
-            justifyContent: "center",
-            alignItems: "center",
-            padding: 60,
-          }}
+          style={{ justifyContent: "center", alignItems: "center", padding: 60 }}
         >
           <div
             style={{
@@ -198,16 +222,9 @@ export const MyComposition: React.FC = () => {
               >
                 <Img
                   src={staticFile("KETLY для темного.png")}
-                  style={{
-                    width: "100%",
-                    height: "auto",
-                    display: "block",
-                    position: "relative",
-                    zIndex: 1,
-                  }}
+                  style={{ width: "100%", height: "auto", display: "block", position: "relative", zIndex: 1 }}
                 />
-
-                {/* subtle monochrome sweep */}
+                {/* Subtle monochrome sweep */}
                 <div
                   style={{
                     position: "absolute",
@@ -227,13 +244,10 @@ export const MyComposition: React.FC = () => {
         </AbsoluteFill>
       </Sequence>
 
-      {/* Scene 2: Center portrait + 5 items (layout from provided HTML), styled with Ketly StyleKit */}
-      <Sequence from={layoutStart} durationInFrames={layoutDuration}>
+      {/* ── Scene 2: Fashion layout ─────────────────────────────────────── */}
+      <Sequence from={layoutStart} durationInFrames={layoutDuration} premountFor={fps}>
         <AbsoluteFill
-          style={{
-            padding: `${padY}px ${padX}px`,
-            opacity: layoutOpacity,
-          }}
+          style={{ padding: `${padY}px ${padX}px`, opacity: layoutOpacity }}
         >
           <div
             style={{
@@ -247,13 +261,9 @@ export const MyComposition: React.FC = () => {
               transformOrigin: "50% 50%",
             }}
           >
-            {/* Center portrait */}
+            {/* ── Center portrait ────────────────────────────────────── */}
             <div
-              style={{
-                position: "relative",
-                display: "grid",
-                placeItems: "center",
-              }}
+              style={{ position: "relative", display: "grid", placeItems: "center" }}
             >
               {(() => {
                 const p = spring({
@@ -261,23 +271,29 @@ export const MyComposition: React.FC = () => {
                   fps,
                   config: { damping: 18, mass: 0.9, stiffness: 110 },
                 });
-                const y = interpolate(p, [0, 1], [14, 0]);
-                const s = interpolate(p, [0, 1], [0.985, 1]);
-                const o = interpolate(layoutFrame, [6, 18], [0, 1], {
+                const y          = interpolate(p, [0, 1], [14, 0]);
+                const s          = interpolate(p, [0, 1], [0.985, 1]);
+                const o          = interpolate(layoutFrame, [6, 18], [0, 1], {
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
                 });
                 const heroBreathe = 1 + Math.sin(floatT * 0.7) * 0.01;
-                const heroLift = Math.sin(floatT * 0.6 + 0.8) * 2;
-                const lookStage = layoutFrame >= 96 ? 3 : layoutFrame >= 54 ? 2 : 1;
+                const heroLift    = Math.sin(floatT * 0.6 + 0.8) * 2;
+                const lookStage   = layoutFrame >= 96 ? 3 : layoutFrame >= 54 ? 2 : 1;
+
+                const heroOpacity   = o * (1 - heroExitOpacityProgress);
+                const heroExitY     = -14 * heroExitProgress;
+                const heroExitScale = 1 - 0.06 * heroExitProgress;
+                const heroBlurStyle = exitBlurHero > 0.05 ? `blur(${exitBlurHero}px)` : undefined;
 
                 return (
                   <div
                     style={{
                       position: "relative",
                       width: "min(340px, 100%)",
-                      opacity: o,
-                      transform: `translate3d(0, ${y + heroLift}px, 0) scale(${s * heroBreathe})`,
+                      opacity: heroOpacity,
+                      transform: `translate3d(0, ${y + heroLift + heroExitY}px, 0) scale(${s * heroBreathe * heroExitScale})`,
+                      filter: heroBlurStyle,
                       willChange: "transform, opacity",
                     }}
                   >
@@ -307,41 +323,27 @@ export const MyComposition: React.FC = () => {
                     >
                       <Img
                         src={staticFile("1.jpg")}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          display: "block",
-                        }}
+                        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                       />
                       <Img
                         src={staticFile("1.2.jpg")}
                         style={{
-                          position: "absolute",
-                          inset: 0,
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          display: "block",
+                          position: "absolute", inset: 0, width: "100%", height: "100%",
+                          objectFit: "cover", display: "block",
                           opacity: lookStage === 2 ? 1 : 0,
                         }}
                       />
                       <Img
                         src={staticFile("1.3.jpg")}
                         style={{
-                          position: "absolute",
-                          inset: 0,
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          display: "block",
+                          position: "absolute", inset: 0, width: "100%", height: "100%",
+                          objectFit: "cover", display: "block",
                           opacity: lookStage === 3 ? 1 : 0,
                         }}
                       />
                       <div
                         style={{
-                          position: "absolute",
-                          inset: 0,
+                          position: "absolute", inset: 0,
                           background:
                             "linear-gradient(155deg, rgba(242,240,233,0.16) 0%, rgba(242,240,233,0.00) 24%, rgba(191,161,95,0.08) 58%, rgba(0,0,0,0.16) 100%)",
                           mixBlendMode: "screen",
@@ -352,9 +354,7 @@ export const MyComposition: React.FC = () => {
                     <div
                       style={{
                         position: "absolute",
-                        left: "10%",
-                        right: "10%",
-                        bottom: -16,
+                        left: "10%", right: "10%", bottom: -16,
                         height: 24,
                         borderRadius: 999,
                         background: "radial-gradient(ellipse at center, rgba(191,161,95,0.28) 0%, rgba(191,161,95,0.06) 52%, rgba(0,0,0,0) 100%)",
@@ -363,39 +363,31 @@ export const MyComposition: React.FC = () => {
                         pointerEvents: "none",
                       }}
                     />
-
                   </div>
                 );
               })()}
             </div>
 
-            {/* Side cards
-                Container = 1120 × 676 px. Center photo 340px wide centered at left=390.
-                Card width = 130px. Image slot aspectRatio 3/4 → height ≈ 147px.
-                Total card height ≈ 206px.
-                Right 3: tops 15, 235, 455  (gap 14px between each, fits 676px).
-                Left  2: tops 90, 322       (centered in available height). */}
+            {/* ── Side cards ─────────────────────────────────────────── */}
             {([
-              // LEFT — 2 cards, big gap so they never touch
-              { file: "2.jpg", title: "Casual Jumpsuit", left:  14, top:  80, side: "left"  as const, delay:  0, highlight: false, price: "$55.00" },
-              { file: "3.jpg", title: "Denim Overall",   left:  26, top: 390, side: "left"  as const, delay:  6, highlight: false, price: "$65.00" },
-              // RIGHT — top+bottom shifted left, middle stays far right
-              { file: "4.jpg", title: "Midi Dress", left: 820, top:  20, side: "right" as const, delay: 10, highlight: true,  price: "$60.00" },
-              { file: "5.jpg", title: "Maxi Dress", left: 972, top: 240, side: "right" as const, delay: 16, highlight: false, price: "$45.00" },
+              { file: "2.jpg", title: "Casual Jumpsuit",   left:  14, top:  80, side: "left"  as const, delay:  0, highlight: false, price: "$55.00" },
+              { file: "3.jpg", title: "Denim Overall",     left:  26, top: 390, side: "left"  as const, delay:  6, highlight: false, price: "$65.00" },
+              { file: "4.jpg", title: "Midi Dress",        left: 820, top:  20, side: "right" as const, delay: 10, highlight: true,  price: "$60.00" },
+              { file: "5.jpg", title: "Maxi Dress",        left: 972, top: 240, side: "right" as const, delay: 16, highlight: false, price: "$45.00" },
               { file: "6.jpg", title: "Tailored Pantsuit", left: 810, top: 440, side: "right" as const, delay: 22, highlight: false, price: "$120.00" },
             ] as const).map((it) => {
               const local = Math.max(0, layoutFrame - it.delay);
 
-              // Entry spring: slide from side + rise from below
-              const enterS = spring({ frame: local, fps, config: { damping: 20, mass: 0.85, stiffness: 110 } });
+              // Entry spring
+              const enterS     = spring({ frame: local, fps, config: { damping: 20, mass: 0.85, stiffness: 110 } });
               const enterSlide = interpolate(enterS, [0, 1], [1, 0]);
-              const slideDir = it.side === "left" ? -1 : 1;
-              const inX  = slideDir * 36 * enterSlide;
-              const inYe = 16 * enterSlide;
-              const inO  = interpolate(local, [0, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+              const slideDir   = it.side === "left" ? -1 : 1;
+              const inX        = slideDir * 36 * enterSlide;
+              const inYe       = 16 * enterSlide;
+              const inO        = interpolate(local, [0, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-              // Idle hover (kicks in after card has arrived)
-              const phase = it.delay * 0.31;
+              // Idle hover
+              const phase    = it.delay * 0.31;
               const hoverMix = interpolate(local, [0, 35], [0, 1], {
                 extrapolateLeft: "clamp", extrapolateRight: "clamp",
                 easing: Easing.out(Easing.cubic),
@@ -409,14 +401,20 @@ export const MyComposition: React.FC = () => {
                 ? `0 0 0 1px rgba(191,161,95,0.20) inset, 0 10px 36px rgba(0,0,0,0.40), 0 0 ${36 * glow}px rgba(191,161,95,0.18)`
                 : `0 0 0 1px rgba(255,255,255,0.025) inset, 0 8px 28px rgba(0,0,0,0.32), 0 0 ${18 * glow}px rgba(217,119,6,0.09)`;
 
+              // Click pulses
               const click1Progress = Math.max(0, Math.min(1, (layoutFrame - 54) / 10));
               const click2Progress = Math.max(0, Math.min(1, (layoutFrame - 96) / 10));
-              const click1Pulse = Math.sin(click1Progress * Math.PI);
-              const click2Pulse = Math.sin(click2Progress * Math.PI);
-              const cardPress =
-                it.file === "6.jpg" ? click1Pulse : it.file === "5.jpg" ? click2Pulse : 0;
-              const pressScale = 1 - cardPress * 0.08;
-              const pressGlow = cardPress * 0.22;
+              const click1Pulse    = Math.sin(click1Progress * Math.PI);
+              const click2Pulse    = Math.sin(click2Progress * Math.PI);
+              const cardPress      = it.file === "6.jpg" ? click1Pulse : it.file === "5.jpg" ? click2Pulse : 0;
+              const pressScale     = 1 - cardPress * 0.08;
+              const pressGlow      = cardPress * 0.22;
+
+              // Exit offsets — cards fly back to their sides with blur
+              const cardExitX     = slideDir * 70 * exitProgress;
+              const cardExitY     = -14 * exitProgress;
+              const cardExitScale = 1 - 0.07 * exitProgress;
+              const cardBlur      = exitBlurCards > 0.05 ? `blur(${exitBlurCards}px)` : undefined;
 
               return (
                 <div
@@ -431,13 +429,14 @@ export const MyComposition: React.FC = () => {
                     display: "flex",
                     flexDirection: "column",
                     borderColor: it.highlight ? "rgba(191,161,95,0.42)" : "rgba(217,119,6,0.22)",
-                    opacity: inO,
+                    opacity: inO * (1 - exitOpacityProgress),
                     boxShadow: `${shadow}, 0 0 ${18 + 20 * pressGlow}px rgba(191,161,95,${0.10 + pressGlow})`,
-                    transform: `translate3d(${inX + hoverX}px, ${inYe + hoverY}px, 0) scale(${breathe * pressScale})`,
+                    transform: `translate3d(${inX + hoverX + cardExitX}px, ${inYe + hoverY + cardExitY}px, 0) scale(${breathe * pressScale * cardExitScale})`,
+                    filter: cardBlur,
                     willChange: "transform, opacity",
                   }}
                 >
-                  {/* Image — portrait 3:4 slot, full contain, zero crop */}
+                  {/* Image slot */}
                   <div style={{
                     aspectRatio: "3 / 4",
                     borderRadius: 10,
@@ -453,29 +452,34 @@ export const MyComposition: React.FC = () => {
                       style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain", display: "block", borderRadius: 8 }}
                     />
                   </div>
-
                   <div style={{ marginTop: 10, minHeight: 38, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
                     <div style={{
                       fontFamily: 'Georgia, "Times New Roman", serif',
                       fontStyle: "normal", fontSize: 14, lineHeight: 1.15,
                       color: "rgba(242,240,233,0.95)",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                     }}>{it.title}</div>
                     <div style={{
                       marginTop: 4,
-                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                      fontSize: 11, color: "rgba(191,161,95,0.86)",
-                      lineHeight: 1,
+                      fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                      fontSize: 11, color: "rgba(191,161,95,0.86)", lineHeight: 1,
                     }}>{it.price}</div>
                   </div>
                 </div>
               );
             })}
-            <LayoutCursorGuide layoutFrame={layoutFrame} fps={fps} />
+
+            {/* Cursor — fades out together with cards */}
+            <div style={{ opacity: 1 - exitOpacityProgress, pointerEvents: "none" }}>
+              <LayoutCursorGuide layoutFrame={layoutFrame} fps={fps} />
+            </div>
           </div>
         </AbsoluteFill>
+      </Sequence>
+
+      {/* ── Scene 3: Text reveal ────────────────────────────────────────── */}
+      <Sequence from={textSceneStart} durationInFrames={textSceneDuration} premountFor={fps}>
+        <TextScene />
       </Sequence>
     </AbsoluteFill>
   );

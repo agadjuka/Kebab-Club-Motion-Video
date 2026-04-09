@@ -1,0 +1,121 @@
+import React from "react";
+import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+export type AnimatedWordProps = {
+  children: React.ReactNode;
+  /** Local scene frame when the word starts entering */
+  enterFrame: number;
+  /** Local scene frame when the word starts exiting (optional) */
+  exitFrame?: number;
+  /** Duration of the exit animation in frames */
+  exitDuration?: number;
+  color?: string;
+  textShadow?: string;
+  fontWeight?: React.CSSProperties["fontWeight"];
+  /** Renders an animated underline — intended for highlighted brand words */
+  showUnderline?: boolean;
+};
+
+/**
+ * A single animated word that slides up from below on entry and lifts away on exit.
+ * All animation is frame-driven via spring physics and interpolate — no CSS transitions.
+ */
+export const AnimatedWord: React.FC<AnimatedWordProps> = ({
+  children,
+  enterFrame,
+  exitFrame,
+  exitDuration = 18,
+  color = "rgba(242, 240, 233, 0.95)",
+  textShadow,
+  fontWeight,
+  showUnderline = false,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  // ── Entry ────────────────────────────────────────────────────────────────
+  const localEnter = Math.max(0, frame - enterFrame);
+
+  const enterSpring = spring({
+    frame: localEnter,
+    fps,
+    config: { damping: 26, mass: 0.7, stiffness: 155 },
+  });
+
+  // translateY slides the word up into position
+  const enterY = interpolate(enterSpring, [0, 1], [32, 0]);
+
+  // separate opacity ramp — faster than the spring for a crisp appearance
+  const enterOpacity = interpolate(localEnter, [0, 10], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+
+  // ── Underline (brand highlight only) ────────────────────────────────────
+  const underlineScale = spring({
+    frame: Math.max(0, frame - (enterFrame + 6)),
+    fps,
+    config: { damping: 22, mass: 0.55, stiffness: 110 },
+  });
+
+  // ── Exit ─────────────────────────────────────────────────────────────────
+  let exitOpacity = 1;
+  let exitY = 0;
+
+  if (exitFrame !== undefined) {
+    const localExit = Math.max(0, frame - exitFrame);
+
+    exitOpacity = interpolate(localExit, [0, exitDuration], [1, 0], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.in(Easing.quad),
+    });
+
+    // lifts the word upward as it fades out
+    exitY = interpolate(localExit, [0, exitDuration], [0, -28], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.in(Easing.cubic),
+    });
+  }
+
+  const opacity = enterOpacity * exitOpacity;
+  const ty = enterY + exitY;
+
+  return (
+    <span
+      style={{
+        display: "inline-block",
+        position: "relative",
+        transform: `translateY(${ty}px)`,
+        opacity,
+        color,
+        textShadow,
+        fontWeight,
+        willChange: "transform, opacity",
+      }}
+    >
+      {children}
+
+      {/* Animated underline that draws left-to-right */}
+      {showUnderline && (
+        <span
+          style={{
+            position: "absolute",
+            bottom: -3,
+            left: 0,
+            right: 0,
+            height: 2,
+            background:
+              "linear-gradient(90deg, transparent 0%, rgba(217,119,6,0.9) 15%, rgba(217,119,6,0.9) 85%, transparent 100%)",
+            transform: `scaleX(${underlineScale})`,
+            transformOrigin: "0% 50%",
+            borderRadius: 1,
+            opacity: exitOpacity,
+          }}
+        />
+      )}
+    </span>
+  );
+};
