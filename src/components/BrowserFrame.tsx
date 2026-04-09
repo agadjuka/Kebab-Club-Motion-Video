@@ -13,14 +13,21 @@ const clickPulse = (frame: number, start: number, dur = 14) =>
 type BrowserFrameProps = {
   videoTexture: THREE.Texture | null;
   showInteractions?: boolean;
+  animateEntrance?: boolean;
 };
 
-export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture, showInteractions = true }) => {
+export const BrowserFrame: React.FC<BrowserFrameProps> = ({
+  videoTexture,
+  showInteractions = true,
+  animateEntrance = true,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
   // Entrance + idle 3D motion
-  const entS = spring({ frame, fps, config: { damping: 22, mass: 1.0, stiffness: 75 } });
+  const entS = animateEntrance
+    ? spring({ frame, fps, config: { damping: 22, mass: 1.0, stiffness: 75 } })
+    : 1;
   const posZ = interpolate(entS, [0, 1], [-3.2, 0]);
   const entRotX = interpolate(entS, [0, 1], [0.24, 0]);
   const entRotY = interpolate(entS, [0, 1], [-0.28, 0]);

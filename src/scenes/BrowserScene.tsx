@@ -16,7 +16,7 @@
  */
 import React from "react";
 import { useThree } from "@react-three/fiber";
-import { AbsoluteFill, Easing, interpolate, staticFile, useCurrentFrame, useRemotionEnvironment, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, prefetch, staticFile, useCurrentFrame, useRemotionEnvironment, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { Video } from "@remotion/media";
 import { BrowserFrame } from "../components/BrowserFrame";
@@ -51,12 +51,33 @@ const CameraRig: React.FC = () => {
 
 type VideoTextureBridgeProps = {
   videoSrc: string;
+  videoSrc2?: string;
+  swapVideoAtFrame?: number;
   showInteractions: boolean;
+  animateFrameEntrance: boolean;
 };
 
-const VideoTextureBridge: React.FC<VideoTextureBridgeProps> = ({ videoSrc, showInteractions }) => {
+const VideoTextureBridge: React.FC<VideoTextureBridgeProps> = ({
+  videoSrc,
+  videoSrc2,
+  swapVideoAtFrame = 0,
+  showInteractions,
+  animateFrameEntrance,
+}) => {
+  const frame = useCurrentFrame();
   const { isRendering } = useRemotionEnvironment();
   const { invalidate, advance } = useThree();
+  const video2Src = videoSrc2 ? staticFile(videoSrc2) : null;
+
+  React.useEffect(() => {
+    if (!video2Src) {
+      return;
+    }
+    const { free } = prefetch(video2Src, { method: "blob-url" });
+    return () => {
+      free();
+    };
+  }, [video2Src]);
 
   const [canvasStuff] = React.useState(() => {
     const w = 1920;
@@ -73,7 +94,7 @@ const VideoTextureBridge: React.FC<VideoTextureBridgeProps> = ({ videoSrc, showI
     return { canvas, context, texture };
   });
 
-  const onVideoFrame = React.useCallback(
+  const onVideoFrame1 = React.useCallback(
     (frameSource: CanvasImageSource) => {
       canvasStuff.context.drawImage(frameSource, 0, 0, 1920, 1080);
       canvasStuff.texture.needsUpdate = true;
@@ -86,10 +107,16 @@ const VideoTextureBridge: React.FC<VideoTextureBridgeProps> = ({ videoSrc, showI
     [advance, canvasStuff.context, canvasStuff.texture, invalidate, isRendering]
   );
 
+  const activeSrc = videoSrc2 && frame >= swapVideoAtFrame ? videoSrc2 : videoSrc;
+
   return (
     <>
-      <Video src={staticFile(videoSrc)} muted headless onVideoFrame={onVideoFrame} />
-      <BrowserFrame videoTexture={canvasStuff.texture} showInteractions={showInteractions} />
+      <Video src={staticFile(activeSrc)} muted headless onVideoFrame={onVideoFrame1} />
+      <BrowserFrame
+        videoTexture={canvasStuff.texture}
+        showInteractions={showInteractions}
+        animateEntrance={animateFrameEntrance}
+      />
     </>
   );
 };
@@ -97,12 +124,24 @@ const VideoTextureBridge: React.FC<VideoTextureBridgeProps> = ({ videoSrc, showI
 // ── Scene ─────────────────────────────────────────────────────────────────────
 type BrowserSceneProps = {
   videoSrc?: string;
+  videoSrc2?: string;
+  swapVideoAtFrame?: number;
   showInteractions?: boolean;
+  sceneDurationInFrames?: number;
+  transitionType?: "none" | "out" | "in";
+  transitionFrames?: number;
+  animateFrameEntrance?: boolean;
 };
 
 export const BrowserScene: React.FC<BrowserSceneProps> = ({
   videoSrc = "video1.mp4",
+  videoSrc2,
+  swapVideoAtFrame = 0,
   showInteractions = true,
+  sceneDurationInFrames = 213,
+  transitionType = "none",
+  transitionFrames = 12,
+  animateFrameEntrance = true,
 }) => {
   const frame = useCurrentFrame();
   const width = 1280;
@@ -115,8 +154,137 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
     easing: Easing.out(Easing.cubic),
   });
 
+  const transitionOutProgress = interpolate(
+    frame,
+    [Math.max(0, sceneDurationInFrames - transitionFrames), sceneDurationInFrames],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.in(Easing.cubic),
+    }
+  );
+
+  const transitionInProgress = interpolate(frame, [0, transitionFrames], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+
+  const hasUnifiedFlip = Boolean(videoSrc2);
+  const outFlip = hasUnifiedFlip
+    ? interpolate(frame, [swapVideoAtFrame - transitionFrames, swapVideoAtFrame], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.in(Easing.cubic),
+      })
+    : 0;
+  const inFlip = hasUnifiedFlip
+    ? interpolate(frame, [swapVideoAtFrame, swapVideoAtFrame + transitionFrames], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.out(Easing.cubic),
+      })
+    : 0;
+
+  const transitionRotateY = hasUnifiedFlip
+    ? frame < swapVideoAtFrame
+      ? interpolate(outFlip, [0, 1], [0, Math.PI / 2], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : interpolate(inFlip, [0, 1], [-Math.PI / 2, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+    : transitionType === "out"
+      ? interpolate(transitionOutProgress, [0, 1], [0, Math.PI / 2], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : interpolate(transitionInProgress, [0, 1], [-Math.PI / 2, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        });
+  const transitionRotateX = hasUnifiedFlip
+    ? frame < swapVideoAtFrame
+      ? interpolate(outFlip, [0, 1], [0, 0.018], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : interpolate(inFlip, [0, 1], [0.018, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+    : transitionType === "none" ? 0 : 0.02;
+  const transitionScale = hasUnifiedFlip
+    ? frame < swapVideoAtFrame
+      ? interpolate(outFlip, [0, 1], [1, 0.978], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : interpolate(inFlip, [0, 1], [0.978, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+    : transitionType === "none" ? 1 : 0.985;
+  const transitionZ = hasUnifiedFlip
+    ? frame < swapVideoAtFrame
+      ? interpolate(outFlip, [0, 1], [0, -0.22], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : interpolate(inFlip, [0, 1], [-0.22, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+    : transitionType === "none" ? 0 : -0.18;
+  const transitionX = 0;
+  const transitionOpacity = hasUnifiedFlip
+    ? frame < swapVideoAtFrame
+      ? interpolate(outFlip, [0, 1], [1, 0.96], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : interpolate(inFlip, [0, 1], [0.96, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+    : transitionType === "out"
+      ? interpolate(transitionOutProgress, [0, 0.5, 1], [1, 1, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : transitionType === "in"
+        ? interpolate(transitionInProgress, [0, 0.5, 1], [0, 1, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          })
+        : 1;
+  const transitionBlur = hasUnifiedFlip
+    ? frame < swapVideoAtFrame
+      ? interpolate(outFlip, [0, 1], [0, 0.6], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : interpolate(inFlip, [0, 1], [0.6, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+    : transitionType === "none"
+      ? 0
+      : transitionType === "out"
+        ? interpolate(transitionOutProgress, [0, 1], [0, 0.8], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          })
+        : interpolate(transitionInProgress, [0, 1], [0.8, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          });
+
   return (
-    <AbsoluteFill style={{ opacity: sceneOpacity }}>
+    <AbsoluteFill style={{ opacity: sceneOpacity * transitionOpacity, filter: `blur(${transitionBlur}px)` }}>
       <ThreeCanvas
         width={width}
         height={height}
@@ -142,8 +310,18 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
         <pointLight position={[0, 0, 9]} intensity={0.35} color="#c8c8e8" />
 
         {/* ── Browser mockup ────────────────────────────────────────── */}
-        <group scale={[1.3, 1.3, 1.3]}>
-          <VideoTextureBridge videoSrc={videoSrc} showInteractions={showInteractions} />
+        <group
+          scale={[1.3 * transitionScale, 1.3 * transitionScale, 1.3 * transitionScale]}
+          rotation={[transitionRotateX, transitionRotateY, 0]}
+          position={[transitionX, 0, transitionZ]}
+        >
+          <VideoTextureBridge
+            videoSrc={videoSrc}
+            videoSrc2={videoSrc2}
+            swapVideoAtFrame={swapVideoAtFrame}
+            showInteractions={hasUnifiedFlip ? frame < swapVideoAtFrame : showInteractions}
+            animateFrameEntrance={animateFrameEntrance}
+          />
         </group>
       </ThreeCanvas>
     </AbsoluteFill>

@@ -32,9 +32,10 @@ export const MyComposition: React.FC = () => {
   // Browser scene starts as text-2 begins its exit (T2_EXIT_START=150 → abs 350)
   // 5-frame overlap so there's no empty gap.
   const browserSceneStart    = textSceneStart + 145; // abs 345
-  const browserSceneDuration = 213;
-  const browserScene2Start   = browserSceneStart + browserSceneDuration;
-  const browserScene2Duration = 213;
+  const browserSceneDuration = 426;
+  // Flip half-duration: transition starts earlier in video1 before the cut point.
+  const browserTransitionFrames = 24;
+  const browserSwapFrame = 213;
 
   // ── Logo animation (intro + premium outro) ──────────────────────────────────
   const logoIntro = spring({
@@ -532,13 +533,15 @@ export const MyComposition: React.FC = () => {
       </Sequence>
 
       {/* ── Scene 4: 3D browser mockup ──────────────────────────────────── */}
-      <Sequence from={browserSceneStart} durationInFrames={browserSceneDuration} premountFor={fps}>
-        <BrowserScene />
-      </Sequence>
-
-      {/* ── Scene 5: 3D browser mockup (video2) ─────────────────────────── */}
-      <Sequence from={browserScene2Start} durationInFrames={browserScene2Duration} premountFor={fps}>
-        <BrowserScene videoSrc="video2.mp4" showInteractions={false} />
+      <Sequence from={browserSceneStart} durationInFrames={browserSceneDuration}>
+        <BrowserScene
+          videoSrc="video1.mp4"
+          videoSrc2="video2.mp4"
+          swapVideoAtFrame={browserSwapFrame}
+          sceneDurationInFrames={browserSceneDuration}
+          transitionFrames={browserTransitionFrames}
+          animateFrameEntrance
+        />
       </Sequence>
       </div>
     </AbsoluteFill>
