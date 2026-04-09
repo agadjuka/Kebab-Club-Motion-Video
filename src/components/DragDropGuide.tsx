@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Image, useTexture } from "@react-three/drei";
+import { Image } from "@react-three/drei";
 import { Easing, interpolate, staticFile, useCurrentFrame } from "remotion";
 import * as THREE from "three";
 
@@ -20,8 +20,6 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
  */
 export const DragDropGuide: React.FC<DragDropGuideProps> = ({ videoW, videoH, videoY }) => {
   const frame = useCurrentFrame();
-  const cursorTexture = useTexture(staticFile("cursor-arrow.png"));
-
   // Build a soft Gaussian-blurred drop shadow texture via canvas (once).
   const shadowTexture = useMemo(() => {
     const aspect = 768 / 1024;
@@ -65,7 +63,7 @@ export const DragDropGuide: React.FC<DragDropGuideProps> = ({ videoW, videoH, vi
   // Coordinates in source-video pixels (1920x1080), then mapped to plane units.
   // Start outside the mockup (right-bottom), then drag into the upload area.
   const startPx = { x: 1985, y: 830 };
-  const endPx = { x: 1260, y: 515 };
+  const endPx = { x: 1420, y: 495 };
 
   const pxToPlaneX = (x: number) => (x / 1920 - 0.5) * videoW;
   const pxToPlaneY = (y: number) => (0.5 - y / 1080) * videoH;
@@ -131,17 +129,14 @@ export const DragDropGuide: React.FC<DragDropGuideProps> = ({ videoW, videoH, vi
       />
 
       {/* Cursor (transparent arrow PNG) — always on top */}
-      <mesh position={[cursorOffsetX, cursorOffsetY, 0.080]} renderOrder={99}>
-        <planeGeometry args={[0.30, 0.30]} />
-        <meshBasicMaterial
-          map={cursorTexture}
-          transparent
-          opacity={opacity}
-          depthWrite={false}
-          depthTest={false}
-          alphaTest={0.01}
-        />
-      </mesh>
+      <Image
+        url={staticFile("cursor-arrow.png")}
+        transparent
+        opacity={opacity}
+        scale={[0.30, 0.30]}
+        position={[cursorOffsetX, cursorOffsetY, 0.090]}
+        renderOrder={99}
+      />
 
       {/* Drop pulse in target area */}
       {release > 0.02 ? (
