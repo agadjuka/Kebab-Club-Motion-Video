@@ -71,7 +71,9 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture }) => {
   // so edits to earlier scenes won't break click timing.
   // Shifted a bit earlier again for better sync.
   const clickAtVideoFrame = 54;
-  const clickPulseValue = clickPulse(frame, clickAtVideoFrame, 14);
+  const clickPulseDuration = 14;
+  const clickPulseValue = clickPulse(frame, clickAtVideoFrame, clickPulseDuration);
+  const clickCircleVisible = frame <= clickAtVideoFrame + clickPulseDuration;
 
   // Pixel-anchored click position on video (easy to tweak later).
   // Reference: the ORIGINAL first click from previous cursor path (~x=1360, y=340).
@@ -109,15 +111,19 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture }) => {
         <meshBasicMaterial map={barTexture} transparent />
       </mesh>
 
-      {/* Cursor */}
-      <mesh position={[cx, cy + videoY, 0.03]}>
-        <circleGeometry args={[0.088, 20]} />
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
-      <mesh position={[cx, cy + videoY, 0.029]}>
-        <circleGeometry args={[0.22, 20]} />
-        <meshBasicMaterial color="#ffffff" transparent opacity={0.10} />
-      </mesh>
+      {/* Cursor circle (hide immediately after click pulse ends) */}
+      {clickCircleVisible ? (
+        <>
+          <mesh position={[cx, cy + videoY, 0.03]}>
+            <circleGeometry args={[0.088, 20]} />
+            <meshBasicMaterial color="#ffffff" />
+          </mesh>
+          <mesh position={[cx, cy + videoY, 0.029]}>
+            <circleGeometry args={[0.22, 20]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.10} />
+          </mesh>
+        </>
+      ) : null}
 
       {/* Click ripple */}
       {clickPulseValue > 0.02 ? (
