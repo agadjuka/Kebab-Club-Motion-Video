@@ -92,7 +92,8 @@ const VideoTextureBridge: React.FC = () => {
 // ── Scene ─────────────────────────────────────────────────────────────────────
 export const BrowserScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
+  const width = 1280;
+  const height = 720;
 
   // Scene fades in quickly as the text is still exiting
   const sceneOpacity = interpolate(frame, [0, 14], [0, 1], {

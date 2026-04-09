@@ -18,6 +18,9 @@ import { BrowserScene } from "./scenes/BrowserScene";
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
+  const baseWidth = 1280;
+  const baseHeight = 720;
+  const sceneScale = Math.min(width / baseWidth, height / baseHeight);
 
   // ── Timeline ────────────────────────────────────────────────────────────────
   const logoDuration      = 90;
@@ -107,7 +110,7 @@ export const MyComposition: React.FC = () => {
   const padY = 22;
   const designW = 1080;
   const designH = 640;
-  const layoutScale = Math.min(1, (width - padX * 2) / designW, (height - padY * 2) / designH);
+  const layoutScale = Math.min(1, (baseWidth - padX * 2) / designW, (baseHeight - padY * 2) / designH);
 
   const cardStyleBase: React.CSSProperties = {
     background: "rgba(10, 10, 10, 0.40)",
@@ -165,6 +168,17 @@ export const MyComposition: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
+      <div
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: "50%",
+          width: baseWidth,
+          height: baseHeight,
+          transform: `translate(-50%, -50%) scale(${sceneScale})`,
+          transformOrigin: "50% 50%",
+        }}
+      >
       {/* ktly-fluid-bg (blurred blob) */}
       <AbsoluteFill
         style={{
@@ -519,6 +533,7 @@ export const MyComposition: React.FC = () => {
       <Sequence from={browserSceneStart} durationInFrames={browserSceneDuration} premountFor={fps}>
         <BrowserScene />
       </Sequence>
+      </div>
     </AbsoluteFill>
   );
 };
