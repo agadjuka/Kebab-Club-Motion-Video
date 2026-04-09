@@ -51,44 +51,48 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture }) => {
   // Logical screen size (3D units). Keep large but with margins in scene.
   const videoW = 9.6;
   const videoH = 5.4; // 16:9
+  const videoPxW = 1920;
+  const videoPxH = 1080;
 
   // Bar height based on source image ratio so width matches video exactly.
   const imgW = (barTexture.image as { width?: number } | undefined)?.width ?? 2048;
   const imgH = (barTexture.image as { height?: number } | undefined)?.height ?? 146;
   const barH = videoW * (imgH / imgW);
-  // Uniform grow from center (~couple of pixels in final frame).
-  const frameGrow = 0.03;
+  // No artificial growth: keep PNG frame exactly synced to video width.
+  const frameGrow = 0;
   // Small overlap removes visible seam/gap under perspective distortion.
   const seamOverlap = 0.035;
   // Panel must sit just above the video and slightly overlap it.
   const videoY = -barH / 2;
   const barY = videoH / 2 - seamOverlap / 2;
 
-  // Cursor path on video surface
-  const cp = (f: number, a: [number, number], af: number, b: [number, number], bf: number): [number, number] => {
-    const p = interpolate(f, [af, bf], [0, 1], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.inOut(Easing.cubic),
-    });
-    return [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p];
-  };
+  // Single click, tied to VIDEO local time (BrowserScene local frame),
+  // so edits to earlier scenes won't break click timing.
+  // Shifted a bit earlier again for better sync.
+  const clickAtVideoFrame = 54;
+  const clickPulseValue = clickPulse(frame, clickAtVideoFrame, 14);
 
-  let [cx, cy]: [number, number] = [-2.1, 1.0];
-  if (frame < 82) {
-    [cx, cy] = cp(frame, [-2.1, 1.0], 0, [2.2, 1.0], 82);
-  } else if (frame < 130) {
-    [cx, cy] = cp(frame, [2.2, 1.0], 82, [2.2, -0.4], 130);
-  } else if (frame < 176) {
-    [cx, cy] = cp(frame, [2.2, -0.4], 130, [-0.4, -2.0], 176);
-  } else {
-    [cx, cy] = [-0.4, -2.0];
-  }
+  // Pixel-anchored click position on video (easy to tweak later).
+  // Reference: the ORIGINAL first click from previous cursor path (~x=1360, y=340).
+  // Requested adjustment: move it 50px up.
+  const clickXpx = 1360;
+  const clickYpx = 340 - 50;
+  const clickCx = (clickXpx / videoPxW - 0.5) * videoW;
+  const clickCy = (0.5 - clickYpx / videoPxH) * videoH;
 
-  const pulse1 = clickPulse(frame, 78);
-  const pulse2 = clickPulse(frame, 128);
-  const pulse3 = clickPulse(frame, 172);
-  const anyPulse = Math.max(pulse1, pulse2, pulse3);
+  // Cursor arrives diagonally from right-bottom into click point.
+  const startXpx = clickXpx + 220;
+  const startYpx = clickYpx + 190;
+  const startCx = (startXpx / videoPxW - 0.5) * videoW;
+  const startCy = (0.5 - startYpx / videoPxH) * videoH;
+  // Continuous motion from scene start to click frame (no idle/standing segment).
+  const moveProgress = interpolate(frame, [0, clickAtVideoFrame], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
+  const cx = startCx + (clickCx - startCx) * moveProgress;
+  const cy = startCy + (clickCy - startCy) * moveProgress;
 
   return (
     <group position={[0, 0, posZ]} scale={entScale} rotation={[rotX, rotY, 0]}>
@@ -115,10 +119,10 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture }) => {
       </mesh>
 
       {/* Click ripple */}
-      {anyPulse > 0.02 ? (
+      {clickPulseValue > 0.02 ? (
         <mesh position={[cx, cy + videoY, 0.028]}>
-          <ringGeometry args={[0.11 + anyPulse * 0.42, 0.14 + anyPulse * 0.42, 32]} />
-          <meshBasicMaterial color={C_AMBER} transparent opacity={anyPulse * 0.72} />
+          <ringGeometry args={[0.11 + clickPulseValue * 0.42, 0.14 + clickPulseValue * 0.42, 32]} />
+          <meshBasicMaterial color={C_AMBER} transparent opacity={clickPulseValue * 0.72} />
         </mesh>
       ) : null}
     </group>
