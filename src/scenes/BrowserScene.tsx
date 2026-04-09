@@ -16,9 +16,11 @@
  */
 import React from "react";
 import { useThree } from "@react-three/fiber";
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, staticFile, useCurrentFrame, useRemotionEnvironment, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
+import { Video } from "@remotion/media";
 import { BrowserFrame } from "../components/BrowserFrame";
+import { CanvasTexture } from "three";
 
 // ── Camera rig (driven purely by frame, no useFrame) ─────────────────────────
 const CameraRig: React.FC = () => {
@@ -45,6 +47,46 @@ const CameraRig: React.FC = () => {
   camera.lookAt(0, 0, 0);
 
   return null;
+};
+
+const VideoTextureBridge: React.FC = () => {
+  const { isRendering } = useRemotionEnvironment();
+  const { invalidate, advance } = useThree();
+
+  const [canvasStuff] = React.useState(() => {
+    const w = 1920;
+    const h = 1080;
+    const canvas =
+      typeof OffscreenCanvas !== "undefined"
+        ? new OffscreenCanvas(w, h)
+        : Object.assign(document.createElement("canvas"), { width: w, height: h });
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("Could not create 2D context for video texture.");
+    }
+    const texture = new CanvasTexture(canvas as any);
+    return { canvas, context, texture };
+  });
+
+  const onVideoFrame = React.useCallback(
+    (frameSource: CanvasImageSource) => {
+      canvasStuff.context.drawImage(frameSource, 0, 0, 1920, 1080);
+      canvasStuff.texture.needsUpdate = true;
+      if (isRendering) {
+        advance(performance.now());
+      } else {
+        invalidate();
+      }
+    },
+    [advance, canvasStuff.context, canvasStuff.texture, invalidate, isRendering]
+  );
+
+  return (
+    <>
+      <Video src={staticFile("video1.mp4")} muted headless onVideoFrame={onVideoFrame} />
+      <BrowserFrame videoTexture={canvasStuff.texture} />
+    </>
+  );
 };
 
 // ── Scene ─────────────────────────────────────────────────────────────────────
@@ -86,7 +128,7 @@ export const BrowserScene: React.FC = () => {
         <pointLight position={[0, 0, 9]} intensity={0.35} color="#c8c8e8" />
 
         {/* ── Browser mockup ────────────────────────────────────────── */}
-        <BrowserFrame />
+        <VideoTextureBridge />
       </ThreeCanvas>
     </AbsoluteFill>
   );

@@ -1,5 +1,5 @@
 import React from "react";
-import { useTexture, useVideoTexture } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import { Easing, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 
@@ -9,7 +9,11 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const clickPulse = (frame: number, start: number, dur = 14) =>
   Math.sin(clamp((frame - start) / dur) * Math.PI);
 
-export const BrowserFrame: React.FC = () => {
+type BrowserFrameProps = {
+  videoTexture: THREE.Texture | null;
+};
+
+export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -33,13 +37,15 @@ export const BrowserFrame: React.FC = () => {
   const rotY = entRotY + idleY;
 
   // Assets: video + top browser bar image
-  const videoTexture = useVideoTexture(staticFile("video1.mp4"));
   const barTexture = useTexture(staticFile("мокап браузера.png"));
-  videoTexture.colorSpace = THREE.SRGBColorSpace;
-  videoTexture.generateMipmaps = false;
-  videoTexture.minFilter = THREE.LinearFilter;
-  videoTexture.magFilter = THREE.LinearFilter;
-  videoTexture.needsUpdate = true;
+  if (videoTexture) {
+    videoTexture.colorSpace = THREE.SRGBColorSpace;
+    videoTexture.generateMipmaps = false;
+    videoTexture.minFilter = THREE.LinearFilter;
+    videoTexture.magFilter = THREE.LinearFilter;
+    videoTexture.needsUpdate = true;
+  }
+
   barTexture.colorSpace = THREE.SRGBColorSpace;
 
   // Logical screen size (3D units). Keep large but with margins in scene.
@@ -89,7 +95,7 @@ export const BrowserFrame: React.FC = () => {
       {/* Video plane */}
       <mesh position={[0, videoY, 0]}>
         <planeGeometry args={[videoW, videoH]} />
-        <meshBasicMaterial map={videoTexture} toneMapped={false} />
+        <meshBasicMaterial map={videoTexture ?? null} toneMapped={false} />
       </mesh>
 
       {/* Browser top bar PNG, exact same width as video and glued to top */}
