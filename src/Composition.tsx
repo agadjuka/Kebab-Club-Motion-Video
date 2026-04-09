@@ -11,6 +11,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { LayoutCursorGuide } from "./components/LayoutCursorGuide";
+import { DiagonalWipeExit } from "./components/DiagonalWipeExit";
 import { TextScene } from "./scenes/TextScene";
 
 export const MyComposition: React.FC = () => {
@@ -143,6 +144,20 @@ export const MyComposition: React.FC = () => {
   const exitBlurCards = 10 * exitProgress;
   const exitBlurHero  = 12 * heroExitProgress;
 
+  // Diagonal wipe runs alongside the exit for a more premium, directional leave.
+  const wipeProgress = interpolate(layoutFrame, [110, 124], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.in(Easing.cubic),
+  });
+  const wipeClipTop = interpolate(wipeProgress, [0, 1], [130, -30]);
+  const wipeClipBottom = wipeClipTop - 22;
+  const wipeClipPath = `polygon(0% 0%, ${wipeClipTop}% 0%, ${wipeClipBottom}% 100%, 0% 100%)`;
+  const wipeRgb = interpolate(wipeProgress, [0, 0.25, 1], [0, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
       {/* ktly-fluid-bg (blurred blob) */}
@@ -259,6 +274,13 @@ export const MyComposition: React.FC = () => {
               placeItems: "center",
               transform: `scale(${layoutScale})`,
               transformOrigin: "50% 50%",
+              clipPath: wipeClipPath,
+              WebkitClipPath: wipeClipPath,
+              // subtle chromatic split sells speed without feeling like a glitch
+              filter:
+                wipeRgb > 0.001
+                  ? `drop-shadow(${2.5 * wipeRgb}px 0 0 rgba(217,119,6,0.22)) drop-shadow(${-2.0 * wipeRgb}px 0 0 rgba(242,240,233,0.10))`
+                  : undefined,
             }}
           >
             {/* ── Center portrait ────────────────────────────────────── */}
@@ -473,6 +495,12 @@ export const MyComposition: React.FC = () => {
             <div style={{ opacity: 1 - exitOpacityProgress, pointerEvents: "none" }}>
               <LayoutCursorGuide layoutFrame={layoutFrame} fps={fps} />
             </div>
+
+            {/* Premium exit wipe streak overlay */}
+            <DiagonalWipeExit
+              startFrame={layoutStart + 110}
+              endFrame={layoutStart + 124}
+            />
           </div>
         </AbsoluteFill>
       </Sequence>
