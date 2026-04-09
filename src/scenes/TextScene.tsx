@@ -34,6 +34,8 @@ const T1_EXIT_DUR = 16;   // exit animation duration
 const T2_START = 82;      // frame when text-2 "Built" enters (overlaps text-1 exit)
 const T2_STAGGER = 4;
 const T2_ROW2_START = T2_START + 20;
+const T2_EXIT_START = 150; // text-2 exits as browser scene fades in
+const T2_EXIT_DUR   = 18;
 
 // ── Word definitions ──────────────────────────────────────────────────────────
 type WordDef = Omit<AnimatedWordProps, "children" | "enterFrame" | "exitFrame" | "exitDuration"> & {
@@ -134,13 +136,13 @@ export const TextScene: React.FC = () => {
   );
 
   // Helper: renders a list of WordDef with optional shared exit
-  const renderWords = (words: readonly WordDef[], exitFrame?: number) =>
+  const renderWords = (words: readonly WordDef[], exitFrame?: number, exitDuration = T1_EXIT_DUR) =>
     words.map((word) => (
       <AnimatedWord
         key={word.text + String(word.enterFrame)}
         enterFrame={word.enterFrame}
         exitFrame={exitFrame}
-        exitDuration={T1_EXIT_DUR}
+        exitDuration={exitDuration}
         color={word.color}
         textShadow={word.textShadow}
         fontWeight={word.fontWeight}
@@ -230,7 +232,7 @@ export const TextScene: React.FC = () => {
             lineHeight: 1.1,
           }}
         >
-          {renderWords(text2Row1)}
+          {renderWords(text2Row1, T2_EXIT_START, T2_EXIT_DUR)}
         </div>
 
         {/* Row 2: "into your Shopify store" */}
@@ -245,7 +247,7 @@ export const TextScene: React.FC = () => {
             lineHeight: 1.1,
           }}
         >
-          {renderWords(text2Row2)}
+          {renderWords(text2Row2, T2_EXIT_START, T2_EXIT_DUR)}
         </div>
       </div>
     </AbsoluteFill>

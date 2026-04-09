@@ -13,18 +13,23 @@ import {
 import { LayoutCursorGuide } from "./components/LayoutCursorGuide";
 import { DiagonalWipeExit } from "./components/DiagonalWipeExit";
 import { TextScene } from "./scenes/TextScene";
+import { BrowserScene } from "./scenes/BrowserScene";
 
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
 
   // ── Timeline ────────────────────────────────────────────────────────────────
-  const logoDuration    = 90;
-  const layoutStart     = logoDuration;
-  const layoutDuration  = 165; // extended: exit animation uses frames 110-158
+  const logoDuration      = 90;
+  const layoutStart       = logoDuration;
+  const layoutDuration    = 165; // extended: exit animation uses frames 110-158
   // Start the text right when the layout starts exiting to avoid empty pauses.
-  const textSceneStart  = layoutStart + 110; // abs frame
+  const textSceneStart    = layoutStart + 110; // abs 200
   const textSceneDuration = 183;
+  // Browser scene starts as text-2 begins its exit (T2_EXIT_START=150 → abs 350)
+  // 5-frame overlap so there's no empty gap.
+  const browserSceneStart    = textSceneStart + 145; // abs 345
+  const browserSceneDuration = 213;
 
   // ── Logo animation (intro + premium outro) ──────────────────────────────────
   const logoIntro = spring({
@@ -508,6 +513,11 @@ export const MyComposition: React.FC = () => {
       {/* ── Scene 3: Text reveal ────────────────────────────────────────── */}
       <Sequence from={textSceneStart} durationInFrames={textSceneDuration} premountFor={fps}>
         <TextScene />
+      </Sequence>
+
+      {/* ── Scene 4: 3D browser mockup ──────────────────────────────────── */}
+      <Sequence from={browserSceneStart} durationInFrames={browserSceneDuration} premountFor={fps}>
+        <BrowserScene />
       </Sequence>
     </AbsoluteFill>
   );
