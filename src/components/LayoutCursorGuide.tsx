@@ -1,5 +1,5 @@
 import React from "react";
-import {Easing, Img, interpolate, staticFile} from "remotion";
+import {Easing, interpolate} from "remotion";
 
 type Point = {
   x: number;
@@ -57,7 +57,7 @@ export const LayoutCursorGuide: React.FC<LayoutCursorGuideProps> = ({layoutFrame
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const handFloat = Math.sin((Math.max(0, t - appearAt) / fps) * 3.4) * 1.2;
+  const cursorFloat = Math.sin((Math.max(0, t - appearAt) / fps) * 3.4) * 1.2;
   const click1 = clamp((t - click1Start) / Math.max(1, click1End - click1Start));
   const click2 = clamp((t - click2Start) / Math.max(1, click2End - click2Start));
 
@@ -73,27 +73,55 @@ export const LayoutCursorGuide: React.FC<LayoutCursorGuideProps> = ({layoutFrame
         opacity: visible,
       }}
     >
-      {/* classic hand cursor PNG */}
       <div
         style={{
           position: "absolute",
-          left: cursorPos.x - 18,
-          top: cursorPos.y - 28 + handFloat,
-          transform: `rotate(-18deg) scale(${pointerScale})`,
-          transformOrigin: "0 0",
-          filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.45))",
+          left: cursorPos.x,
+          top: cursorPos.y + cursorFloat,
+          transform: `translate(-50%, -50%) scale(${pointerScale})`,
+          filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.40))",
         }}
       >
-        <Img
-          src={staticFile("hand-cursor.png")}
+        <div
           style={{
-            width: 42,
-            height: 42,
-            objectFit: "contain",
-            display: "block",
-            filter: "brightness(0) invert(1)",
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            width: 11,
+            height: 11,
+            transform: "translate(-50%, -50%)",
+            borderRadius: "50%",
+            background: "#ffffff",
           }}
         />
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            width: 28,
+            height: 28,
+            transform: "translate(-50%, -50%)",
+            borderRadius: "50%",
+            background: "rgba(255,255,255,0.10)",
+          }}
+        />
+        {clickPulse > 0.02 ? (
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              width: 14 + clickPulse * 52,
+              height: 14 + clickPulse * 52,
+              transform: "translate(-50%, -50%)",
+              borderRadius: "50%",
+              border: "2px solid #d97706",
+              opacity: clickPulse * 0.72,
+              boxSizing: "border-box",
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

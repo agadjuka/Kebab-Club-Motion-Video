@@ -49,7 +49,12 @@ const CameraRig: React.FC = () => {
   return null;
 };
 
-const VideoTextureBridge: React.FC = () => {
+type VideoTextureBridgeProps = {
+  videoSrc: string;
+  showInteractions: boolean;
+};
+
+const VideoTextureBridge: React.FC<VideoTextureBridgeProps> = ({ videoSrc, showInteractions }) => {
   const { isRendering } = useRemotionEnvironment();
   const { invalidate, advance } = useThree();
 
@@ -83,14 +88,22 @@ const VideoTextureBridge: React.FC = () => {
 
   return (
     <>
-      <Video src={staticFile("video1.mp4")} muted headless onVideoFrame={onVideoFrame} />
-      <BrowserFrame videoTexture={canvasStuff.texture} />
+      <Video src={staticFile(videoSrc)} muted headless onVideoFrame={onVideoFrame} />
+      <BrowserFrame videoTexture={canvasStuff.texture} showInteractions={showInteractions} />
     </>
   );
 };
 
 // ── Scene ─────────────────────────────────────────────────────────────────────
-export const BrowserScene: React.FC = () => {
+type BrowserSceneProps = {
+  videoSrc?: string;
+  showInteractions?: boolean;
+};
+
+export const BrowserScene: React.FC<BrowserSceneProps> = ({
+  videoSrc = "video1.mp4",
+  showInteractions = true,
+}) => {
   const frame = useCurrentFrame();
   const width = 1280;
   const height = 720;
@@ -130,7 +143,7 @@ export const BrowserScene: React.FC = () => {
 
         {/* ── Browser mockup ────────────────────────────────────────── */}
         <group scale={[1.3, 1.3, 1.3]}>
-          <VideoTextureBridge />
+          <VideoTextureBridge videoSrc={videoSrc} showInteractions={showInteractions} />
         </group>
       </ThreeCanvas>
     </AbsoluteFill>

@@ -33,6 +33,8 @@ export const MyComposition: React.FC = () => {
   // 5-frame overlap so there's no empty gap.
   const browserSceneStart    = textSceneStart + 145; // abs 345
   const browserSceneDuration = 213;
+  const browserScene2Start   = browserSceneStart + browserSceneDuration;
+  const browserScene2Duration = 213;
 
   // ── Logo animation (intro + premium outro) ──────────────────────────────────
   const logoIntro = spring({
@@ -532,6 +534,11 @@ export const MyComposition: React.FC = () => {
       {/* ── Scene 4: 3D browser mockup ──────────────────────────────────── */}
       <Sequence from={browserSceneStart} durationInFrames={browserSceneDuration} premountFor={fps}>
         <BrowserScene />
+      </Sequence>
+
+      {/* ── Scene 5: 3D browser mockup (video2) ─────────────────────────── */}
+      <Sequence from={browserScene2Start} durationInFrames={browserScene2Duration} premountFor={fps}>
+        <BrowserScene videoSrc="video2.mp4" showInteractions={false} />
       </Sequence>
       </div>
     </AbsoluteFill>

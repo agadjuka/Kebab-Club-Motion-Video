@@ -12,9 +12,10 @@ const clickPulse = (frame: number, start: number, dur = 14) =>
 
 type BrowserFrameProps = {
   videoTexture: THREE.Texture | null;
+  showInteractions?: boolean;
 };
 
-export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture }) => {
+export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture, showInteractions = true }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -112,7 +113,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture }) => {
       </mesh>
 
       {/* Cursor circle (hide immediately after click pulse ends) */}
-      {clickCircleVisible ? (
+      {showInteractions && clickCircleVisible ? (
         <>
           <mesh position={[cx, cy + videoY, 0.03]}>
             <circleGeometry args={[0.088, 20]} />
@@ -126,7 +127,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture }) => {
       ) : null}
 
       {/* Click ripple */}
-      {clickPulseValue > 0.02 ? (
+      {showInteractions && clickPulseValue > 0.02 ? (
         <mesh position={[cx, cy + videoY, 0.028]}>
           <ringGeometry args={[0.11 + clickPulseValue * 0.42, 0.14 + clickPulseValue * 0.42, 32]} />
           <meshBasicMaterial color={C_AMBER} transparent opacity={clickPulseValue * 0.72} />
@@ -134,7 +135,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture }) => {
       ) : null}
 
       {/* Drag-and-drop interaction guide */}
-      <DragDropGuide videoW={videoW} videoH={videoH} videoY={videoY} />
+      {showInteractions ? <DragDropGuide videoW={videoW} videoH={videoH} videoY={videoY} /> : null}
     </group>
   );
 };
