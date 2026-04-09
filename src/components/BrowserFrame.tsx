@@ -2,6 +2,7 @@ import React from "react";
 import { useTexture } from "@react-three/drei";
 import { Easing, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
+import { DragDropGuide } from "./DragDropGuide";
 
 const C_AMBER = "#d97706";
 
@@ -125,6 +126,9 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({ videoTexture }) => {
           <meshBasicMaterial color={C_AMBER} transparent opacity={clickPulseValue * 0.72} />
         </mesh>
       ) : null}
+
+      {/* Drag-and-drop interaction guide */}
+      <DragDropGuide videoW={videoW} videoH={videoH} videoY={videoY} />
     </group>
   );
 };
