@@ -130,16 +130,16 @@ export const DragDropGuide: React.FC<DragDropGuideProps> = ({ videoW, videoH, vi
         position={[0, 0, 0.060]}
       />
 
-      {/* Cursor (transparent arrow PNG) */}
-      <mesh position={[cursorOffsetX, cursorOffsetY, 0.070]}>
+      {/* Cursor (transparent arrow PNG) — always on top */}
+      <mesh position={[cursorOffsetX, cursorOffsetY, 0.080]} renderOrder={99}>
         <planeGeometry args={[0.30, 0.30]} />
         <meshBasicMaterial
           map={cursorTexture}
           transparent
           opacity={opacity}
           depthWrite={false}
+          depthTest={false}
           alphaTest={0.01}
-          side={THREE.DoubleSide}
         />
       </mesh>
 
