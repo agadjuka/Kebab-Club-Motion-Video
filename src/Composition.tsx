@@ -20,7 +20,7 @@ export const MyComposition: React.FC = () => {
 
   // Timeline (logo -> fashion layout)
   const logoDuration = 90;
-  const layoutDuration = 180;
+  const layoutDuration = 150;
   const layoutStart = logoDuration;
 
   // --- Logo animation (intro + premium outro) ---
@@ -269,7 +269,7 @@ export const MyComposition: React.FC = () => {
                 });
                 const heroBreathe = 1 + Math.sin(floatT * 0.7) * 0.01;
                 const heroLift = Math.sin(floatT * 0.6 + 0.8) * 2;
-                const lookStage = layoutFrame >= 126 ? 3 : layoutFrame >= 84 ? 2 : 1;
+                const lookStage = layoutFrame >= 96 ? 3 : layoutFrame >= 54 ? 2 : 1;
 
                 return (
                   <div
@@ -409,8 +409,8 @@ export const MyComposition: React.FC = () => {
                 ? `0 0 0 1px rgba(191,161,95,0.20) inset, 0 10px 36px rgba(0,0,0,0.40), 0 0 ${36 * glow}px rgba(191,161,95,0.18)`
                 : `0 0 0 1px rgba(255,255,255,0.025) inset, 0 8px 28px rgba(0,0,0,0.32), 0 0 ${18 * glow}px rgba(217,119,6,0.09)`;
 
-              const click1Progress = Math.max(0, Math.min(1, (layoutFrame - 84) / 10));
-              const click2Progress = Math.max(0, Math.min(1, (layoutFrame - 126) / 10));
+              const click1Progress = Math.max(0, Math.min(1, (layoutFrame - 54) / 10));
+              const click2Progress = Math.max(0, Math.min(1, (layoutFrame - 96) / 10));
               const click1Pulse = Math.sin(click1Progress * Math.PI);
               const click2Pulse = Math.sin(click2Progress * Math.PI);
               const cardPress =

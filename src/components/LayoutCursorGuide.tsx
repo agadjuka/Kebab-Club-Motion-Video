@@ -26,16 +26,16 @@ const lerpPoint = (a: Point, b: Point, p: number): Point => ({
 export const LayoutCursorGuide: React.FC<LayoutCursorGuideProps> = ({layoutFrame, fps}) => {
   const t = layoutFrame;
 
-  // ~5s on global timeline (layout starts at 3s, so local frame ~60)
-  const appearAt = 60;
-  const move1Start = 60;
-  const move1End = 84;
-  const click1Start = 84;
-  const click1End = 94;
-  const move2Start = 96;
-  const move2End = 126;
-  const click2Start = 126;
-  const click2End = 136;
+  // 1s after layout block starts (fps=30 → layoutFrame 30)
+  const appearAt = 30;
+  const move1Start = 30;
+  const move1End = 54;
+  const click1Start = 54;
+  const click1End = 64;
+  const move2Start = 66;
+  const move2End = 96;
+  const click2Start = 96;
+  const click2End = 106;
 
   const startPos: Point = {x: 1160, y: 640};
   // Targets are based on current card coordinates in Composition.tsx
