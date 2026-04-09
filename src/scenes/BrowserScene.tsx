@@ -128,7 +128,9 @@ export const BrowserScene: React.FC = () => {
         <pointLight position={[0, 0, 9]} intensity={0.35} color="#c8c8e8" />
 
         {/* ── Browser mockup ────────────────────────────────────────── */}
-        <VideoTextureBridge />
+        <group scale={[1.3, 1.3, 1.3]}>
+          <VideoTextureBridge />
+        </group>
       </ThreeCanvas>
     </AbsoluteFill>
   );
