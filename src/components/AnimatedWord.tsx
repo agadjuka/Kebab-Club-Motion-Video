@@ -39,17 +39,27 @@ export const AnimatedWord: React.FC<AnimatedWordProps> = ({
   const enterSpring = spring({
     frame: localEnter,
     fps,
-    config: { damping: 26, mass: 0.7, stiffness: 155 },
+    config: { damping: 22, mass: 0.65, stiffness: 140 },
   });
 
-  // translateY slides the word up into position
-  const enterY = interpolate(enterSpring, [0, 1], [32, 0]);
+  const enterY = interpolate(enterSpring, [0, 1], [24, 0]);
 
-  // separate opacity ramp — faster than the spring for a crisp appearance
-  const enterOpacity = interpolate(localEnter, [0, 10], [0, 1], {
+  const enterOpacity = interpolate(localEnter, [0, 8], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.quad),
+  });
+
+  const enterBlur = interpolate(localEnter, [0, 12], [18, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+
+  const enterTracking = interpolate(localEnter, [0, 14], [0.35, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
   });
 
   // ── Underline (brand highlight only) ────────────────────────────────────
@@ -93,7 +103,9 @@ export const AnimatedWord: React.FC<AnimatedWordProps> = ({
         color,
         textShadow,
         fontWeight,
-        willChange: "transform, opacity",
+        letterSpacing: `${enterTracking}em`,
+        filter: enterBlur > 0.3 ? `blur(${enterBlur}px)` : undefined,
+        willChange: "transform, opacity, filter",
       }}
     >
       {children}

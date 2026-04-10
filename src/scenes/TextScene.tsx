@@ -110,14 +110,19 @@ export const TextScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Faster fade-in so the text is already present during the layout exit.
   const sceneOpacity = interpolate(frame, [0, 6], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  // ── Gold divider that draws left-to-right between text-1 rows ────────────
+  const sceneZoom = interpolate(frame, [0, 130], [1.0, 1.05], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.linear,
+  });
+
+  // ── Gold divider with laser pulse ────────────────────────────────────────
   const dividerScale = spring({
     frame: Math.max(0, frame - 22),
     fps,
@@ -134,6 +139,12 @@ export const TextScene: React.FC = () => {
       easing: Easing.in(Easing.quad),
     }
   );
+
+  const laserPos = interpolate(frame, [24, 38], [-20, 120], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
 
   // Helper: renders a list of WordDef with optional shared exit
   const renderWords = (words: readonly WordDef[], exitFrame?: number, exitDuration = T1_EXIT_DUR) =>
@@ -159,6 +170,8 @@ export const TextScene: React.FC = () => {
         alignItems: "center",
         justifyContent: "center",
         opacity: sceneOpacity,
+        transform: `scale(${sceneZoom})`,
+        transformOrigin: "50% 50%",
       }}
     >
       {/* ── TEXT 1 ─────────────────────────────────────────────────────── */}
@@ -178,18 +191,37 @@ export const TextScene: React.FC = () => {
           {renderWords(text1Row1, T1_EXIT_START)}
         </div>
 
-        {/* Gold separator line — draws left-to-right as words settle */}
+        {/* Gold separator line with laser pulse */}
         <div
           style={{
             width: 280,
             height: 1,
-            background:
-              "linear-gradient(90deg, transparent 0%, rgba(191,161,95,0.6) 18%, rgba(191,161,95,0.85) 50%, rgba(191,161,95,0.6) 82%, transparent 100%)",
+            position: "relative",
             transform: `scaleX(${dividerScale})`,
             transformOrigin: "50% 50%",
             opacity: dividerOpacity,
+            overflow: "hidden",
           }}
-        />
+        >
+          <div style={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "linear-gradient(90deg, transparent 0%, rgba(191,161,95,0.5) 18%, rgba(191,161,95,0.7) 50%, rgba(191,161,95,0.5) 82%, transparent 100%)",
+          }} />
+          <div style={{
+            position: "absolute",
+            top: -2,
+            left: `${laserPos}%`,
+            width: 40,
+            height: 5,
+            borderRadius: 999,
+            background: "radial-gradient(ellipse at center, rgba(255,255,255,0.9) 0%, rgba(191,161,95,0.8) 40%, transparent 100%)",
+            filter: "blur(1.5px)",
+            transform: "translateX(-50%)",
+            pointerEvents: "none",
+          }} />
+        </div>
 
         {/* Row 2: "ultimate Virtual Try-On experience." */}
         <div

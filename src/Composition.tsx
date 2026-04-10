@@ -95,12 +95,12 @@ export const MyComposition: React.FC = () => {
   const layoutScale = Math.min(1, (baseWidth - padX * 2) / designW, (baseHeight - padY * 2) / designH);
 
   const cardStyleBase: React.CSSProperties = {
-    background: "rgba(10, 10, 10, 0.40)",
-    backdropFilter: "blur(20px)",
-    WebkitBackdropFilter: "blur(20px)",
-    border: "1px solid rgba(217, 119, 6, 0.20)",
+    background: "rgba(12, 12, 12, 0.28)",
+    backdropFilter: "blur(30px) saturate(150%)",
+    WebkitBackdropFilter: "blur(30px) saturate(150%)",
+    border: "1px solid rgba(191, 161, 95, 0.18)",
     borderRadius: 16,
-    boxShadow: "0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 4px 24px rgba(0, 0, 0, 0.25)",
+    boxShadow: "0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 8px 32px rgba(0, 0, 0, 0.35)",
     overflow: "hidden",
   };
 
@@ -112,41 +112,26 @@ export const MyComposition: React.FC = () => {
     easing: Easing.in(Easing.cubic),
   });
 
-  // Hero follows 2 frames later with the same tight window
-  const heroExitProgress = interpolate(layoutFrame, [112, 126], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.inOut(Easing.cubic),
-  });
-
-  // Opacity drops faster than motion to read as a snappy UI exit.
-  const exitOpacityProgress = interpolate(layoutFrame, [110, 120], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.quad),
-  });
-  const heroExitOpacityProgress = interpolate(layoutFrame, [112, 122], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.quad),
-  });
-
-  const exitBlurCards = 10 * exitProgress;
-  const exitBlurHero  = 12 * heroExitProgress;
-
-  // Diagonal wipe runs alongside the exit for a more premium, directional leave.
-  const wipeProgress = interpolate(layoutFrame, [110, 124], [0, 1], {
+  // Hero zooms at camera — starts 2 frames after cards begin exiting
+  const heroExitProgress = interpolate(layoutFrame, [112, 128], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.in(Easing.cubic),
   });
-  const wipeClipTop = interpolate(wipeProgress, [0, 1], [130, -30]);
-  const wipeClipBottom = wipeClipTop - 22;
-  const wipeClipPath = `polygon(0% 0%, ${wipeClipTop}% 0%, ${wipeClipBottom}% 100%, 0% 100%)`;
-  const wipeRgb = interpolate(wipeProgress, [0, 0.25, 1], [0, 1, 0], {
+
+  const exitOpacityProgress = interpolate(layoutFrame, [110, 122], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
   });
+  const heroExitOpacityProgress = interpolate(layoutFrame, [114, 126], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+
+  const exitBlurCards = 14 * exitProgress;
+  const exitBlurHero  = 35 * heroExitProgress;
 
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
@@ -231,13 +216,6 @@ export const MyComposition: React.FC = () => {
               placeItems: "center",
               transform: `scale(${layoutScale})`,
               transformOrigin: "50% 50%",
-              clipPath: wipeClipPath,
-              WebkitClipPath: wipeClipPath,
-              // subtle chromatic split sells speed without feeling like a glitch
-              filter:
-                wipeRgb > 0.001
-                  ? `drop-shadow(${2.5 * wipeRgb}px 0 0 rgba(217,119,6,0.22)) drop-shadow(${-2.0 * wipeRgb}px 0 0 rgba(242,240,233,0.10))`
-                  : undefined,
             }}
           >
             {/* ── Center portrait ────────────────────────────────────── */}
@@ -248,21 +226,18 @@ export const MyComposition: React.FC = () => {
                 const p = spring({
                   frame: Math.max(0, layoutFrame - 6),
                   fps,
-                  config: { damping: 18, mass: 0.9, stiffness: 110 },
+                  config: { damping: 14, mass: 0.8, stiffness: 180 },
                 });
-                const y          = interpolate(p, [0, 1], [14, 0]);
-                const s          = interpolate(p, [0, 1], [0.985, 1]);
-                const o          = interpolate(layoutFrame, [6, 18], [0, 1], {
+                const y          = interpolate(p, [0, 1], [18, 0]);
+                const s          = interpolate(p, [0, 1], [0.96, 1]);
+                const o          = interpolate(layoutFrame, [6, 16], [0, 1], {
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
                 });
-                const heroBreathe = 1 + Math.sin(floatT * 0.7) * 0.01;
-                const heroLift    = Math.sin(floatT * 0.6 + 0.8) * 2;
                 const lookStage   = layoutFrame >= 96 ? 3 : layoutFrame >= 54 ? 2 : 1;
 
                 const heroOpacity   = o * (1 - heroExitOpacityProgress);
-                const heroExitY     = -14 * heroExitProgress;
-                const heroExitScale = 1 - 0.06 * heroExitProgress;
+                const heroExitScale = 1 + 3.0 * heroExitProgress;
                 const heroBlurStyle = exitBlurHero > 0.05 ? `blur(${exitBlurHero}px)` : undefined;
 
                 return (
@@ -271,7 +246,7 @@ export const MyComposition: React.FC = () => {
                       position: "relative",
                       width: "min(340px, 100%)",
                       opacity: heroOpacity,
-                      transform: `translate3d(0, ${y + heroLift + heroExitY}px, 0) scale(${s * heroBreathe * heroExitScale})`,
+                      transform: `translate3d(0, ${y}px, 0) scale(${s * heroExitScale})`,
                       filter: heroBlurStyle,
                       willChange: "transform, opacity",
                     }}
@@ -285,7 +260,7 @@ export const MyComposition: React.FC = () => {
                         filter: "blur(22px)",
                         opacity: 0.72,
                         pointerEvents: "none",
-                        transform: `scale(${1 + Math.sin(floatT * 0.7) * 0.02})`,
+                        transform: "scale(1)",
                       }}
                     />
                     <div
@@ -357,42 +332,32 @@ export const MyComposition: React.FC = () => {
             ] as const).map((it) => {
               const local = Math.max(0, layoutFrame - it.delay);
 
-              // Entry spring
-              const enterS     = spring({ frame: local, fps, config: { damping: 20, mass: 0.85, stiffness: 110 } });
+              const enterS     = spring({ frame: local, fps, config: { damping: 12, mass: 0.8, stiffness: 200 } });
               const enterSlide = interpolate(enterS, [0, 1], [1, 0]);
               const slideDir   = it.side === "left" ? -1 : 1;
-              const inX        = slideDir * 36 * enterSlide;
-              const inYe       = 16 * enterSlide;
-              const inO        = interpolate(local, [0, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+              const inX        = slideDir * 50 * enterSlide;
+              const inYe       = 22 * enterSlide;
+              const inO        = interpolate(local, [0, 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-              // Idle hover
-              const phase    = it.delay * 0.31;
-              const hoverMix = interpolate(local, [0, 35], [0, 1], {
-                extrapolateLeft: "clamp", extrapolateRight: "clamp",
-                easing: Easing.out(Easing.cubic),
-              });
-              const hoverY  = Math.sin(floatT * 0.72 + phase) * 4.5 * hoverMix;
-              const hoverX  = Math.cos(floatT * 0.50 + phase) * 1.8 * hoverMix;
-              const breathe = 1 + Math.sin(floatT * 0.85 + phase) * 0.022 * hoverMix;
-              const glow    = 0.75 + Math.sin(floatT * 0.78 + phase) * 0.25;
+              const depthScale = 0.94;
 
               const shadow = it.highlight
-                ? `0 0 0 1px rgba(191,161,95,0.20) inset, 0 10px 36px rgba(0,0,0,0.40), 0 0 ${36 * glow}px rgba(191,161,95,0.18)`
-                : `0 0 0 1px rgba(255,255,255,0.025) inset, 0 8px 28px rgba(0,0,0,0.32), 0 0 ${18 * glow}px rgba(217,119,6,0.09)`;
+                ? `0 0 0 1px rgba(191,161,95,0.22) inset, 0 14px 48px rgba(0,0,0,0.50), 0 0 32px rgba(191,161,95,0.20)`
+                : `0 0 0 1px rgba(255,255,255,0.03) inset, 0 10px 36px rgba(0,0,0,0.40)`;
 
-              // Click pulses
               const click1Progress = Math.max(0, Math.min(1, (layoutFrame - 54) / 10));
               const click2Progress = Math.max(0, Math.min(1, (layoutFrame - 96) / 10));
               const click1Pulse    = Math.sin(click1Progress * Math.PI);
               const click2Pulse    = Math.sin(click2Progress * Math.PI);
               const cardPress      = it.file === "6.jpg" ? click1Pulse : it.file === "5.jpg" ? click2Pulse : 0;
-              const pressScale     = 1 - cardPress * 0.08;
-              const pressGlow      = cardPress * 0.22;
+              const pressScale     = 1 + cardPress * 0.08;
+              const pressGlow      = cardPress * 0.35;
+              const pressShadow    = cardPress > 0.01
+                ? `0 0 0 1px rgba(191,161,95,0.35) inset, 0 20px 60px rgba(0,0,0,0.55), 0 0 ${40 * cardPress}px rgba(191,161,95,0.30)`
+                : shadow;
 
-              // Exit offsets — cards fly back to their sides with blur
-              const cardExitX     = slideDir * 70 * exitProgress;
-              const cardExitY     = -14 * exitProgress;
-              const cardExitScale = 1 - 0.07 * exitProgress;
+              const cardExitX     = slideDir * 450 * exitProgress;
+              const cardExitScale = 1 - 0.12 * exitProgress;
               const cardBlur      = exitBlurCards > 0.05 ? `blur(${exitBlurCards}px)` : undefined;
 
               return (
@@ -407,10 +372,10 @@ export const MyComposition: React.FC = () => {
                     padding: 10,
                     display: "flex",
                     flexDirection: "column",
-                    borderColor: it.highlight ? "rgba(191,161,95,0.42)" : "rgba(217,119,6,0.22)",
+                    borderColor: it.highlight ? "rgba(191,161,95,0.42)" : "rgba(191,161,95,0.18)",
                     opacity: inO * (1 - exitOpacityProgress),
-                    boxShadow: `${shadow}, 0 0 ${18 + 20 * pressGlow}px rgba(191,161,95,${0.10 + pressGlow})`,
-                    transform: `translate3d(${inX + hoverX + cardExitX}px, ${inYe + hoverY + cardExitY}px, 0) scale(${breathe * pressScale * cardExitScale})`,
+                    boxShadow: pressShadow,
+                    transform: `translate3d(${inX + cardExitX}px, ${inYe}px, 0) scale(${depthScale * pressScale * cardExitScale})`,
                     filter: cardBlur,
                     willChange: "transform, opacity",
                   }}
@@ -453,11 +418,7 @@ export const MyComposition: React.FC = () => {
               <LayoutCursorGuide layoutFrame={layoutFrame} fps={fps} />
             </div>
 
-            {/* Premium exit wipe streak overlay */}
-            <DiagonalWipeExit
-              startFrame={layoutStart + 110}
-              endFrame={layoutStart + 124}
-            />
+            {/* Wipe removed — 3D zoom exit via hero scale + card flyout */}
           </div>
         </AbsoluteFill>
       </Sequence>
