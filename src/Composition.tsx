@@ -35,7 +35,11 @@ export const MyComposition: React.FC = () => {
   const browserSceneDuration = 426;
   // Flip half-duration: transition starts earlier in video1 before the cut point.
   const browserTransitionFrames = 24;
-  const browserSwapFrame = 213;
+  // Start of flip ~= 16.24s on global timeline:
+  // 16.24 * 30fps = 487.2f, so we target frame 487.
+  // outFlipStart = browserSceneStart + browserSwapFrame - browserTransitionFrames
+  // 487 = 345 + browserSwapFrame - 24 -> browserSwapFrame = 166
+  const browserSwapFrame = 166;
 
   // ── Logo animation (intro + premium outro) ──────────────────────────────────
   const logoIntro = spring({

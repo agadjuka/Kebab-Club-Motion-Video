@@ -16,7 +16,7 @@
  */
 import React from "react";
 import { useThree } from "@react-three/fiber";
-import { AbsoluteFill, Easing, interpolate, prefetch, staticFile, useCurrentFrame, useRemotionEnvironment, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, prefetch, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { Video } from "@remotion/media";
 import { BrowserFrame } from "../components/BrowserFrame";
@@ -49,78 +49,6 @@ const CameraRig: React.FC = () => {
   return null;
 };
 
-type VideoTextureBridgeProps = {
-  videoSrc: string;
-  videoSrc2?: string;
-  swapVideoAtFrame?: number;
-  showInteractions: boolean;
-  animateFrameEntrance: boolean;
-};
-
-const VideoTextureBridge: React.FC<VideoTextureBridgeProps> = ({
-  videoSrc,
-  videoSrc2,
-  swapVideoAtFrame = 0,
-  showInteractions,
-  animateFrameEntrance,
-}) => {
-  const frame = useCurrentFrame();
-  const { isRendering } = useRemotionEnvironment();
-  const { invalidate, advance } = useThree();
-  const video2Src = videoSrc2 ? staticFile(videoSrc2) : null;
-
-  React.useEffect(() => {
-    if (!video2Src) {
-      return;
-    }
-    const { free } = prefetch(video2Src, { method: "blob-url" });
-    return () => {
-      free();
-    };
-  }, [video2Src]);
-
-  const [canvasStuff] = React.useState(() => {
-    const w = 1920;
-    const h = 1080;
-    const canvas =
-      typeof OffscreenCanvas !== "undefined"
-        ? new OffscreenCanvas(w, h)
-        : Object.assign(document.createElement("canvas"), { width: w, height: h });
-    const context = canvas.getContext("2d");
-    if (!context) {
-      throw new Error("Could not create 2D context for video texture.");
-    }
-    const texture = new CanvasTexture(canvas as any);
-    return { canvas, context, texture };
-  });
-
-  const onVideoFrame1 = React.useCallback(
-    (frameSource: CanvasImageSource) => {
-      canvasStuff.context.drawImage(frameSource, 0, 0, 1920, 1080);
-      canvasStuff.texture.needsUpdate = true;
-      if (isRendering) {
-        advance(performance.now());
-      } else {
-        invalidate();
-      }
-    },
-    [advance, canvasStuff.context, canvasStuff.texture, invalidate, isRendering]
-  );
-
-  const activeSrc = videoSrc2 && frame >= swapVideoAtFrame ? videoSrc2 : videoSrc;
-
-  return (
-    <>
-      <Video src={staticFile(activeSrc)} muted headless onVideoFrame={onVideoFrame1} />
-      <BrowserFrame
-        videoTexture={canvasStuff.texture}
-        showInteractions={showInteractions}
-        animateEntrance={animateFrameEntrance}
-      />
-    </>
-  );
-};
-
 // ── Scene ─────────────────────────────────────────────────────────────────────
 type BrowserSceneProps = {
   videoSrc?: string;
@@ -146,6 +74,65 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
   const frame = useCurrentFrame();
   const width = 1280;
   const height = 720;
+  const video2Src = videoSrc2 ? staticFile(videoSrc2) : null;
+
+  React.useEffect(() => {
+    if (!video2Src) {
+      return;
+    }
+    const { free } = prefetch(video2Src, { method: "blob-url" });
+    return () => {
+      free();
+    };
+  }, [video2Src]);
+
+  const [canvasStuff1] = React.useState(() => {
+    const w = 1920;
+    const h = 1080;
+    const canvas =
+      typeof OffscreenCanvas !== "undefined"
+        ? new OffscreenCanvas(w, h)
+        : Object.assign(document.createElement("canvas"), { width: w, height: h });
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("Could not create 2D context for video texture.");
+    }
+    const texture = new CanvasTexture(canvas as any);
+    return { context, texture };
+  });
+
+  const [canvasStuff2] = React.useState(() => {
+    const w = 1920;
+    const h = 1080;
+    const canvas =
+      typeof OffscreenCanvas !== "undefined"
+        ? new OffscreenCanvas(w, h)
+        : Object.assign(document.createElement("canvas"), { width: w, height: h });
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("Could not create 2D context for video texture.");
+    }
+    const texture = new CanvasTexture(canvas as any);
+    return { context, texture };
+  });
+
+  const onVideoFrame1 = React.useCallback(
+    (frameSource: CanvasImageSource) => {
+      canvasStuff1.context.drawImage(frameSource, 0, 0, 1920, 1080);
+      canvasStuff1.texture.needsUpdate = true;
+    },
+    [canvasStuff1.context, canvasStuff1.texture]
+  );
+
+  const onVideoFrame2 = React.useCallback(
+    (frameSource: CanvasImageSource) => {
+      canvasStuff2.context.drawImage(frameSource, 0, 0, 1920, 1080);
+      canvasStuff2.texture.needsUpdate = true;
+    },
+    [canvasStuff2.context, canvasStuff2.texture]
+  );
+
+  const activeTexture = videoSrc2 && frame >= swapVideoAtFrame ? canvasStuff2.texture : canvasStuff1.texture;
 
   // Scene fades in quickly as the text is still exiting
   const sceneOpacity = interpolate(frame, [0, 14], [0, 1], {
@@ -285,6 +272,15 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
 
   return (
     <AbsoluteFill style={{ opacity: sceneOpacity * transitionOpacity, filter: `blur(${transitionBlur}px)` }}>
+      {/* Hidden DOM videos drive canvas textures; keep outside ThreeCanvas */}
+      <AbsoluteFill style={{ opacity: 0, pointerEvents: "none" }}>
+        <Video src={staticFile(videoSrc)} muted headless onVideoFrame={onVideoFrame1} />
+        {videoSrc2 ? (
+          <Sequence from={Math.max(0, swapVideoAtFrame - transitionFrames - 2)}>
+            <Video src={video2Src ?? staticFile(videoSrc2)} muted headless onVideoFrame={onVideoFrame2} />
+          </Sequence>
+        ) : null}
+      </AbsoluteFill>
       <ThreeCanvas
         width={width}
         height={height}
@@ -315,10 +311,8 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
           rotation={[transitionRotateX, transitionRotateY, 0]}
           position={[transitionX, 0, transitionZ]}
         >
-          <VideoTextureBridge
-            videoSrc={videoSrc}
-            videoSrc2={videoSrc2}
-            swapVideoAtFrame={swapVideoAtFrame}
+          <BrowserFrame
+            videoTexture={activeTexture}
             showInteractions={hasUnifiedFlip ? frame < swapVideoAtFrame : showInteractions}
             animateFrameEntrance={animateFrameEntrance}
           />
