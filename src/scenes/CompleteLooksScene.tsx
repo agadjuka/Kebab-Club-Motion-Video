@@ -85,9 +85,14 @@ export const CompleteLooksScene: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-
   // Then: tiny pause after title reveal, then circles animation starts.
   const sceneStart = 43;
+  const titleExitProgress = interpolate(frame, [42, sceneStart + 10], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
+
   const baseEnter = interpolate(frame, [sceneStart + 2, sceneStart + 16], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -197,7 +202,8 @@ export const CompleteLooksScene: React.FC = () => {
           position: "absolute",
           left: "50%",
           top: 142,
-          transform: "translateX(-50%)",
+          transform: `translateX(-50%) translateY(${-72 * titleExitProgress}px) scale(${1 - 0.09 * titleExitProgress})`,
+          transformOrigin: "50% 50%",
           display: "flex",
           alignItems: "baseline",
           gap: 20,
