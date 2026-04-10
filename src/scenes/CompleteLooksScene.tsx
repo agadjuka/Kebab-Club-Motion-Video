@@ -86,8 +86,8 @@ export const CompleteLooksScene: React.FC = () => {
     easing: Easing.out(Easing.cubic),
   });
 
-  // Then: 1-second pause after full title reveal, then circles animation starts.
-  const sceneStart = 70;
+  // Then: very short pause after title reveal, then circles animation starts.
+  const sceneStart = 46;
   const baseEnter = interpolate(frame, [sceneStart + 2, sceneStart + 16], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -322,6 +322,29 @@ export const CompleteLooksScene: React.FC = () => {
         opacity={baseCircleOpacity}
         glow="0 0 35px rgba(217,119,6,0.22)"
       />
+
+      <div
+        style={{
+          position: "absolute",
+          left: baseCircleX,
+          top: baseCircleY - 166,
+          transform: "translateX(-50%)",
+          padding: "8px 16px",
+          borderRadius: 999,
+          border: "1px solid rgba(217,119,6,0.40)",
+          color: "rgba(242,240,233,0.9)",
+          fontSize: 18,
+          fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+          letterSpacing: "0.08em",
+          background: "rgba(13, 10, 8, 0.56)",
+          backdropFilter: "blur(5px)",
+          textAlign: "center",
+          whiteSpace: "nowrap",
+          opacity: baseCircleOpacity,
+        }}
+      >
+        User choose Item
+      </div>
       <CircleCard
         src="complete-looks/2.jpg"
         size={140}
@@ -344,23 +367,6 @@ export const CompleteLooksScene: React.FC = () => {
           position: "absolute",
           left: baseCircleX,
           top: baseCircleY + 132,
-          transform: "translateX(-50%)",
-          color: "rgba(242,240,233,0.6)",
-          fontSize: 24,
-          fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-          letterSpacing: "0.12em",
-          opacity: baseCircleOpacity,
-          textAlign: "center",
-          width: 260,
-        }}
-      >
-        BASE ITEM
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: baseCircleX,
-          top: baseCircleY + 162,
           transform: "translateX(-50%)",
           color: CREAM,
           fontSize: 38,
