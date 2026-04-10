@@ -140,8 +140,6 @@ export const CompleteLooksScene: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const ringSpin = Math.max(0, frame - (sceneStart + 116)) * 2.8;
-
   const counter = interpolate(frame, [sceneStart + 126, sceneStart + 158], [75, 290], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -450,24 +448,9 @@ export const CompleteLooksScene: React.FC = () => {
           extrapolateRight: "clamp",
         })}
         border="rgba(217,119,6,0.8)"
-        glow="0 0 42px rgba(217,119,6,0.30)"
-      />
-
-      <div
-        style={{
-          position: "absolute",
-          left: cFinal.x - 180,
-          top: cFinal.y - 180,
-          width: 360,
-          height: 360,
-          borderRadius: "50%",
-          border: "1.5px solid rgba(217,119,6,0.55)",
-          opacity: interpolate(frame, [sceneStart + 120, sceneStart + 136], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-          transform: `rotate(${ringSpin}deg)`,
-        }}
+        glow={`0 0 ${18 + Math.sin(t * 1.8) * 3}px rgba(217,119,6,0.32), 0 0 ${
+          36 + Math.sin(t * 1.8) * 5
+        }px rgba(217,119,6,0.18)`}
       />
 
       <div
