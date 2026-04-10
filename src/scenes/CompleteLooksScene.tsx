@@ -114,34 +114,35 @@ export const CompleteLooksScene: React.FC = () => {
     easing: Easing.out(Easing.back(1.6)),
   });
 
-  const assembleProgress = interpolate(frame, [sceneStart + 52, sceneStart + 74], [0, 1], {
+  // Longer pause after all three circles are visible, then merge starts.
+  const assembleProgress = interpolate(frame, [sceneStart + 90, sceneStart + 108], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.in(Easing.cubic),
   });
-  const shockwave = interpolate(frame, [sceneStart + 74, sceneStart + 88], [0, 1], {
+  const shockwave = interpolate(frame, [sceneStart + 108, sceneStart + 122], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.quad),
   });
-  const shockFade = interpolate(frame, [sceneStart + 82, sceneStart + 100], [1, 0], {
+  const shockFade = interpolate(frame, [sceneStart + 116, sceneStart + 132], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  const finalReveal = interpolate(frame, [sceneStart + 80, sceneStart + 94], [0, 1], {
+  const finalReveal = interpolate(frame, [sceneStart + 114, sceneStart + 128], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const ringSpin = Math.max(0, frame - (sceneStart + 82)) * 2.8;
+  const ringSpin = Math.max(0, frame - (sceneStart + 116)) * 2.8;
 
-  const counter = interpolate(frame, [sceneStart + 98, sceneStart + 126], [75, 290], {
+  const counter = interpolate(frame, [sceneStart + 126, sceneStart + 158], [75, 290], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const counterPop = interpolate(frame, [sceneStart + 124, sceneStart + 132], [1.18, 1], {
+  const counterPop = interpolate(frame, [sceneStart + 156, sceneStart + 164], [1.18, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.back(2)),
@@ -152,7 +153,7 @@ export const CompleteLooksScene: React.FC = () => {
   const cBase = { x: 430, y: 430 };
   const cRec1 = { x: 860, y: 360 };
   const cRec2 = { x: 860, y: 550 };
-  const cFinal = { x: 945, y: 430 };
+  const cFinal = { x: 640, y: 380 };
 
   const baseX = interpolate(assembleProgress, [0, 1], [cBase.x, cFinal.x]);
   const baseY = interpolate(assembleProgress, [0, 1], [cBase.y, cFinal.y]);
@@ -161,13 +162,15 @@ export const CompleteLooksScene: React.FC = () => {
   const rec2X = interpolate(assembleProgress, [0, 1], [cRec2.x, cFinal.x]);
   const rec2Y = interpolate(assembleProgress, [0, 1], [cRec2.y, cFinal.y]);
 
-  const preFinalOpacity = interpolate(frame, [sceneStart + 68, sceneStart + 76], [1, 0], {
+  const preFinalOpacity = interpolate(frame, [sceneStart + 106, sceneStart + 120], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   const baseCircleX = interpolate(baseMoveLeft, [0, 1], [centerX, baseX]);
   const baseCircleY = interpolate(baseEnter, [0, 1], [centerY + 50, baseY]);
   const baseCircleOpacity = preFinalOpacity * titleReady * baseEnter;
+  const aiBadgeX = interpolate(assembleProgress, [0, 1], [cRec1.x, cFinal.x]);
+  const aiBadgeY = interpolate(assembleProgress, [0, 1], [baseCircleY - 194, cFinal.y - 210]);
 
   const bgPan = Math.sin(t * 0.9) * 24;
 
@@ -294,8 +297,8 @@ export const CompleteLooksScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: cRec1.x,
-          top: baseCircleY - 194,
+          left: aiBadgeX,
+          top: aiBadgeY,
           padding: "8px 18px",
           borderRadius: 999,
           border: "1px solid rgba(217,119,6,0.45)",
@@ -436,7 +439,7 @@ export const CompleteLooksScene: React.FC = () => {
         x={cFinal.x}
         y={cFinal.y}
         scale={0.9 + finalReveal * 0.1 + Math.sin(t * 1.6) * 0.005}
-        opacity={interpolate(frame, [sceneStart + 80, sceneStart + 94], [0, 1], {
+        opacity={interpolate(frame, [sceneStart + 114, sceneStart + 130], [0, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
@@ -453,7 +456,7 @@ export const CompleteLooksScene: React.FC = () => {
           height: 360,
           borderRadius: "50%",
           border: "1.5px solid rgba(217,119,6,0.55)",
-          opacity: interpolate(frame, [sceneStart + 86, sceneStart + 102], [0, 1], {
+          opacity: interpolate(frame, [sceneStart + 120, sceneStart + 136], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -464,11 +467,11 @@ export const CompleteLooksScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 760,
-          top: 632,
+          left: cFinal.x - 185,
+          top: 568,
           width: 370,
           textAlign: "center",
-          opacity: interpolate(frame, [sceneStart + 96, sceneStart + 112], [0, 1], {
+          opacity: interpolate(frame, [sceneStart + 130, sceneStart + 148], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -513,7 +516,7 @@ export const CompleteLooksScene: React.FC = () => {
             letterSpacing: "0.08em",
             textTransform: "uppercase",
             boxShadow: "0 8px 24px rgba(217,119,6,0.36)",
-            transform: `translateY(${interpolate(frame, [sceneStart + 114, sceneStart + 130], [14, 0], {
+            transform: `translateY(${interpolate(frame, [sceneStart + 154, sceneStart + 170], [14, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
               easing: Easing.out(Easing.back(1.3)),
