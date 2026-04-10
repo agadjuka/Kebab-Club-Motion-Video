@@ -294,20 +294,21 @@ export const CompleteLooksScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 760,
-          top: 255,
+          left: cRec1.x,
+          top: baseCircleY - 166,
           padding: "8px 18px",
           borderRadius: 999,
           border: "1px solid rgba(217,119,6,0.45)",
-          color: GOLD,
+          color: "rgba(242,240,233,0.9)",
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
           fontSize: 18,
-          letterSpacing: "0.18em",
-          textTransform: "uppercase",
+          letterSpacing: "0.08em",
           opacity: aiBadgeIn * preFinalOpacity * titleReady,
-          transform: `translateY(${interpolate(aiBadgeIn, [0, 1], [10, 0])}px)`,
+          transform: `translateX(-50%) translateY(${interpolate(aiBadgeIn, [0, 1], [10, 0])}px)`,
           background: "rgba(20, 12, 3, 0.55)",
           backdropFilter: "blur(6px)",
+          textAlign: "center",
+          whiteSpace: "nowrap",
         }}
       >
         AI Recommendations
@@ -353,6 +354,23 @@ export const CompleteLooksScene: React.FC = () => {
         scale={(0.82 + rec1In * 0.18) * (1 - assembleProgress * 0.62)}
         opacity={rec1In * preFinalOpacity * titleReady}
       />
+      <div
+        style={{
+          position: "absolute",
+          left: rec1X,
+          top: rec1Y + 86,
+          transform: "translateX(-50%)",
+          color: CREAM,
+          fontSize: 30,
+          fontWeight: 600,
+          fontFamily: 'Georgia, "Times New Roman", serif',
+          opacity: rec1In * preFinalOpacity * titleReady,
+          textAlign: "center",
+          width: 140,
+        }}
+      >
+        $95
+      </div>
       <CircleCard
         src="complete-looks/3.jpg"
         size={140}
@@ -361,6 +379,23 @@ export const CompleteLooksScene: React.FC = () => {
         scale={(0.82 + rec2In * 0.18) * (1 - assembleProgress * 0.62)}
         opacity={rec2In * preFinalOpacity * titleReady}
       />
+      <div
+        style={{
+          position: "absolute",
+          left: rec2X,
+          top: rec2Y + 86,
+          transform: "translateX(-50%)",
+          color: CREAM,
+          fontSize: 30,
+          fontWeight: 600,
+          fontFamily: 'Georgia, "Times New Roman", serif',
+          opacity: rec2In * preFinalOpacity * titleReady,
+          textAlign: "center",
+          width: 140,
+        }}
+      >
+        $120
+      </div>
 
       <div
         style={{
