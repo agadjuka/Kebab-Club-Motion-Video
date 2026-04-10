@@ -161,17 +161,6 @@ export const TextScene: React.FC = () => {
         opacity: sceneOpacity,
       }}
     >
-      {/* Warm ambient glow — visual continuity with the layout scene */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "radial-gradient(ellipse 55% 38% at 50% 50%, rgba(217,119,6,0.065) 0%, transparent 68%)",
-          pointerEvents: "none",
-        }}
-      />
-
       {/* ── TEXT 1 ─────────────────────────────────────────────────────── */}
       <div style={textBlockBase}>
         {/* Row 1: "Meet the VYON —" */}

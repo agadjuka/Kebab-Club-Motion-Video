@@ -33,10 +33,11 @@ export const MyComposition: React.FC = () => {
   const textSceneDuration = 130;
   // Browser starts as text-2 begins exiting to avoid post-text hold.
   const browserSceneStart    = textSceneStart + 106;
-  // Keep browser scene at the tuned duration, then continue immediately
-  // with the complete-looks scene (no dead frames between scenes).
-  const browserSceneDuration = 175;
-  const completeLooksStart = browserSceneStart + browserSceneDuration;
+  // Keep the original version fully intact up to frame 520.
+  // New scene starts immediately after that legacy endpoint.
+  const legacyCompositionDuration = 520;
+  const browserSceneDuration = legacyCompositionDuration - browserSceneStart;
+  const completeLooksStart = legacyCompositionDuration;
   const completeLooksDuration = 250;
   const compositionDuration = completeLooksStart + completeLooksDuration;
   // Flip half-duration: transition starts earlier in video1 before the cut point.

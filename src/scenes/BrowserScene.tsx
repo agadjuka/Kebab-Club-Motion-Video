@@ -341,11 +341,8 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
       >
         <CameraRig />
 
-        <ambientLight intensity={0.28} />
-        <directionalLight position={[6, 9, 7]} intensity={1.0} color="#f0f0ff" />
-        <directionalLight position={[-5, 2, 5]} intensity={0.40} color="#d97706" />
-        <directionalLight position={[0, -7, 2]} intensity={0.18} color="#bfa15f" />
-        <pointLight position={[0, 0, 9]} intensity={0.35} color="#c8c8e8" />
+        <ambientLight intensity={0.2} />
+        <directionalLight position={[6, 9, 7]} intensity={0.72} color="#f0f0ff" />
 
         <ThreeVideoGroup
           videoRef1={videoRef1}
