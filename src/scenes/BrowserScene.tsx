@@ -22,7 +22,6 @@ import {
 import { ThreeCanvas } from "@remotion/three";
 import { BrowserFrame } from "../components/BrowserFrame";
 import { getMockupExitMotion } from "../components/mockupExitMotion";
-import { SceneBackground } from "../components/SceneBackground";
 import * as THREE from "three";
 
 // ── Camera rig (driven purely by frame, no useFrame) ─────────────────────────
@@ -309,9 +308,8 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
   const totalBlur = transitionBlur + exitMotion.blurPx;
 
   return (
-    <AbsoluteFill style={{ opacity: sceneOpacity * transitionOpacity, filter: `blur(${totalBlur}px)` }}>
-      <SceneBackground />
-
+    <AbsoluteFill style={{ opacity: sceneOpacity * transitionOpacity }}>
+      <AbsoluteFill style={{ filter: `blur(${totalBlur}px)` }}>
       {/* Hidden DOM video elements. Remotion's frame-sync engine tracks them
           (seeks to the correct timestamp before capture). THREE.VideoTexture
           reads them directly during the GPU draw call — no async callbacks. */}
@@ -365,6 +363,7 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
           extraMoveZ={exitMotion.moveZ}
         />
       </ThreeCanvas>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

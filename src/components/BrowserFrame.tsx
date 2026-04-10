@@ -113,7 +113,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       {/* Browser top bar PNG, exact same width as video and glued to top */}
       <mesh position={[0, barY, 0.006]}>
         <planeGeometry args={[videoW + frameGrow, barH + seamOverlap + frameGrow]} />
-        <meshBasicMaterial map={barTexture} transparent opacity={frameOpacity} />
+        <meshBasicMaterial map={barTexture} transparent opacity={frameOpacity} alphaTest={0.12} />
       </mesh>
 
       {/* Cursor circle (hide immediately after click pulse ends) */}
