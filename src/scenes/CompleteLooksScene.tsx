@@ -24,6 +24,69 @@ type CircleCardProps = {
   glow?: string;
 };
 
+type PerimeterFlowProps = {
+  x: number;
+  y: number;
+  size: number;
+  opacity: number;
+  rotationDeg: number;
+  trailScale?: number;
+};
+
+const PerimeterFlow: React.FC<PerimeterFlowProps> = ({
+  x,
+  y,
+  size,
+  opacity,
+  rotationDeg,
+  trailScale = 1,
+}) => {
+  const ringSize = size + 10;
+  const radius = ringSize / 2 - 3;
+  const a = (rotationDeg * Math.PI) / 180;
+  const ax = x + Math.cos(a) * radius;
+  const ay = y + Math.sin(a) * radius;
+  const tangentDeg = rotationDeg + 90;
+  const trailW = 56 * trailScale;
+  const trailH = 10 * trailScale;
+  return (
+    <>
+      <div
+        style={{
+          position: "absolute",
+          left: x - ringSize / 2,
+          top: y - ringSize / 2,
+          width: ringSize,
+          height: ringSize,
+          borderRadius: "50%",
+          border: "2.8px solid rgba(191,161,95,0.52)",
+          opacity: opacity,
+          boxShadow: "0 0 10px rgba(191,161,95,0.38)",
+          pointerEvents: "none",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: ax - trailW / 2,
+          top: ay - trailH / 2,
+          width: trailW,
+          height: trailH,
+          borderRadius: 999,
+          opacity: opacity * 0.65,
+          transform: `rotate(${tangentDeg}deg)`,
+          transformOrigin: "50% 50%",
+          background:
+            "linear-gradient(90deg, rgba(191,161,95,0.00) 0%, rgba(191,161,95,0.06) 16%, rgba(191,161,95,0.30) 44%, rgba(191,161,95,0.70) 76%, rgba(191,161,95,0.95) 100%)",
+          filter: "blur(2.5px)",
+          boxShadow: "0 0 12px rgba(191,161,95,0.42)",
+          pointerEvents: "none",
+        }}
+      />
+    </>
+  );
+};
+
 const CircleCard: React.FC<CircleCardProps> = ({
   src,
   size,
@@ -175,6 +238,10 @@ export const CompleteLooksScene: React.FC = () => {
   const baseCircleOpacity = preFinalOpacity * titleReady * baseEnter;
   const aiBadgeX = interpolate(assembleProgress, [0, 1], [cRec1.x, cFinal.x]);
   const aiBadgeY = interpolate(assembleProgress, [0, 1], [baseCircleY - 240, cFinal.y - 226]);
+  const rec1CircleX = interpolate(rec1In, [0, 1], [cRec1.x, rec1X]);
+  const rec1CircleY = interpolate(rec1In, [0, 1], [cRec1.y + 90, rec1Y]);
+  const rec2CircleX = interpolate(rec2In, [0, 1], [cRec2.x, rec2X]);
+  const rec2CircleY = interpolate(rec2In, [0, 1], [cRec2.y + 90, rec2Y]);
 
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
@@ -314,6 +381,13 @@ export const CompleteLooksScene: React.FC = () => {
         opacity={baseCircleOpacity}
         glow="0 0 35px rgba(191,161,95,0.22)"
       />
+      <PerimeterFlow
+        x={baseCircleX}
+        y={baseCircleY}
+        size={270}
+        opacity={baseCircleOpacity}
+        rotationDeg={t * 48}
+      />
 
       <div
         style={{
@@ -340,10 +414,19 @@ export const CompleteLooksScene: React.FC = () => {
       <CircleCard
         src="complete-looks/2.jpg"
         size={150}
-        x={interpolate(rec1In, [0, 1], [cRec1.x, rec1X])}
-        y={interpolate(rec1In, [0, 1], [cRec1.y + 90, rec1Y])}
+        x={rec1CircleX}
+        y={rec1CircleY}
         scale={(0.82 + rec1In * 0.18) * (1 - assembleProgress * 0.62)}
         opacity={rec1In * preFinalOpacity * titleReady}
+        glow="0 0 16px rgba(191,161,95,0.20)"
+      />
+      <PerimeterFlow
+        x={rec1CircleX}
+        y={rec1CircleY}
+        size={150}
+        opacity={rec1In * preFinalOpacity * titleReady}
+        rotationDeg={-t * 58}
+        trailScale={0.62}
       />
       <div
         style={{
@@ -365,10 +448,19 @@ export const CompleteLooksScene: React.FC = () => {
       <CircleCard
         src="complete-looks/3.jpg"
         size={150}
-        x={interpolate(rec2In, [0, 1], [cRec2.x, rec2X])}
-        y={interpolate(rec2In, [0, 1], [cRec2.y + 90, rec2Y])}
+        x={rec2CircleX}
+        y={rec2CircleY}
         scale={(0.82 + rec2In * 0.18) * (1 - assembleProgress * 0.62)}
         opacity={rec2In * preFinalOpacity * titleReady}
+        glow="0 0 16px rgba(191,161,95,0.20)"
+      />
+      <PerimeterFlow
+        x={rec2CircleX}
+        y={rec2CircleY}
+        size={150}
+        opacity={rec2In * preFinalOpacity * titleReady}
+        rotationDeg={t * 54}
+        trailScale={0.62}
       />
       <div
         style={{
