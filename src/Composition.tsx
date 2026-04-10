@@ -12,6 +12,7 @@ import {
 } from "remotion";
 import { LayoutCursorGuide } from "./components/LayoutCursorGuide";
 import { DiagonalWipeExit } from "./components/DiagonalWipeExit";
+import { SceneBackground } from "./components/SceneBackground";
 import { TextScene } from "./scenes/TextScene";
 import { BrowserScene } from "./scenes/BrowserScene";
 import { CompleteLooksScene } from "./scenes/CompleteLooksScene";
@@ -182,51 +183,7 @@ export const MyComposition: React.FC = () => {
           transformOrigin: "50% 50%",
         }}
       >
-      {/* ktly-fluid-bg (blurred blob) */}
-      <AbsoluteFill
-        style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          width: "90vw",
-          height: "90vh",
-          transform: "translate(-50%, -50%)",
-          background:
-            "radial-gradient(circle, rgba(60, 60, 60, 1) 0%, rgba(0, 0, 0, 1) 100%)",
-          filter: "blur(80px)",
-          opacity: 0.6,
-          borderRadius: "40%",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* ktly-mesh-bg */}
-      <AbsoluteFill
-        style={{
-          backgroundImage:
-            "radial-gradient(at 0% 0%, rgba(217, 119, 6, 0.15) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(191, 161, 95, 0.10) 0px, transparent 50%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* ktly-grid-lines (100px, 0.03) */}
-      <AbsoluteFill
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
-          backgroundSize: "100px 100px",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Vignette */}
-      <AbsoluteFill
-        style={{
-          background:
-            "radial-gradient(900px 520px at 50% 42%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 70%, rgba(0,0,0,0.7) 100%)",
-          pointerEvents: "none",
-        }}
-      />
+      <SceneBackground />
 
       {/* ── Scene 1: Logo ───────────────────────────────────────────────── */}
       <Sequence from={0} durationInFrames={logoDuration}>

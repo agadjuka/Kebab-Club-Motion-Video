@@ -8,6 +8,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { SceneBackground } from "../components/SceneBackground";
 
 const GOLD = "rgba(191,161,95,1)";
 const CREAM = "rgba(242,240,233,0.95)";
@@ -175,25 +176,9 @@ export const CompleteLooksScene: React.FC = () => {
   const aiBadgeX = interpolate(assembleProgress, [0, 1], [cRec1.x, cFinal.x]);
   const aiBadgeY = interpolate(assembleProgress, [0, 1], [baseCircleY - 240, cFinal.y - 226]);
 
-  const bgPan = Math.sin(t * 0.9) * 24;
-
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
-      <AbsoluteFill
-        style={{
-          background:
-            "radial-gradient(1000px 580px at 50% 44%, rgba(191,161,95,0.12) 0%, rgba(0,0,0,0) 68%)",
-          transform: `translateX(${bgPan}px)`,
-        }}
-      />
-      <AbsoluteFill
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px)",
-          backgroundSize: "84px 84px",
-          opacity: 0.45,
-        }}
-      />
+      <SceneBackground animatedPan panAmplitude={24} />
 
       <div
         style={{
