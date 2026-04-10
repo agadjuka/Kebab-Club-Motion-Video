@@ -48,57 +48,34 @@ export const MyComposition: React.FC = () => {
   // 487 = 345 + browserSwapFrame - 24 -> browserSwapFrame = 166
   const browserSwapFrame = 166;
 
-  // ── Logo animation (intro + premium outro) ──────────────────────────────────
-  const logoIntro = spring({
-    frame,
-    fps,
-    config: { damping: 22, mass: 0.95, stiffness: 135 },
-  });
-
-  const logoOpacityIn = interpolate(frame, [0, 6], [0, 1], {
+  // ── Logo animation (Light Sweep + Match Cut) ─────────────────────────────────
+  const sweepPos = interpolate(frame, [3, 22], [-30, 150], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const logoScaleIn       = interpolate(logoIntro, [0, 1], [0.9, 1]);
-  const logoTranslateYIn  = interpolate(logoIntro, [0, 1], [22, 0]);
-  const logoBlurIn        = interpolate(frame, [0, 8], [18, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-
-  const logoReveal     = interpolate(frame, [1, 14], [0, 1], {
+  const logoFadeIn = interpolate(frame, [2, 8], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const logoMaskSpread = interpolate(logoReveal, [0, 1], [6, 58]);
-  const logoMaskAlpha  = interpolate(logoReveal, [0, 1], [0.0, 1.0]);
-  const logoMaskY      = interpolate(logoReveal, [0, 1], [65, 50]);
-
-
-  const logoOutro = interpolate(frame, [logoDuration - 12, logoDuration - 1], [0, 1], {
+  const logoFloatScale = interpolate(frame, [0, 30], [0.92, 1.05], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.inOut(Easing.cubic),
+    easing: Easing.out(Easing.quad),
   });
-  const logoOpacity = logoOpacityIn * interpolate(logoOutro, [0, 1], [1, 0], {
+  const matchCutP = interpolate(frame, [31, logoDuration - 1], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
+    easing: Easing.in(Easing.cubic),
   });
-  const logoScale = logoScaleIn * interpolate(logoOutro, [0, 1], [1, 0.965], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const logoLift = logoTranslateYIn + interpolate(logoOutro, [0, 1], [0, -14], {
+  const logoScale = logoFloatScale * (1 + matchCutP * 50);
+  const logoBlur = matchCutP * 60;
+  const logoOpacity = logoFadeIn * interpolate(matchCutP, [0, 0.15, 0.55], [1, 0.5, 0]);
+  const sweepGlowOpacity = interpolate(frame, [8, 18, 24, 30], [0, 0.45, 0.35, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const logoBlur = logoBlurIn + interpolate(logoOutro, [0, 1], [0, 8], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const logoGlow = interpolate(logoIntro, [0, 1], [0, 1]) * (1 - logoOutro);
 
   // ── Layout animation ────────────────────────────────────────────────────────
   const layoutFrame = frame - layoutStart;
@@ -186,7 +163,7 @@ export const MyComposition: React.FC = () => {
       >
       <SceneBackground />
 
-      {/* ── Scene 1: Logo ───────────────────────────────────────────────── */}
+      {/* ── Scene 1: Logo (Light Sweep + Match Cut) ────────────────────── */}
       <Sequence from={0} durationInFrames={logoDuration}>
         <AbsoluteFill
           style={{ justifyContent: "center", alignItems: "center", padding: 60 }}
@@ -194,33 +171,47 @@ export const MyComposition: React.FC = () => {
           <div
             style={{
               width: "min(420px, 58%)",
-              filter: `drop-shadow(0 18px 55px rgba(0,0,0,0.68)) drop-shadow(0 0 ${
-                46 * logoGlow
-              }px rgba(217, 119, 6, ${0.14 * logoGlow}))`,
-              transform: `translate3d(0px, ${logoLift}px, 0) scale(${logoScale})`,
+              transform: `scale(${logoScale})`,
               opacity: logoOpacity,
+              filter: `blur(${logoBlur}px)`,
               transformOrigin: "50% 55%",
+              position: "relative",
             }}
           >
-            <div style={{ filter: `blur(${logoBlur}px)`, transform: "translateZ(0)" }}>
-              <div
-                style={{
-                  position: "relative",
-                  width: "100%",
-                  WebkitMaskImage: `radial-gradient(circle at 50% ${logoMaskY}%, rgba(0,0,0,${logoMaskAlpha}) 0%, rgba(0,0,0,${logoMaskAlpha}) ${logoMaskSpread}%, rgba(0,0,0,0) ${
-                    logoMaskSpread + 18
-                  }%)`,
-                  maskImage: `radial-gradient(circle at 50% ${logoMaskY}%, rgba(0,0,0,${logoMaskAlpha}) 0%, rgba(0,0,0,${logoMaskAlpha}) ${logoMaskSpread}%, rgba(0,0,0,0) ${
-                    logoMaskSpread + 18
-                  }%)`,
-                }}
-              >
-                <Img
-                  src={staticFile("KETLY для темного.png")}
-                  style={{ width: "100%", height: "auto", display: "block", position: "relative", zIndex: 1 }}
-                />
-              </div>
+            <div
+              style={{
+                position: "relative",
+                width: "100%",
+                WebkitMaskImage: `linear-gradient(to right, black 0%, black ${sweepPos - 10}%, transparent ${sweepPos + 8}%, transparent 100%)`,
+                maskImage: `linear-gradient(to right, black 0%, black ${sweepPos - 10}%, transparent ${sweepPos + 8}%, transparent 100%)`,
+              }}
+            >
+              <Img
+                src={staticFile("KETLY для темного.png")}
+                style={{ width: "100%", height: "auto", display: "block" }}
+              />
             </div>
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: `linear-gradient(to right, transparent ${sweepPos - 15}%, rgba(255,255,255,0.25) ${sweepPos - 3}%, rgba(255,255,255,0.5) ${sweepPos}%, rgba(255,255,255,0.25) ${sweepPos + 3}%, transparent ${sweepPos + 15}%)`,
+                mixBlendMode: "overlay",
+                pointerEvents: "none",
+                WebkitMaskImage: `linear-gradient(to right, black 0%, black ${sweepPos - 10}%, transparent ${sweepPos + 8}%, transparent 100%)`,
+                maskImage: `linear-gradient(to right, black 0%, black ${sweepPos - 10}%, transparent ${sweepPos + 8}%, transparent 100%)`,
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                inset: "-40% -30%",
+                background: `radial-gradient(ellipse at ${Math.min(100, Math.max(0, sweepPos))}% 50%, rgba(191,161,95,0.09) 0%, transparent 45%)`,
+                filter: "blur(40px)",
+                pointerEvents: "none",
+                opacity: sweepGlowOpacity,
+              }}
+            />
           </div>
         </AbsoluteFill>
       </Sequence>
