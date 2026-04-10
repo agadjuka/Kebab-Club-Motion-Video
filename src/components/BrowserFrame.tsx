@@ -47,13 +47,8 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
 
   // Assets: video + top browser bar image
   const barTexture = useTexture(staticFile("мокап браузера.png"));
-  if (videoTexture) {
-    videoTexture.colorSpace = THREE.SRGBColorSpace;
-    videoTexture.generateMipmaps = false;
-    videoTexture.minFilter = THREE.LinearFilter;
-    videoTexture.magFilter = THREE.LinearFilter;
-    videoTexture.needsUpdate = true;
-  }
+  // VideoTexture manages its own updates internally (Three.js WebGLRenderer
+  // calls update() during the draw call). No manual needsUpdate needed.
 
   barTexture.colorSpace = THREE.SRGBColorSpace;
 
