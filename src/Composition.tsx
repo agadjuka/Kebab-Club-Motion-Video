@@ -23,7 +23,7 @@ export const MyComposition: React.FC = () => {
   const sceneScale = Math.min(width / baseWidth, height / baseHeight);
 
   // ── Timeline ────────────────────────────────────────────────────────────────
-  const logoDuration      = 90;
+  const logoDuration      = 45; // ~1.5s at 30fps
   const layoutStart       = logoDuration;
   const layoutDuration    = 165; // extended: exit animation uses frames 110-158
   // Start the text right when the layout starts exiting to avoid empty pauses.
@@ -48,19 +48,19 @@ export const MyComposition: React.FC = () => {
     config: { damping: 22, mass: 0.95, stiffness: 135 },
   });
 
-  const logoOpacityIn = interpolate(frame, [0, 16], [0, 1], {
+  const logoOpacityIn = interpolate(frame, [0, 6], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
   const logoScaleIn       = interpolate(logoIntro, [0, 1], [0.9, 1]);
   const logoTranslateYIn  = interpolate(logoIntro, [0, 1], [22, 0]);
-  const logoBlurIn        = interpolate(frame, [0, 14], [18, 0], {
+  const logoBlurIn        = interpolate(frame, [0, 8], [18, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  const logoReveal     = interpolate(frame, [4, 30], [0, 1], {
+  const logoReveal     = interpolate(frame, [1, 14], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
@@ -69,17 +69,8 @@ export const MyComposition: React.FC = () => {
   const logoMaskAlpha  = interpolate(logoReveal, [0, 1], [0.0, 1.0]);
   const logoMaskY      = interpolate(logoReveal, [0, 1], [65, 50]);
 
-  const logoSweep = interpolate(frame, [26, 54], [-60, 60], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.inOut(Easing.cubic),
-  });
-  const logoSweepOpacity = interpolate(frame, [24, 34, 54, 66], [0, 0.55, 0.2, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
 
-  const logoOutro = interpolate(frame, [logoDuration - 20, logoDuration - 1], [0, 1], {
+  const logoOutro = interpolate(frame, [logoDuration - 12, logoDuration - 1], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
@@ -264,20 +255,6 @@ export const MyComposition: React.FC = () => {
                 <Img
                   src={staticFile("KETLY для темного.png")}
                   style={{ width: "100%", height: "auto", display: "block", position: "relative", zIndex: 1 }}
-                />
-                {/* Subtle monochrome sweep */}
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: "-18%",
-                    transform: `translateX(${logoSweep}%) rotate(16deg)`,
-                    background:
-                      "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 42%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 58%, rgba(255,255,255,0) 100%)",
-                    mixBlendMode: "overlay",
-                    opacity: logoSweepOpacity,
-                    filter: "blur(1.2px)",
-                    pointerEvents: "none",
-                  }}
                 />
               </div>
             </div>
