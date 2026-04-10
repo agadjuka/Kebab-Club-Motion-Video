@@ -14,6 +14,7 @@ import { LayoutCursorGuide } from "./components/LayoutCursorGuide";
 import { DiagonalWipeExit } from "./components/DiagonalWipeExit";
 import { TextScene } from "./scenes/TextScene";
 import { BrowserScene } from "./scenes/BrowserScene";
+import { CompleteLooksScene } from "./scenes/CompleteLooksScene";
 
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
@@ -31,10 +32,12 @@ export const MyComposition: React.FC = () => {
   const textSceneDuration = 130;
   // Browser starts as text-2 begins exiting to avoid post-text hold.
   const browserSceneStart    = textSceneStart + 106;
-  // Keep browser scene ending exactly at composition end so final exit motion
-  // is visible and not cut off by the global duration.
-  const compositionDuration = 520;
-  const browserSceneDuration = compositionDuration - browserSceneStart;
+  // Keep browser scene at the tuned duration, then continue immediately
+  // with the complete-looks scene (no dead frames between scenes).
+  const browserSceneDuration = 175;
+  const completeLooksStart = browserSceneStart + browserSceneDuration;
+  const completeLooksDuration = 180;
+  const compositionDuration = completeLooksStart + completeLooksDuration;
   // Flip half-duration: transition starts earlier in video1 before the cut point.
   const browserTransitionFrames = 24;
   // Start of flip ~= 16.24s on global timeline:
@@ -525,6 +528,9 @@ export const MyComposition: React.FC = () => {
           transitionFrames={browserTransitionFrames}
           animateFrameEntrance
         />
+      </Sequence>
+      <Sequence from={completeLooksStart} durationInFrames={completeLooksDuration}>
+        <CompleteLooksScene />
       </Sequence>
       </div>
     </AbsoluteFill>
