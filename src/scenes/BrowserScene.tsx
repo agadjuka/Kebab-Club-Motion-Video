@@ -60,6 +60,7 @@ type ThreeVideoGroupProps = {
   transitionScale: number;
   transitionRotateX: number;
   transitionRotateY: number;
+  transitionRotateZ: number;
   transitionX: number;
   transitionZ: number;
   showInteractions: boolean;
@@ -73,6 +74,7 @@ const ThreeVideoGroup: React.FC<ThreeVideoGroupProps> = ({
   transitionScale,
   transitionRotateX,
   transitionRotateY,
+  transitionRotateZ,
   transitionX,
   transitionZ,
   showInteractions,
@@ -114,7 +116,7 @@ const ThreeVideoGroup: React.FC<ThreeVideoGroupProps> = ({
   return (
     <group
       scale={[1.3 * transitionScale, 1.3 * transitionScale, 1.3 * transitionScale]}
-      rotation={[transitionRotateX, transitionRotateY, 0]}
+      rotation={[transitionRotateX, transitionRotateY, transitionRotateZ]}
       position={[transitionX, 0, transitionZ]}
     >
       <BrowserFrame
@@ -246,6 +248,39 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
         ? interpolate(transitionOutProgress, [0, 1], [0, 0.8], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
         : interpolate(transitionInProgress, [0, 1], [0.8, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
+  // After the unified flip, apply a subtle scale settle for video2.
+  const reverseSettle = hasUnifiedFlip
+    ? interpolate(frame, [swapVideoAtFrame + transitionFrames - 10, swapVideoAtFrame + transitionFrames + 24], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.inOut(Easing.cubic),
+      })
+    : 0;
+  const settleScale = interpolate(reverseSettle, [0, 1], [1, 0.94], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  // Independent 3D rotation: fully decoupled from scale settle.
+  const continuousRotateY = hasUnifiedFlip
+    ? interpolate(
+        frame,
+        [swapVideoAtFrame + 2, sceneDurationInFrames - 1],
+        [0, 0.14],
+        {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.linear,
+        }
+      )
+    : 0;
+  const settleZ = 0;
+
+  const finalScale = transitionScale * settleScale;
+  const finalRotateX = transitionRotateX;
+  const finalRotateY = transitionRotateY + continuousRotateY;
+  const finalRotateZ = 0;
+  const finalZ = transitionZ + settleZ;
+
   return (
     <AbsoluteFill style={{ opacity: sceneOpacity * transitionOpacity, filter: `blur(${transitionBlur}px)` }}>
       {/* Background layers */}
@@ -326,11 +361,12 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
           videoRef1={videoRef1}
           videoRef2={videoRef2}
           swapVideoAtFrame={swapVideoAtFrame}
-          transitionScale={transitionScale}
-          transitionRotateX={transitionRotateX}
-          transitionRotateY={transitionRotateY}
+          transitionScale={finalScale}
+          transitionRotateX={finalRotateX}
+          transitionRotateY={finalRotateY}
+          transitionRotateZ={finalRotateZ}
           transitionX={transitionX}
-          transitionZ={transitionZ}
+          transitionZ={finalZ}
           showInteractions={hasUnifiedFlip ? frame < swapVideoAtFrame : showInteractions}
           animateEntrance={animateFrameEntrance}
         />
