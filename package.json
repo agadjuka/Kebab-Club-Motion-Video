@@ -30,6 +30,7 @@
   "scripts": {
     "dev": "remotion studio",
     "build": "remotion bundle",
+    "export:dev-assets": "node ./scripts/export-dev-assets.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"
   },

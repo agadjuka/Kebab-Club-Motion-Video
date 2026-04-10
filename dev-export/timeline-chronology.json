@@ -1,0 +1,97 @@
+{
+  "compositionId": "MyComp",
+  "resolution": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "scene": "logo",
+      "frameRange": [
+        0,
+        44
+      ],
+      "description": "Логотип появляется с пружиной, мягким glow и radial-mask reveal, затем премиум-выход с легким lift/blur."
+    },
+    {
+      "scene": "layout",
+      "frameRange": [
+        45,
+        209
+      ],
+      "description": "Fashion layout: центральный hero + карточки залетают через spring/interpolate, затем быстрый диагональный wipe-выход."
+    },
+    {
+      "scene": "text",
+      "frameRange": [
+        200,
+        329
+      ],
+      "description": "Двухэтапный текстовый reveal словами; первая фраза уходит и сразу входит вторая, без лишней паузы."
+    },
+    {
+      "scene": "browser",
+      "frameRange": [
+        306,
+        519
+      ],
+      "description": "3D Browser mockup с VideoTexture, плавным camera rig и unified flip-переходом между video1/video2."
+    },
+    {
+      "scene": "complete-looks",
+      "frameRange": [
+        520,
+        769
+      ],
+      "description": "Финальная сцена с круглыми карточками, flow-обводкой, merge-анимацией и итоговым счетчиком Total Value."
+    }
+  ],
+  "keyframes": [
+    {
+      "scene": "logo",
+      "frames": [
+        0,
+        12,
+        30,
+        44
+      ]
+    },
+    {
+      "scene": "layout",
+      "frames": [
+        45,
+        96,
+        152,
+        209
+      ]
+    },
+    {
+      "scene": "text",
+      "frames": [
+        200,
+        238,
+        286,
+        329
+      ]
+    },
+    {
+      "scene": "browser",
+      "frames": [
+        306,
+        390,
+        487,
+        519
+      ]
+    },
+    {
+      "scene": "complete-looks",
+      "frames": [
+        520,
+        590,
+        678,
+        760
+      ]
+    }
+  ]
+}
