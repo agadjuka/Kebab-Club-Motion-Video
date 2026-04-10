@@ -8,6 +8,7 @@
  */
 import React from "react";
 import { useThree } from "@react-three/fiber";
+import { Environment } from "@react-three/drei";
 import {
   AbsoluteFill,
   Easing,
@@ -209,6 +210,16 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
   });
 
   const hasUnifiedFlip = Boolean(videoSrc2);
+
+  // Anticipation: browser pulls back before flip
+  const anticipation = hasUnifiedFlip
+    ? interpolate(frame,
+        [swapVideoAtFrame - transitionFrames - 10, swapVideoAtFrame - transitionFrames],
+        [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.quad) })
+    : 0;
+  const anticipationZ = -0.35 * anticipation;
+  const anticipationScale = 1 - 0.025 * anticipation;
+
   const outFlip = hasUnifiedFlip
     ? interpolate(frame, [swapVideoAtFrame - transitionFrames, swapVideoAtFrame], [0, 1], {
         extrapolateLeft: "clamp",
@@ -220,8 +231,15 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
     ? interpolate(frame, [swapVideoAtFrame, swapVideoAtFrame + transitionFrames], [0, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
-        easing: Easing.out(Easing.cubic),
+        easing: Easing.out(Easing.back(1.8)),
       })
+    : 0;
+
+  // Motion blur spike during flip
+  const flipBlurPx = hasUnifiedFlip
+    ? frame < swapVideoAtFrame
+      ? interpolate(outFlip, [0, 0.4, 1], [0, 3, 1.5])
+      : interpolate(inFlip, [0, 0.3, 1], [1.5, 3, 0])
     : 0;
 
   const transitionRotateY = hasUnifiedFlip
@@ -300,15 +318,36 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
   const settleZ = 0;
   const exitMotion = getMockupExitMotion({ frame, sceneDurationInFrames });
 
-  const finalScale = transitionScale * settleScale;
+  const finalScale = transitionScale * settleScale * anticipationScale;
   const finalRotateX = transitionRotateX;
   const finalRotateY = transitionRotateY + continuousRotateY;
   const finalRotateZ = 0;
-  const finalZ = transitionZ + settleZ;
-  const totalBlur = transitionBlur + exitMotion.blurPx;
+  const finalZ = transitionZ + settleZ + anticipationZ;
+  const totalBlur = transitionBlur + exitMotion.blurPx + flipBlurPx;
 
   return (
     <AbsoluteFill style={{ opacity: sceneOpacity * transitionOpacity }}>
+      {/* Bokeh background — soft blurred lights for DOF feel */}
+      <AbsoluteFill style={{ pointerEvents: "none" }}>
+        <div style={{
+          position: "absolute", width: 220, height: 220, borderRadius: "50%",
+          left: "12%", top: "18%",
+          background: "radial-gradient(circle, rgba(191,161,95,0.08) 0%, transparent 70%)",
+          filter: "blur(50px)",
+        }} />
+        <div style={{
+          position: "absolute", width: 160, height: 160, borderRadius: "50%",
+          right: "8%", top: "60%",
+          background: "radial-gradient(circle, rgba(191,161,95,0.06) 0%, transparent 70%)",
+          filter: "blur(45px)",
+        }} />
+        <div style={{
+          position: "absolute", width: 280, height: 280, borderRadius: "50%",
+          right: "20%", top: "8%",
+          background: "radial-gradient(circle, rgba(217,119,6,0.05) 0%, transparent 70%)",
+          filter: "blur(60px)",
+        }} />
+      </AbsoluteFill>
       <AbsoluteFill style={{ filter: `blur(${totalBlur}px)` }}>
       {/* Hidden DOM video elements. Remotion's frame-sync engine tracks them
           (seeks to the correct timestamp before capture). THREE.VideoTexture
@@ -339,8 +378,9 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
       >
         <CameraRig />
 
-        <ambientLight intensity={0.2} />
-        <directionalLight position={[6, 9, 7]} intensity={0.72} color="#f0f0ff" />
+        <ambientLight intensity={0.3} />
+        <directionalLight position={[6, 9, 7]} intensity={0.8} color="#f0f0ff" />
+        <Environment preset="city" environmentIntensity={0.15} />
 
         <ThreeVideoGroup
           videoRef1={videoRef1}

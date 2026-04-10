@@ -110,10 +110,18 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         <meshBasicMaterial map={videoTexture ?? null} toneMapped={false} transparent opacity={frameOpacity} />
       </mesh>
 
-      {/* Browser top bar PNG, exact same width as video and glued to top */}
+      {/* Browser top bar — meshStandardMaterial picks up Environment reflections */}
       <mesh position={[0, barY, 0.006]}>
         <planeGeometry args={[videoW + frameGrow, barH + seamOverlap + frameGrow]} />
-        <meshBasicMaterial map={barTexture} transparent opacity={frameOpacity} alphaTest={0.12} />
+        <meshStandardMaterial
+          map={barTexture}
+          transparent
+          opacity={frameOpacity}
+          alphaTest={0.12}
+          roughness={0.6}
+          metalness={0.2}
+          envMapIntensity={0.5}
+        />
       </mesh>
 
       {/* Cursor circle (hide immediately after click pulse ends) */}
