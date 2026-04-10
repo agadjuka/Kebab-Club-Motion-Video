@@ -165,6 +165,9 @@ export const CompleteLooksScene: React.FC = () => {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
+  const baseCircleX = interpolate(baseMoveLeft, [0, 1], [centerX, baseX]);
+  const baseCircleY = interpolate(baseEnter, [0, 1], [centerY + 50, baseY]);
+  const baseCircleOpacity = preFinalOpacity * titleReady * baseEnter;
 
   const bgPan = Math.sin(t * 0.9) * 24;
 
@@ -312,11 +315,11 @@ export const CompleteLooksScene: React.FC = () => {
 
       <CircleCard
         src="complete-looks/1.jpg"
-        size={190}
-        x={interpolate(baseMoveLeft, [0, 1], [interpolate(baseEnter, [0, 1], [centerX, centerX]), baseX])}
-        y={interpolate(baseEnter, [0, 1], [centerY + 50, baseY])}
-        scale={interpolate(baseEnter, [0, 1], [0.88, 1]) * (1 - assembleProgress * 0.18)}
-        opacity={preFinalOpacity * titleReady}
+        size={230}
+        x={baseCircleX}
+        y={baseCircleY}
+        scale={interpolate(baseEnter, [0, 1], [0.72, 1]) * (1 - assembleProgress * 0.18)}
+        opacity={baseCircleOpacity}
         glow="0 0 35px rgba(217,119,6,0.22)"
       />
       <CircleCard
@@ -339,14 +342,14 @@ export const CompleteLooksScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: baseX,
-          top: cBase.y + 116,
+          left: baseCircleX,
+          top: baseCircleY + 132,
           transform: "translateX(-50%)",
           color: "rgba(242,240,233,0.6)",
           fontSize: 24,
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
           letterSpacing: "0.12em",
-          opacity: preFinalOpacity * titleReady,
+          opacity: baseCircleOpacity,
           textAlign: "center",
           width: 260,
         }}
@@ -356,14 +359,14 @@ export const CompleteLooksScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: baseX,
-          top: cBase.y + 146,
+          left: baseCircleX,
+          top: baseCircleY + 162,
           transform: "translateX(-50%)",
           color: CREAM,
           fontSize: 38,
           fontWeight: 600,
           fontFamily: 'Georgia, "Times New Roman", serif',
-          opacity: preFinalOpacity * titleReady,
+          opacity: baseCircleOpacity,
           textAlign: "center",
           width: 180,
         }}
