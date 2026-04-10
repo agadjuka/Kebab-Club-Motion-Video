@@ -28,9 +28,9 @@ export const MyComposition: React.FC = () => {
   const layoutDuration    = 165; // extended: exit animation uses frames 110-158
   // Start the text right when the layout starts exiting to avoid empty pauses.
   const textSceneStart    = layoutStart + 110; // abs 200
-  const textSceneDuration = 145;
-  // Browser starts right as text-2 begins exiting (tiny overlap, no dead pause).
-  const browserSceneStart    = textSceneStart + 121;
+  const textSceneDuration = 130;
+  // Browser starts as text-2 begins exiting to avoid post-text hold.
+  const browserSceneStart    = textSceneStart + 106;
   const browserSceneDuration = 426;
   // Flip half-duration: transition starts earlier in video1 before the cut point.
   const browserTransitionFrames = 24;

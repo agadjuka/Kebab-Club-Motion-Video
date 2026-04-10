@@ -34,7 +34,7 @@ const T1_EXIT_DUR = 16;   // keep original exit feel
 const T2_START = T1_EXIT_START + T1_EXIT_DUR; // start immediately after text-1 fully exits
 const T2_STAGGER = 4;
 const T2_ROW2_START = T2_START + 20;
-const T2_EXIT_START = 126; // remove long hold before next scene
+const T2_EXIT_START = T2_START + 50; // add a subtle 5-frame hold before exit
 const T2_EXIT_DUR   = 18;
 
 // ── Word definitions ──────────────────────────────────────────────────────────
