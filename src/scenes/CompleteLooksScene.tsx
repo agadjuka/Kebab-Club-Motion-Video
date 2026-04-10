@@ -295,7 +295,7 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: cRec1.x,
-          top: baseCircleY - 166,
+          top: baseCircleY - 194,
           padding: "8px 18px",
           borderRadius: 999,
           border: "1px solid rgba(217,119,6,0.45)",
@@ -328,7 +328,7 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: baseCircleX,
-          top: baseCircleY - 166,
+          top: baseCircleY - 194,
           transform: "translateX(-50%)",
           padding: "8px 16px",
           borderRadius: 999,
@@ -358,15 +358,15 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: rec1X,
-          top: rec1Y + 86,
+          top: rec1Y + 70,
           transform: "translateX(-50%)",
           color: CREAM,
-          fontSize: 30,
+          fontSize: 22,
           fontWeight: 600,
           fontFamily: 'Georgia, "Times New Roman", serif',
           opacity: rec1In * preFinalOpacity * titleReady,
           textAlign: "center",
-          width: 140,
+          width: 110,
         }}
       >
         $95
@@ -383,15 +383,15 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: rec2X,
-          top: rec2Y + 86,
+          top: rec2Y + 70,
           transform: "translateX(-50%)",
           color: CREAM,
-          fontSize: 30,
+          fontSize: 22,
           fontWeight: 600,
           fontFamily: 'Georgia, "Times New Roman", serif',
           opacity: rec2In * preFinalOpacity * titleReady,
           textAlign: "center",
-          width: 140,
+          width: 110,
         }}
       >
         $120
