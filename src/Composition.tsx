@@ -36,7 +36,7 @@ export const MyComposition: React.FC = () => {
   // with the complete-looks scene (no dead frames between scenes).
   const browserSceneDuration = 175;
   const completeLooksStart = browserSceneStart + browserSceneDuration;
-  const completeLooksDuration = 180;
+  const completeLooksDuration = 250;
   const compositionDuration = completeLooksStart + completeLooksDuration;
   // Flip half-duration: transition starts earlier in video1 before the cut point.
   const browserTransitionFrames = 24;

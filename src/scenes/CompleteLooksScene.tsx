@@ -153,7 +153,7 @@ export const CompleteLooksScene: React.FC = () => {
   const cBase = { x: 430, y: 430 };
   const cRec1 = { x: 860, y: 360 };
   const cRec2 = { x: 860, y: 550 };
-  const cFinal = { x: 640, y: 380 };
+  const cFinal = { x: 640, y: 345 };
 
   const baseX = interpolate(assembleProgress, [0, 1], [cBase.x, cFinal.x]);
   const baseY = interpolate(assembleProgress, [0, 1], [cBase.y, cFinal.y]);
@@ -468,7 +468,7 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: cFinal.x - 185,
-          top: 568,
+          top: 500,
           width: 370,
           textAlign: "center",
           opacity: interpolate(frame, [sceneStart + 130, sceneStart + 148], [0, 1], {
@@ -500,30 +500,6 @@ export const CompleteLooksScene: React.FC = () => {
           }}
         >
           ${Math.round(counter)}
-        </div>
-        <div
-          style={{
-            marginTop: 20,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: 999,
-            background: "linear-gradient(180deg, rgba(234,167,67,1) 0%, rgba(217,119,6,1) 100%)",
-            color: "#181103",
-            padding: "13px 26px",
-            fontWeight: 800,
-            fontSize: 20,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            boxShadow: "0 8px 24px rgba(217,119,6,0.36)",
-            transform: `translateY(${interpolate(frame, [sceneStart + 154, sceneStart + 170], [14, 0], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-              easing: Easing.out(Easing.back(1.3)),
-            })}px)`,
-          }}
-        >
-          The Full Look
         </div>
       </div>
     </AbsoluteFill>
