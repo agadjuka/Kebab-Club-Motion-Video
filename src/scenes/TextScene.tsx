@@ -18,8 +18,8 @@ const { fontFamily: manropeFontFamily } = loadFont("normal", {
 });
 
 // ── Brand palette ────────────────────────────────────────────────────────────
-const GOLD = "rgba(217, 119, 6, 1)";
-const GOLD_SHADOW = "0 0 32px rgba(217,119,6,0.55), 0 0 10px rgba(217,119,6,0.28)";
+const GOLD = "rgba(191,161,95,1)";
+const GOLD_SHADOW = "0 0 32px rgba(191,161,95,0.55), 0 0 10px rgba(191,161,95,0.28)";
 const CREAM = "rgba(242, 240, 233, 0.95)";
 const CREAM_MUTED = "rgba(242, 240, 233, 0.56)";
 const SHOPIFY_GREEN = "#96BF48";
@@ -184,7 +184,7 @@ export const TextScene: React.FC = () => {
             width: 280,
             height: 1,
             background:
-              "linear-gradient(90deg, transparent 0%, rgba(217,119,6,0.6) 18%, rgba(191,161,95,0.85) 50%, rgba(217,119,6,0.6) 82%, transparent 100%)",
+              "linear-gradient(90deg, transparent 0%, rgba(191,161,95,0.6) 18%, rgba(191,161,95,0.85) 50%, rgba(191,161,95,0.6) 82%, transparent 100%)",
             transform: `scaleX(${dividerScale})`,
             transformOrigin: "50% 50%",
             opacity: dividerOpacity,

@@ -108,7 +108,7 @@ export const AnimatedWord: React.FC<AnimatedWordProps> = ({
             right: 0,
             height: 2,
             background:
-              "linear-gradient(90deg, transparent 0%, rgba(217,119,6,0.9) 15%, rgba(217,119,6,0.9) 85%, transparent 100%)",
+              "linear-gradient(90deg, transparent 0%, rgba(191,161,95,0.9) 15%, rgba(191,161,95,0.9) 85%, transparent 100%)",
             transform: `scaleX(${underlineScale})`,
             transformOrigin: "0% 50%",
             borderRadius: 1,
