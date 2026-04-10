@@ -107,18 +107,22 @@ export const DragDropGuide: React.FC<DragDropGuideProps> = ({ videoW, videoH, vi
 
   return (
     <group position={[x, y + videoY - iconDropY, 0]} rotation={[0, 0, cardRotZ]}>
-      {/* Soft blurred drop shadow via canvas texture */}
-      <mesh position={[0.07, -0.10, 0.052]}>
+      {/* Soft blurred drop shadow via canvas texture.
+          renderOrder=50 + depthTest=false puts this on its own isolated layer —
+          it always composites over the video/bar without being affected by the
+          depth buffer state of other transparent meshes in the scene. */}
+      <mesh position={[0.07, -0.10, 0.052]} renderOrder={50}>
         <planeGeometry args={[imageW * 1.35, imageH * 1.35]} />
         <meshBasicMaterial
           map={shadowTexture}
           transparent
           opacity={0.85 * opacity}
           depthWrite={false}
+          depthTest={false}
         />
       </mesh>
 
-      {/* Main rounded photo */}
+      {/* Main rounded photo — renders on top of shadow */}
       <Image
         url={staticFile("1.jpg")}
         transparent
@@ -126,6 +130,7 @@ export const DragDropGuide: React.FC<DragDropGuideProps> = ({ videoW, videoH, vi
         scale={[imageW, imageH]}
         radius={0.11}
         position={[0, 0, 0.060]}
+        renderOrder={51}
       />
 
       {/* Cursor (transparent arrow PNG) — always on top */}
@@ -146,9 +151,10 @@ export const DragDropGuide: React.FC<DragDropGuideProps> = ({ videoW, videoH, vi
             pxToPlaneY(endPx.y) - y + iconDropY,
             0.050,
           ]}
+          renderOrder={50}
         >
           <ringGeometry args={[0.10 + release * 0.22, 0.13 + release * 0.22, 32]} />
-          <meshBasicMaterial color="#d97706" transparent opacity={(1 - release) * 0.75} />
+          <meshBasicMaterial color="#d97706" transparent opacity={(1 - release) * 0.75} depthWrite={false} depthTest={false} />
         </mesh>
       ) : null}
     </group>
