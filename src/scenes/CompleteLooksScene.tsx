@@ -9,7 +9,7 @@ import {
   useVideoConfig,
 } from "remotion";
 
-const GOLD = "rgba(217,119,6,1)";
+const GOLD = "rgba(191,161,95,1)";
 const CREAM = "rgba(242,240,233,0.95)";
 
 type CircleCardProps = {
@@ -182,7 +182,7 @@ export const CompleteLooksScene: React.FC = () => {
       <AbsoluteFill
         style={{
           background:
-            "radial-gradient(1000px 580px at 50% 44%, rgba(217,119,6,0.12) 0%, rgba(0,0,0,0) 68%)",
+            "radial-gradient(1000px 580px at 50% 44%, rgba(191,161,95,0.12) 0%, rgba(0,0,0,0) 68%)",
           transform: `translateX(${bgPan}px)`,
         }}
       />
@@ -230,7 +230,7 @@ export const CompleteLooksScene: React.FC = () => {
             color: GOLD,
             lineHeight: 1,
             fontWeight: 700,
-            textShadow: "0 0 28px rgba(217,119,6,0.40), 0 0 8px rgba(217,119,6,0.20)",
+            textShadow: "0 0 28px rgba(191,161,95,0.40), 0 0 8px rgba(191,161,95,0.20)",
             whiteSpace: "nowrap",
             display: "inline-flex",
             gap: 12,
@@ -277,8 +277,8 @@ export const CompleteLooksScene: React.FC = () => {
             easing: Easing.inOut(Easing.cubic),
           }),
           height: 2,
-          background: "linear-gradient(90deg, rgba(217,119,6,0.2), rgba(217,119,6,0.95))",
-          boxShadow: "0 0 16px rgba(217,119,6,0.65)",
+          background: "linear-gradient(90deg, rgba(191,161,95,0.2), rgba(191,161,95,0.95))",
+          boxShadow: "0 0 16px rgba(191,161,95,0.65)",
           opacity: preFinalOpacity * titleReady,
         }}
       />
@@ -290,7 +290,7 @@ export const CompleteLooksScene: React.FC = () => {
           width: 18,
           height: 18,
           borderRadius: "50%",
-          border: "1px solid rgba(217,119,6,0.75)",
+          border: "1px solid rgba(191,161,95,0.75)",
           opacity: preFinalOpacity * titleReady * interpolate(frame, [sceneStart + 40, sceneStart + 56], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -305,7 +305,7 @@ export const CompleteLooksScene: React.FC = () => {
           top: aiBadgeY,
           padding: "8px 18px",
           borderRadius: 999,
-          border: "1px solid rgba(217,119,6,0.45)",
+          border: "1px solid rgba(191,161,95,0.45)",
           color: "rgba(242,240,233,0.9)",
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
           fontSize: 18,
@@ -328,7 +328,7 @@ export const CompleteLooksScene: React.FC = () => {
         y={baseCircleY}
         scale={interpolate(baseEnter, [0, 1], [0.72, 1]) * (1 - assembleProgress * 0.18)}
         opacity={baseCircleOpacity}
-        glow="0 0 35px rgba(217,119,6,0.22)"
+        glow="0 0 35px rgba(191,161,95,0.22)"
       />
 
       <div
@@ -339,7 +339,7 @@ export const CompleteLooksScene: React.FC = () => {
           transform: "translateX(-50%)",
           padding: "8px 16px",
           borderRadius: 999,
-          border: "1px solid rgba(217,119,6,0.40)",
+          border: "1px solid rgba(191,161,95,0.40)",
           color: "rgba(242,240,233,0.9)",
           fontSize: 18,
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
@@ -430,10 +430,10 @@ export const CompleteLooksScene: React.FC = () => {
           width: 340,
           height: 340,
           borderRadius: "50%",
-          border: "2px solid rgba(217,119,6,0.52)",
+          border: "2px solid rgba(191,161,95,0.52)",
           opacity: shockFade * (1 - preFinalOpacity),
           transform: `scale(${0.72 + shockwave * 1.35})`,
-          boxShadow: "0 0 60px rgba(217,119,6,0.45)",
+          boxShadow: "0 0 60px rgba(191,161,95,0.45)",
         }}
       />
 
@@ -447,10 +447,10 @@ export const CompleteLooksScene: React.FC = () => {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
-        border="rgba(217,119,6,0.8)"
-        glow={`0 0 ${18 + Math.sin(t * 1.8) * 3}px rgba(217,119,6,0.32), 0 0 ${
+        border="rgba(191,161,95,0.8)"
+        glow={`0 0 ${18 + Math.sin(t * 1.8) * 3}px rgba(191,161,95,0.32), 0 0 ${
           36 + Math.sin(t * 1.8) * 5
-        }px rgba(217,119,6,0.18)`}
+        }px rgba(191,161,95,0.18)`}
       />
 
       <div
@@ -485,7 +485,7 @@ export const CompleteLooksScene: React.FC = () => {
             fontSize: 78,
             lineHeight: 1,
             transform: `scale(${counterPop})`,
-            textShadow: "0 0 24px rgba(217,119,6,0.55)",
+            textShadow: "0 0 24px rgba(191,161,95,0.55)",
           }}
         >
           ${Math.round(counter)}
