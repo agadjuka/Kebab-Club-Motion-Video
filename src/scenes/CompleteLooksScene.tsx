@@ -4,7 +4,6 @@ import {
   Easing,
   Img,
   interpolate,
-  spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
@@ -58,75 +57,101 @@ const CircleCard: React.FC<CircleCardProps> = ({
 export const CompleteLooksScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-
   const t = frame / fps;
 
-  const titleIn = spring({
-    frame: Math.max(0, frame - 2),
-    fps,
-    config: { damping: 17, stiffness: 125, mass: 0.9 },
+  // First: title in one row, matching previous scene's reveal style.
+  const celluxIn = interpolate(frame, [2, 13], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
   });
-
-  const baseEnter = spring({
-    frame: Math.max(0, frame - 10),
-    fps,
-    config: { damping: 14, stiffness: 145, mass: 0.75 },
+  const notWord1In = interpolate(frame, [15, 24], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
   });
-
-  const aiBadgeIn = interpolate(frame, [22, 32], [0, 1], {
+  const notWord2In = interpolate(frame, [19, 28], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const notWord3In = interpolate(frame, [23, 32], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const titleReady = interpolate(frame, [32, 40], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  const rec1In = spring({
-    frame: Math.max(0, frame - 32),
-    fps,
-    config: { damping: 13, stiffness: 160, mass: 0.72 },
+  // Then: 1-second pause after full title reveal, then circles animation starts.
+  const sceneStart = 70;
+  const baseEnter = interpolate(frame, [sceneStart + 2, sceneStart + 16], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.back(1.5)),
   });
-  const rec2In = spring({
-    frame: Math.max(0, frame - 38),
-    fps,
-    config: { damping: 13, stiffness: 160, mass: 0.72 },
+  const baseMoveLeft = interpolate(frame, [sceneStart + 16, sceneStart + 34], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
+  const aiBadgeIn = interpolate(frame, [sceneStart + 12, sceneStart + 24], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const rec1In = interpolate(frame, [sceneStart + 22, sceneStart + 34], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.back(1.6)),
+  });
+  const rec2In = interpolate(frame, [sceneStart + 28, sceneStart + 40], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.back(1.6)),
   });
 
-  const assembleProgress = interpolate(frame, [62, 82], [0, 1], {
+  const assembleProgress = interpolate(frame, [sceneStart + 52, sceneStart + 74], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.in(Easing.cubic),
   });
-
-  const shockwave = interpolate(frame, [82, 94], [0, 1], {
+  const shockwave = interpolate(frame, [sceneStart + 74, sceneStart + 88], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.quad),
   });
-  const shockFade = interpolate(frame, [90, 106], [1, 0], {
+  const shockFade = interpolate(frame, [sceneStart + 82, sceneStart + 100], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  const finalReveal = spring({
-    frame: Math.max(0, frame - 88),
-    fps,
-    config: { damping: 15, stiffness: 130, mass: 0.8 },
-  });
-  const ringSpin = (frame - 90) * 2.8;
-
-  const counter = interpolate(frame, [106, 132], [75, 290], {
+  const finalReveal = interpolate(frame, [sceneStart + 80, sceneStart + 94], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const counterPop = interpolate(frame, [131, 136], [1.18, 1], {
+  const ringSpin = Math.max(0, frame - (sceneStart + 82)) * 2.8;
+
+  const counter = interpolate(frame, [sceneStart + 98, sceneStart + 126], [75, 290], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const counterPop = interpolate(frame, [sceneStart + 124, sceneStart + 132], [1.18, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.back(2)),
   });
 
-  const cBase = { x: 300, y: 410 };
-  const cRec1 = { x: 520, y: 360 };
-  const cRec2 = { x: 540, y: 545 };
+  const centerX = 640;
+  const centerY = 430;
+  const cBase = { x: 430, y: 430 };
+  const cRec1 = { x: 860, y: 360 };
+  const cRec2 = { x: 860, y: 550 };
   const cFinal = { x: 945, y: 430 };
 
   const baseX = interpolate(assembleProgress, [0, 1], [cBase.x, cFinal.x]);
@@ -136,7 +161,7 @@ export const CompleteLooksScene: React.FC = () => {
   const rec2X = interpolate(assembleProgress, [0, 1], [cRec2.x, cFinal.x]);
   const rec2Y = interpolate(assembleProgress, [0, 1], [cRec2.y, cFinal.y]);
 
-  const preFinalOpacity = interpolate(frame, [78, 84], [1, 0], {
+  const preFinalOpacity = interpolate(frame, [sceneStart + 68, sceneStart + 76], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -165,24 +190,78 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: "50%",
-          top: 130,
-          transform: `translateX(-50%) translateY(${interpolate(titleIn, [0, 1], [20, 0])}px)`,
-          opacity: interpolate(titleIn, [0, 1], [0, 1]),
-          textAlign: "center",
-          letterSpacing: "-0.02em",
-          fontFamily: 'Manrope, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+          top: 142,
+          transform: "translateX(-50%)",
+          display: "flex",
+          alignItems: "baseline",
+          gap: 20,
+          letterSpacing: "-0.2px",
+          fontFamily: "Manrope, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
+          whiteSpace: "nowrap",
+          flexWrap: "nowrap",
         }}
       >
-        <div style={{ fontSize: 66, color: CREAM, lineHeight: 1.02, fontWeight: 600 }}>Sell Looks</div>
-        <div style={{ fontSize: 66, color: GOLD, lineHeight: 1.02, fontWeight: 700 }}>Not Just Items</div>
+        <div
+          style={{
+            fontSize: 64,
+            color: CREAM,
+            lineHeight: 1,
+            fontWeight: 300,
+            transform: `translateY(${interpolate(celluxIn, [0, 1], [16, 0])}px)`,
+            opacity: celluxIn,
+            whiteSpace: "nowrap",
+          }}
+        >
+          Sell{"\u00A0"}Looks
+        </div>
+        <div
+          style={{
+            fontSize: 64,
+            color: GOLD,
+            lineHeight: 1,
+            fontWeight: 700,
+            textShadow: "0 0 28px rgba(217,119,6,0.40), 0 0 8px rgba(217,119,6,0.20)",
+            whiteSpace: "nowrap",
+            display: "inline-flex",
+            gap: 12,
+          }}
+        >
+          <span
+            style={{
+              display: "inline-block",
+              transform: `translateY(${interpolate(notWord1In, [0, 1], [16, 0])}px)`,
+              opacity: notWord1In,
+            }}
+          >
+            Not
+          </span>
+          <span
+            style={{
+              display: "inline-block",
+              transform: `translateY(${interpolate(notWord2In, [0, 1], [16, 0])}px)`,
+              opacity: notWord2In,
+            }}
+          >
+            just
+          </span>
+          <span
+            style={{
+              display: "inline-block",
+              transform: `translateY(${interpolate(notWord3In, [0, 1], [16, 0])}px)`,
+              opacity: notWord3In,
+            }}
+          >
+            items
+          </span>
+        </div>
       </div>
 
       <div
         style={{
           position: "absolute",
-          left: 408,
-          top: 408,
-          width: interpolate(frame, [18, 34], [0, 110], {
+          left: interpolate(baseMoveLeft, [0, 1], [centerX + 95, cBase.x + 95]),
+          top: cBase.y - 1,
+          width: interpolate(frame, [sceneStart + 18, sceneStart + 34], [0, 250], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
             easing: Easing.inOut(Easing.cubic),
@@ -190,19 +269,19 @@ export const CompleteLooksScene: React.FC = () => {
           height: 2,
           background: "linear-gradient(90deg, rgba(217,119,6,0.2), rgba(217,119,6,0.95))",
           boxShadow: "0 0 16px rgba(217,119,6,0.65)",
-          opacity: preFinalOpacity,
+          opacity: preFinalOpacity * titleReady,
         }}
       />
       <div
         style={{
           position: "absolute",
-          left: 508,
-          top: 399,
+          left: interpolate(baseMoveLeft, [0, 1], [centerX + 335, cBase.x + 335]),
+          top: cBase.y - 10,
           width: 18,
           height: 18,
           borderRadius: "50%",
           border: "1px solid rgba(217,119,6,0.75)",
-          opacity: preFinalOpacity * interpolate(frame, [20, 32], [0, 1], {
+          opacity: preFinalOpacity * titleReady * interpolate(frame, [sceneStart + 20, sceneStart + 34], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -212,8 +291,8 @@ export const CompleteLooksScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 480,
-          top: 265,
+          left: 760,
+          top: 255,
           padding: "8px 18px",
           borderRadius: 999,
           border: "1px solid rgba(217,119,6,0.45)",
@@ -222,7 +301,7 @@ export const CompleteLooksScene: React.FC = () => {
           fontSize: 18,
           letterSpacing: "0.18em",
           textTransform: "uppercase",
-          opacity: aiBadgeIn * preFinalOpacity,
+          opacity: aiBadgeIn * preFinalOpacity * titleReady,
           transform: `translateY(${interpolate(aiBadgeIn, [0, 1], [10, 0])}px)`,
           background: "rgba(20, 12, 3, 0.55)",
           backdropFilter: "blur(6px)",
@@ -234,39 +313,42 @@ export const CompleteLooksScene: React.FC = () => {
       <CircleCard
         src="complete-looks/1.jpg"
         size={190}
-        x={interpolate(baseEnter, [0, 1], [220, baseX])}
-        y={interpolate(baseEnter, [0, 1], [390, baseY])}
-        scale={1 - assembleProgress * 0.56}
-        opacity={preFinalOpacity}
+        x={interpolate(baseMoveLeft, [0, 1], [interpolate(baseEnter, [0, 1], [centerX, centerX]), baseX])}
+        y={interpolate(baseEnter, [0, 1], [centerY + 50, baseY])}
+        scale={interpolate(baseEnter, [0, 1], [0.88, 1]) * (1 - assembleProgress * 0.18)}
+        opacity={preFinalOpacity * titleReady}
         glow="0 0 35px rgba(217,119,6,0.22)"
       />
       <CircleCard
         src="complete-looks/2.jpg"
         size={140}
-        x={interpolate(rec1In, [0, 1], [600, rec1X])}
-        y={interpolate(rec1In, [0, 1], [300, rec1Y])}
+        x={interpolate(rec1In, [0, 1], [cRec1.x, rec1X])}
+        y={interpolate(rec1In, [0, 1], [cRec1.y + 90, rec1Y])}
         scale={(0.82 + rec1In * 0.18) * (1 - assembleProgress * 0.62)}
-        opacity={rec1In * preFinalOpacity}
+        opacity={rec1In * preFinalOpacity * titleReady}
       />
       <CircleCard
         src="complete-looks/3.jpg"
         size={140}
-        x={interpolate(rec2In, [0, 1], [618, rec2X])}
-        y={interpolate(rec2In, [0, 1], [575, rec2Y])}
+        x={interpolate(rec2In, [0, 1], [cRec2.x, rec2X])}
+        y={interpolate(rec2In, [0, 1], [cRec2.y + 90, rec2Y])}
         scale={(0.82 + rec2In * 0.18) * (1 - assembleProgress * 0.62)}
-        opacity={rec2In * preFinalOpacity}
+        opacity={rec2In * preFinalOpacity * titleReady}
       />
 
       <div
         style={{
           position: "absolute",
-          left: 256,
-          top: 518,
+          left: baseX,
+          top: cBase.y + 116,
+          transform: "translateX(-50%)",
           color: "rgba(242,240,233,0.6)",
           fontSize: 24,
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
           letterSpacing: "0.12em",
-          opacity: preFinalOpacity,
+          opacity: preFinalOpacity * titleReady,
+          textAlign: "center",
+          width: 260,
         }}
       >
         BASE ITEM
@@ -274,13 +356,16 @@ export const CompleteLooksScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 288,
-          top: 548,
+          left: baseX,
+          top: cBase.y + 146,
+          transform: "translateX(-50%)",
           color: CREAM,
           fontSize: 38,
           fontWeight: 600,
           fontFamily: 'Georgia, "Times New Roman", serif',
-          opacity: preFinalOpacity,
+          opacity: preFinalOpacity * titleReady,
+          textAlign: "center",
+          width: 180,
         }}
       >
         $75
@@ -307,7 +392,7 @@ export const CompleteLooksScene: React.FC = () => {
         x={cFinal.x}
         y={cFinal.y}
         scale={0.9 + finalReveal * 0.1 + Math.sin(t * 1.6) * 0.005}
-        opacity={interpolate(frame, [88, 100], [0, 1], {
+        opacity={interpolate(frame, [sceneStart + 80, sceneStart + 94], [0, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
@@ -324,7 +409,7 @@ export const CompleteLooksScene: React.FC = () => {
           height: 360,
           borderRadius: "50%",
           border: "1.5px solid rgba(217,119,6,0.55)",
-          opacity: interpolate(frame, [94, 110], [0, 1], {
+          opacity: interpolate(frame, [sceneStart + 86, sceneStart + 102], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -339,7 +424,7 @@ export const CompleteLooksScene: React.FC = () => {
           top: 632,
           width: 370,
           textAlign: "center",
-          opacity: interpolate(frame, [104, 118], [0, 1], {
+          opacity: interpolate(frame, [sceneStart + 96, sceneStart + 112], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -384,7 +469,7 @@ export const CompleteLooksScene: React.FC = () => {
             letterSpacing: "0.08em",
             textTransform: "uppercase",
             boxShadow: "0 8px 24px rgba(217,119,6,0.36)",
-            transform: `translateY(${interpolate(frame, [122, 136], [14, 0], {
+            transform: `translateY(${interpolate(frame, [sceneStart + 114, sceneStart + 130], [14, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
               easing: Easing.out(Easing.back(1.3)),
