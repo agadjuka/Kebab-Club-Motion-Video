@@ -152,10 +152,10 @@ export const CompleteLooksScene: React.FC = () => {
   });
 
   const centerX = 640;
-  const centerY = 430;
-  const cBase = { x: 430, y: 430 };
-  const cRec1 = { x: 860, y: 360 };
-  const cRec2 = { x: 860, y: 550 };
+  const centerY = 390;
+  const cBase = { x: 430, y: 420 };
+  const cRec1 = { x: 860, y: 320 };
+  const cRec2 = { x: 860, y: 515 };
   const cFinal = { x: 640, y: 345 };
 
   const baseX = interpolate(assembleProgress, [0, 1], [cBase.x, cFinal.x]);
@@ -173,7 +173,7 @@ export const CompleteLooksScene: React.FC = () => {
   const baseCircleY = interpolate(baseEnter, [0, 1], [centerY + 50, baseY]);
   const baseCircleOpacity = preFinalOpacity * titleReady * baseEnter;
   const aiBadgeX = interpolate(assembleProgress, [0, 1], [cRec1.x, cFinal.x]);
-  const aiBadgeY = interpolate(assembleProgress, [0, 1], [baseCircleY - 194, cFinal.y - 210]);
+  const aiBadgeY = interpolate(assembleProgress, [0, 1], [baseCircleY - 240, cFinal.y - 226]);
 
   const bgPan = Math.sin(t * 0.9) * 24;
 
@@ -303,12 +303,12 @@ export const CompleteLooksScene: React.FC = () => {
           position: "absolute",
           left: aiBadgeX,
           top: aiBadgeY,
-          padding: "8px 18px",
+          padding: "9px 20px",
           borderRadius: 999,
           border: "1px solid rgba(191,161,95,0.45)",
           color: "rgba(242,240,233,0.9)",
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-          fontSize: 18,
+          fontSize: 20,
           letterSpacing: "0.08em",
           opacity: aiBadgeIn * preFinalOpacity * titleReady,
           transform: `translateX(-50%) translateY(${interpolate(aiBadgeIn, [0, 1], [10, 0])}px)`,
@@ -323,7 +323,7 @@ export const CompleteLooksScene: React.FC = () => {
 
       <CircleCard
         src="complete-looks/1.jpg"
-        size={230}
+        size={270}
         x={baseCircleX}
         y={baseCircleY}
         scale={interpolate(baseEnter, [0, 1], [0.72, 1]) * (1 - assembleProgress * 0.18)}
@@ -335,13 +335,13 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: baseCircleX,
-          top: baseCircleY - 194,
+          top: baseCircleY - 240,
           transform: "translateX(-50%)",
-          padding: "8px 16px",
+          padding: "9px 18px",
           borderRadius: 999,
           border: "1px solid rgba(191,161,95,0.40)",
           color: "rgba(242,240,233,0.9)",
-          fontSize: 18,
+          fontSize: 20,
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
           letterSpacing: "0.08em",
           background: "rgba(13, 10, 8, 0.56)",
@@ -355,7 +355,7 @@ export const CompleteLooksScene: React.FC = () => {
       </div>
       <CircleCard
         src="complete-looks/2.jpg"
-        size={140}
+        size={150}
         x={interpolate(rec1In, [0, 1], [cRec1.x, rec1X])}
         y={interpolate(rec1In, [0, 1], [cRec1.y + 90, rec1Y])}
         scale={(0.82 + rec1In * 0.18) * (1 - assembleProgress * 0.62)}
@@ -365,22 +365,22 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: rec1X,
-          top: rec1Y + 70,
+          top: rec1Y + 76,
           transform: "translateX(-50%)",
           color: CREAM,
-          fontSize: 22,
+          fontSize: 23,
           fontWeight: 600,
           fontFamily: 'Georgia, "Times New Roman", serif',
           opacity: rec1In * preFinalOpacity * titleReady,
           textAlign: "center",
-          width: 110,
+          width: 118,
         }}
       >
         $95
       </div>
       <CircleCard
         src="complete-looks/3.jpg"
-        size={140}
+        size={150}
         x={interpolate(rec2In, [0, 1], [cRec2.x, rec2X])}
         y={interpolate(rec2In, [0, 1], [cRec2.y + 90, rec2Y])}
         scale={(0.82 + rec2In * 0.18) * (1 - assembleProgress * 0.62)}
@@ -390,15 +390,15 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: rec2X,
-          top: rec2Y + 70,
+          top: rec2Y + 82,
           transform: "translateX(-50%)",
           color: CREAM,
-          fontSize: 22,
+          fontSize: 23,
           fontWeight: 600,
           fontFamily: 'Georgia, "Times New Roman", serif',
           opacity: rec2In * preFinalOpacity * titleReady,
           textAlign: "center",
-          width: 110,
+          width: 118,
         }}
       >
         $120
@@ -408,10 +408,10 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: baseCircleX,
-          top: baseCircleY + 132,
+          top: baseCircleY + 136,
           transform: "translateX(-50%)",
           color: CREAM,
-          fontSize: 38,
+          fontSize: 44,
           fontWeight: 600,
           fontFamily: 'Georgia, "Times New Roman", serif',
           opacity: baseCircleOpacity,
