@@ -230,7 +230,6 @@ export const CompleteLooksScene: React.FC = () => {
             color: GOLD,
             lineHeight: 1,
             fontWeight: 700,
-            textShadow: "0 0 28px rgba(191,161,95,0.40), 0 0 8px rgba(191,161,95,0.20)",
             whiteSpace: "nowrap",
             display: "inline-flex",
             gap: 12,
@@ -318,7 +317,7 @@ export const CompleteLooksScene: React.FC = () => {
           whiteSpace: "nowrap",
         }}
       >
-        AI Recommendations
+        VYON Recommendations
       </div>
 
       <CircleCard
