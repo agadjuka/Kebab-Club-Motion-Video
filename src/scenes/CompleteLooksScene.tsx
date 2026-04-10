@@ -86,29 +86,29 @@ export const CompleteLooksScene: React.FC = () => {
     easing: Easing.out(Easing.cubic),
   });
 
-  // Then: very short pause after title reveal, then circles animation starts.
-  const sceneStart = 46;
+  // Then: tiny pause after title reveal, then circles animation starts.
+  const sceneStart = 43;
   const baseEnter = interpolate(frame, [sceneStart + 2, sceneStart + 16], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.back(1.5)),
   });
-  const baseMoveLeft = interpolate(frame, [sceneStart + 16, sceneStart + 34], [0, 1], {
+  const baseMoveLeft = interpolate(frame, [sceneStart + 26, sceneStart + 44], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
   });
-  const aiBadgeIn = interpolate(frame, [sceneStart + 12, sceneStart + 24], [0, 1], {
+  const aiBadgeIn = interpolate(frame, [sceneStart + 34, sceneStart + 48], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const rec1In = interpolate(frame, [sceneStart + 22, sceneStart + 34], [0, 1], {
+  const rec1In = interpolate(frame, [sceneStart + 42, sceneStart + 56], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.back(1.6)),
   });
-  const rec2In = interpolate(frame, [sceneStart + 28, sceneStart + 40], [0, 1], {
+  const rec2In = interpolate(frame, [sceneStart + 48, sceneStart + 62], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.back(1.6)),
@@ -264,7 +264,7 @@ export const CompleteLooksScene: React.FC = () => {
           position: "absolute",
           left: interpolate(baseMoveLeft, [0, 1], [centerX + 95, cBase.x + 95]),
           top: cBase.y - 1,
-          width: interpolate(frame, [sceneStart + 18, sceneStart + 34], [0, 250], {
+          width: interpolate(frame, [sceneStart + 38, sceneStart + 56], [0, 250], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
             easing: Easing.inOut(Easing.cubic),
@@ -284,7 +284,7 @@ export const CompleteLooksScene: React.FC = () => {
           height: 18,
           borderRadius: "50%",
           border: "1px solid rgba(217,119,6,0.75)",
-          opacity: preFinalOpacity * titleReady * interpolate(frame, [sceneStart + 20, sceneStart + 34], [0, 1], {
+          opacity: preFinalOpacity * titleReady * interpolate(frame, [sceneStart + 40, sceneStart + 56], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
