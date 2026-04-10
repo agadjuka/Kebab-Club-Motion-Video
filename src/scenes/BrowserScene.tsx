@@ -21,6 +21,7 @@ import {
 } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { BrowserFrame } from "../components/BrowserFrame";
+import { getMockupExitMotion } from "../components/mockupExitMotion";
 import * as THREE from "three";
 
 // ── Camera rig (driven purely by frame, no useFrame) ─────────────────────────
@@ -65,6 +66,13 @@ type ThreeVideoGroupProps = {
   transitionZ: number;
   showInteractions: boolean;
   animateEntrance: boolean;
+  frameOpacity: number;
+  extraScale: number;
+  extraRotateX: number;
+  extraRotateY: number;
+  extraRotateZ: number;
+  extraMoveY: number;
+  extraMoveZ: number;
 };
 
 const ThreeVideoGroup: React.FC<ThreeVideoGroupProps> = ({
@@ -79,6 +87,13 @@ const ThreeVideoGroup: React.FC<ThreeVideoGroupProps> = ({
   transitionZ,
   showInteractions,
   animateEntrance,
+  frameOpacity,
+  extraScale,
+  extraRotateX,
+  extraRotateY,
+  extraRotateZ,
+  extraMoveY,
+  extraMoveZ,
 }) => {
   const frame = useCurrentFrame();
 
@@ -115,14 +130,23 @@ const ThreeVideoGroup: React.FC<ThreeVideoGroupProps> = ({
 
   return (
     <group
-      scale={[1.3 * transitionScale, 1.3 * transitionScale, 1.3 * transitionScale]}
-      rotation={[transitionRotateX, transitionRotateY, transitionRotateZ]}
-      position={[transitionX, 0, transitionZ]}
+      scale={[
+        1.3 * transitionScale * extraScale,
+        1.3 * transitionScale * extraScale,
+        1.3 * transitionScale * extraScale,
+      ]}
+      rotation={[
+        transitionRotateX + extraRotateX,
+        transitionRotateY + extraRotateY,
+        transitionRotateZ + extraRotateZ,
+      ]}
+      position={[transitionX, extraMoveY, transitionZ + extraMoveZ]}
     >
       <BrowserFrame
         videoTexture={activeTexture}
         showInteractions={showInteractions}
         animateEntrance={animateEntrance}
+        frameOpacity={frameOpacity}
       />
     </group>
   );
@@ -274,15 +298,17 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
       )
     : 0;
   const settleZ = 0;
+  const exitMotion = getMockupExitMotion({ frame, sceneDurationInFrames });
 
   const finalScale = transitionScale * settleScale;
   const finalRotateX = transitionRotateX;
   const finalRotateY = transitionRotateY + continuousRotateY;
   const finalRotateZ = 0;
   const finalZ = transitionZ + settleZ;
+  const totalBlur = transitionBlur + exitMotion.blurPx;
 
   return (
-    <AbsoluteFill style={{ opacity: sceneOpacity * transitionOpacity, filter: `blur(${transitionBlur}px)` }}>
+    <AbsoluteFill style={{ opacity: sceneOpacity * transitionOpacity, filter: `blur(${totalBlur}px)` }}>
       {/* Background layers */}
       <AbsoluteFill
         style={{
@@ -369,6 +395,13 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
           transitionZ={finalZ}
           showInteractions={hasUnifiedFlip ? frame < swapVideoAtFrame : showInteractions}
           animateEntrance={animateFrameEntrance}
+          frameOpacity={exitMotion.opacity}
+          extraScale={exitMotion.scale}
+          extraRotateX={exitMotion.rotateX}
+          extraRotateY={exitMotion.rotateY}
+          extraRotateZ={exitMotion.rotateZ}
+          extraMoveY={exitMotion.moveY}
+          extraMoveZ={exitMotion.moveZ}
         />
       </ThreeCanvas>
     </AbsoluteFill>

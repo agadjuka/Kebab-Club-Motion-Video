@@ -31,7 +31,10 @@ export const MyComposition: React.FC = () => {
   const textSceneDuration = 130;
   // Browser starts as text-2 begins exiting to avoid post-text hold.
   const browserSceneStart    = textSceneStart + 106;
-  const browserSceneDuration = 426;
+  // Keep browser scene ending exactly at composition end so final exit motion
+  // is visible and not cut off by the global duration.
+  const compositionDuration = 520;
+  const browserSceneDuration = compositionDuration - browserSceneStart;
   // Flip half-duration: transition starts earlier in video1 before the cut point.
   const browserTransitionFrames = 24;
   // Start of flip ~= 16.24s on global timeline:

@@ -14,12 +14,14 @@ type BrowserFrameProps = {
   videoTexture: THREE.Texture | null;
   showInteractions?: boolean;
   animateEntrance?: boolean;
+  frameOpacity?: number;
 };
 
 export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   videoTexture,
   showInteractions = true,
   animateEntrance = true,
+  frameOpacity = 1,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -105,13 +107,13 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       {/* Video plane */}
       <mesh position={[0, videoY, 0]}>
         <planeGeometry args={[videoW, videoH]} />
-        <meshBasicMaterial map={videoTexture ?? null} toneMapped={false} />
+        <meshBasicMaterial map={videoTexture ?? null} toneMapped={false} transparent opacity={frameOpacity} />
       </mesh>
 
       {/* Browser top bar PNG, exact same width as video and glued to top */}
       <mesh position={[0, barY, 0.006]}>
         <planeGeometry args={[videoW + frameGrow, barH + seamOverlap + frameGrow]} />
-        <meshBasicMaterial map={barTexture} transparent />
+        <meshBasicMaterial map={barTexture} transparent opacity={frameOpacity} />
       </mesh>
 
       {/* Cursor circle (hide immediately after click pulse ends) */}
