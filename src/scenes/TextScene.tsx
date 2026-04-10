@@ -26,15 +26,15 @@ const SHOPIFY_GREEN = "#96BF48";
 const SHOPIFY_SHADOW = "0 0 24px rgba(150,191,72,0.45)";
 
 // ── Timing constants (local frames inside the TextScene Sequence) ─────────────
-const T1_STAGGER = 4;   // frames between successive words in row 1
-const T1_ROW2_START = 18; // frame when row-2 first word enters
-const T1_EXIT_START = 70; // frame when text-1 starts exiting (shorter hold)
-const T1_EXIT_DUR = 16;   // exit animation duration
+const T1_STAGGER = 4;   // keep original word reveal speed
+const T1_ROW2_START = 18; // keep original row-2 appearance timing
+const T1_EXIT_START = 42; // remove hold after full render
+const T1_EXIT_DUR = 16;   // keep original exit feel
 
-const T2_START = 82;      // frame when text-2 "Built" enters (overlaps text-1 exit)
+const T2_START = T1_EXIT_START + T1_EXIT_DUR; // start immediately after text-1 fully exits
 const T2_STAGGER = 4;
 const T2_ROW2_START = T2_START + 20;
-const T2_EXIT_START = 150; // text-2 exits as browser scene fades in
+const T2_EXIT_START = 126; // remove long hold before next scene
 const T2_EXIT_DUR   = 18;
 
 // ── Word definitions ──────────────────────────────────────────────────────────
