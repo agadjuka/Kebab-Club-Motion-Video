@@ -8,7 +8,6 @@
  */
 import React from "react";
 import { useThree } from "@react-three/fiber";
-import { Environment } from "@react-three/drei";
 import {
   AbsoluteFill,
   Easing,
@@ -35,7 +34,7 @@ const CameraRig: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
   });
-  const z = interpolate(zoomProgress, [0, 1], [12.0, 10.1]);
+  const z = interpolate(zoomProgress, [0, 1], [13.4, 9.0]);
 
   const yProgress = interpolate(frame, [0, 55], [0, 1], {
     extrapolateLeft: "clamp",
@@ -211,14 +210,14 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
 
   const hasUnifiedFlip = Boolean(videoSrc2);
 
-  // Anticipation: browser pulls back before flip
+  // Anticipation: stronger pull-back + scale dip before flip (readable on screen)
   const anticipation = hasUnifiedFlip
     ? interpolate(frame,
-        [swapVideoAtFrame - transitionFrames - 10, swapVideoAtFrame - transitionFrames],
+        [swapVideoAtFrame - transitionFrames - 12, swapVideoAtFrame - transitionFrames],
         [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.quad) })
     : 0;
-  const anticipationZ = -0.35 * anticipation;
-  const anticipationScale = 1 - 0.025 * anticipation;
+  const anticipationZ = -0.82 * anticipation;
+  const anticipationScale = 1 - 0.072 * anticipation;
 
   const outFlip = hasUnifiedFlip
     ? interpolate(frame, [swapVideoAtFrame - transitionFrames, swapVideoAtFrame], [0, 1], {
@@ -252,20 +251,20 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
 
   const transitionRotateX = hasUnifiedFlip
     ? frame < swapVideoAtFrame
-      ? interpolate(outFlip, [0, 1], [0, 0.018], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
-      : interpolate(inFlip, [0, 1], [0.018, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+      ? interpolate(outFlip, [0, 1], [0, 0.07], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+      : interpolate(inFlip, [0, 1], [0.07, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
     : transitionType === "none" ? 0 : 0.02;
 
   const transitionScale = hasUnifiedFlip
     ? frame < swapVideoAtFrame
-      ? interpolate(outFlip, [0, 1], [1, 0.978], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
-      : interpolate(inFlip, [0, 1], [0.978, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+      ? interpolate(outFlip, [0, 1], [1, 0.88], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+      : interpolate(inFlip, [0, 1], [0.88, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
     : transitionType === "none" ? 1 : 0.985;
 
   const transitionZ = hasUnifiedFlip
     ? frame < swapVideoAtFrame
-      ? interpolate(outFlip, [0, 1], [0, -0.22], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
-      : interpolate(inFlip, [0, 1], [-0.22, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+      ? interpolate(outFlip, [0, 1], [0, -0.52], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+      : interpolate(inFlip, [0, 1], [-0.52, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
     : transitionType === "none" ? 0 : -0.18;
 
   const transitionX = 0;
@@ -307,7 +306,7 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
     ? interpolate(
         frame,
         [swapVideoAtFrame + 2, sceneDurationInFrames - 1],
-        [0, 0.14],
+        [0, 0.26],
         {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
@@ -378,9 +377,8 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
       >
         <CameraRig />
 
-        <ambientLight intensity={0.3} />
-        <directionalLight position={[6, 9, 7]} intensity={0.8} color="#f0f0ff" />
-        <Environment preset="city" environmentIntensity={0.15} />
+        <ambientLight intensity={0.35} />
+        <directionalLight position={[6, 9, 7]} intensity={0.85} color="#f5f5ff" />
 
         <ThreeVideoGroup
           videoRef1={videoRef1}

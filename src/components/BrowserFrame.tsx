@@ -30,10 +30,10 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   const entS = animateEntrance
     ? spring({ frame, fps, config: { damping: 22, mass: 1.0, stiffness: 75 } })
     : 1;
-  const posZ = interpolate(entS, [0, 1], [-3.2, 0]);
-  const entRotX = interpolate(entS, [0, 1], [0.24, 0]);
-  const entRotY = interpolate(entS, [0, 1], [-0.28, 0]);
-  const entScale = interpolate(entS, [0, 1], [0.68, 1]);
+  const posZ = interpolate(entS, [0, 1], [-4.1, 0]);
+  const entRotX = interpolate(entS, [0, 1], [0.34, 0]);
+  const entRotY = interpolate(entS, [0, 1], [-0.38, 0]);
+  const entScale = interpolate(entS, [0, 1], [0.62, 1]);
 
   const idleMix = interpolate(frame, [50, 90], [0, 1], {
     extrapolateLeft: "clamp",
@@ -41,8 +41,9 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
     easing: Easing.out(Easing.cubic),
   });
   const t = frame / fps;
-  const idleX = Math.sin(t * 0.55 + 0.4) * 0.022 * idleMix;
-  const idleY = Math.cos(t * 0.42 + 0.1) * 0.033 * idleMix + 0.048 * idleMix;
+  // Idle sway — larger amplitude so the mockup reads in motion
+  const idleX = Math.sin(t * 0.55 + 0.4) * 0.048 * idleMix;
+  const idleY = Math.cos(t * 0.42 + 0.1) * 0.062 * idleMix + 0.072 * idleMix;
 
   const rotX = entRotX + idleX;
   const rotY = entRotY + idleY;
@@ -110,18 +111,10 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         <meshBasicMaterial map={videoTexture ?? null} toneMapped={false} transparent opacity={frameOpacity} />
       </mesh>
 
-      {/* Browser top bar — meshStandardMaterial picks up Environment reflections */}
+      {/* Top bar: unlit texture — PBR (Standard) darkens the PNG and reads as muddy gray */}
       <mesh position={[0, barY, 0.006]}>
         <planeGeometry args={[videoW + frameGrow, barH + seamOverlap + frameGrow]} />
-        <meshStandardMaterial
-          map={barTexture}
-          transparent
-          opacity={frameOpacity}
-          alphaTest={0.12}
-          roughness={0.6}
-          metalness={0.2}
-          envMapIntensity={0.5}
-        />
+        <meshBasicMaterial map={barTexture} transparent opacity={frameOpacity} alphaTest={0.12} toneMapped={false} />
       </mesh>
 
       {/* Cursor circle (hide immediately after click pulse ends) */}
