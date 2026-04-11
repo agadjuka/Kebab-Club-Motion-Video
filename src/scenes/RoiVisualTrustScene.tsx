@@ -37,14 +37,17 @@ type RevealLineProps = {
   frame: number;
 };
 
-const LABEL_FONT_SIZE = 24;
-const STAT_FONT_SIZE = 28;
+const LABEL_FONT_SIZE = 27;
+const STAT_FONT_SIZE = 32;
+const TITLE_FONT_SIZE = 48;
 /** Fixed column for stats so every row’s numbers share one vertical edge. */
-const STAT_COLUMN_MIN_PX = 112;
+const STAT_COLUMN_MIN_PX = 124;
 /** Centered list width — not full-bleed; symmetric margin from screen center. */
-const LIST_MAX_WIDTH_PX = 600;
+const LIST_MAX_WIDTH_PX = 640;
 /** Gap between label and number (moderate, not stretched wide). */
-const LABEL_STAT_GAP_PX = 32;
+const LABEL_STAT_GAP_PX = 34;
+const BULLET_PX = 10;
+const ROW_GAP_PX = 18;
 
 /**
  * List row: marker + label + short accent + stat (count-up). No idle floating after reveal.
@@ -125,12 +128,18 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.quad),
   });
-  const statPop = 1 + 0.04 * popPhase;
+  const statPop = 1 + 0.05 * popPhase;
 
-  const accentGrow = interpolate(p, [0.15, 1], [0, 1], {
+  /** Full-width underline grows left→row end; completes exactly when the stat lands and the pop starts. */
+  const barProgress = interpolate(frame, [start, landFrame], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
+    easing: Easing.inOut(Easing.cubic),
+  });
+  const barPeakGlow = interpolate(frame, [landFrame - 1, landFrame, landFrame + 10], [0.2, 0.5, 0.28], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
   });
 
   return (
@@ -139,23 +148,23 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
         display: "flex",
         alignItems: "baseline",
         width: "100%",
-        minHeight: 48,
+        minHeight: 54,
         opacity,
         transform: `translateY(${y}px)`,
         filter: blur > 0.35 ? `blur(${blur}px)` : undefined,
         willChange: "transform, opacity, filter",
-        gap: 16,
+        gap: ROW_GAP_PX,
       }}
     >
       <div
         style={{
-          width: 8,
-          height: 8,
+          width: BULLET_PX,
+          height: BULLET_PX,
           borderRadius: "50%",
           flexShrink: 0,
           alignSelf: "center",
           background: `radial-gradient(circle at 30% 30%, rgba(255,248,230,0.95), ${GOLD} 55%, rgba(120,90,40,0.9))`,
-          boxShadow: `0 0 ${12 + glow * 18}px rgba(191,161,95,${0.45 + glow * 0.35})`,
+          boxShadow: `0 0 ${14 + glow * 20}px rgba(191,161,95,${0.45 + glow * 0.35})`,
           transform: `scale(${markerScale})`,
           opacity: interpolate(p, [0, 0.2], [0, 1], {
             extrapolateLeft: "clamp",
@@ -177,7 +186,7 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
           style={{
             position: "relative",
             display: "block",
-            paddingBottom: 6,
+            paddingBottom: 7,
             flex: "1 1 auto",
             minWidth: 0,
             textAlign: "left",
@@ -206,17 +215,14 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
               position: "absolute",
               left: 0,
               bottom: 0,
-              width: 36,
+              width: "100%",
               height: 2,
               borderRadius: 2,
-              background: `linear-gradient(90deg, ${GOLD}, rgba(191,161,95,0.35))`,
+              background: `linear-gradient(90deg, ${GOLD}, rgba(191,161,95,0.42))`,
               transformOrigin: "0 50%",
-              transform: `scaleX(${accentGrow})`,
-              opacity: interpolate(p, [0.12, 0.35], [0, 1], {
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
-              }),
-              boxShadow: `0 0 10px rgba(191,161,95,${0.22 + glow * 0.2})`,
+              transform: `scaleX(${barProgress})`,
+              opacity,
+              boxShadow: `0 0 ${8 + barPeakGlow * 14}px rgba(191,161,95,${0.18 + barPeakGlow * 0.32})`,
             }}
           />
         </div>
@@ -274,7 +280,7 @@ export const RoiVisualTrustScene: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 28,
+          gap: 32,
           padding: "0 56px",
           zIndex: 10,
           opacity: sceneOpacity,
@@ -290,7 +296,7 @@ export const RoiVisualTrustScene: React.FC = () => {
             width: "100%",
             maxWidth: `min(${LIST_MAX_WIDTH_PX}px, calc(100vw - 112px))`,
             fontFamily: manropeFontFamily,
-            fontSize: 42,
+            fontSize: TITLE_FONT_SIZE,
             fontWeight: 300,
             letterSpacing: "-0.5px",
             color: CREAM,
@@ -314,7 +320,7 @@ export const RoiVisualTrustScene: React.FC = () => {
             display: "flex",
             flexDirection: "column",
             alignItems: "stretch",
-            gap: 8,
+            gap: 10,
             width: "100%",
             maxWidth: `min(${LIST_MAX_WIDTH_PX}px, calc(100vw - 112px))`,
             marginTop: 4,
