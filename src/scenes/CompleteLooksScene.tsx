@@ -233,7 +233,9 @@ const TotalValueGlass: React.FC<{
   flash: number;
   /** 1…1.1: layout + font growth (no transform scale — smoother with glass blur) */
   plaqueScale?: number;
-}> = ({ centerX, top, value, opacity, flash, plaqueScale = 1 }) => {
+  /** Exit zoom toward camera (ROI handoff); CSS scale on outer wrapper */
+  exitScale?: number;
+}> = ({ centerX, top, value, opacity, flash, plaqueScale = 1, exitScale = 1 }) => {
   const s = plaqueScale;
   /** Grow via layout + font size, not transform — avoids raster stepping with backdrop-filter */
   const padT = 12 * s;
@@ -249,11 +251,13 @@ const TotalValueGlass: React.FC<{
         position: "absolute",
         left: centerX,
         top,
-        transform: "translateX(-50%)",
+        transform: `translateX(-50%) scale(${exitScale})`,
+        transformOrigin: "50% 45%",
         opacity,
         pointerEvents: "none",
         maxWidth: 400 * s,
         textAlign: "center",
+        zIndex: 50,
       }}
     >
       <div
@@ -521,8 +525,27 @@ export const CompleteLooksScene: React.FC = () => {
   const particlesVisible = rec1In > 0.8 && preFinalOpacity > 0.1;
   const lineEndX = interpolate(baseMoveLeft, [0, 1], [centerX + 95, cBase.x + 95]);
 
+  /** Handoff to ROI scene: total plaque scales into camera + dim (globals 831–858). */
+  const EXIT_START = 262;
+  const EXIT_END = 289;
+  const exitToRoi = interpolate(frame, [EXIT_START, EXIT_END], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.in(Easing.cubic),
+  });
+  const exitBlur = exitToRoi * 7;
+  const sceneExitOpacity = 1 - exitToRoi * 0.92;
+  /** Multiplier on top of layout-based plaqueScale — CSS scale toward camera */
+  const exitPlaqueMul = 1 + exitToRoi * 28;
+
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
+      <div
+        style={{
+          opacity: sceneExitOpacity,
+          filter: exitBlur > 0.25 ? `blur(${exitBlur}px)` : undefined,
+        }}
+      >
       <SceneBackground animatedPan panAmplitude={24} />
 
       {/* ── Title: browser nudge, then full slide off-screen left with rec circles ── */}
@@ -896,6 +919,19 @@ export const CompleteLooksScene: React.FC = () => {
         glow={`0 0 ${18 + Math.sin(t * 1.8) * 3}px rgba(191,161,95,0.32), 0 0 ${36 + Math.sin(t * 1.8) * 5}px rgba(191,161,95,0.18)`}
       />
 
+      </div>
+
+      <AbsoluteFill
+        style={{
+          pointerEvents: "none",
+          zIndex: 40,
+          background:
+            exitToRoi < 0.14
+              ? `rgba(191,161,95,${exitToRoi * 0.55})`
+              : `rgba(0,0,0,${0.06 + ((exitToRoi - 0.14) / 0.86) * 0.94})`,
+        }}
+      />
+
       <TotalValueGlass
         centerX={cFinal.x}
         top={cFinal.y + 168}
@@ -906,6 +942,7 @@ export const CompleteLooksScene: React.FC = () => {
         })}
         flash={counterFlash}
         plaqueScale={totalPlaqueScale}
+        exitScale={exitPlaqueMul}
       />
     </AbsoluteFill>
   );

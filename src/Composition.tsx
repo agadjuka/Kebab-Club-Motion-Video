@@ -15,6 +15,7 @@ import { SceneBackground } from "./components/SceneBackground";
 import { TextScene } from "./scenes/TextScene";
 import { BrowserScene } from "./scenes/BrowserScene";
 import { CompleteLooksScene } from "./scenes/CompleteLooksScene";
+import { RoiVisualTrustScene } from "./scenes/RoiVisualTrustScene";
 
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
@@ -35,6 +36,8 @@ export const MyComposition: React.FC = () => {
   const browserSceneDuration = 304; // global 306..609
   const completeLooksStart = 569;
   const completeLooksDuration = 290; // 569+290=859
+  const roiVisualTrustStart = 859;
+  const roiVisualTrustDuration = 180; // ~6s — stats + title; 859+180=1039
   const browserTransitionFrames = 24;
   // Local outFlip begins at browserSwapFrame - transitionFrames = 142 → global 306+142 = 448. Swap at local 166 → global 472.
   const browserSwapFrame = 166;
@@ -432,6 +435,9 @@ export const MyComposition: React.FC = () => {
       </Sequence>
       <Sequence from={completeLooksStart} durationInFrames={completeLooksDuration}>
         <CompleteLooksScene />
+      </Sequence>
+      <Sequence from={roiVisualTrustStart} durationInFrames={roiVisualTrustDuration} premountFor={fps}>
+        <RoiVisualTrustScene />
       </Sequence>
       </div>
     </AbsoluteFill>
