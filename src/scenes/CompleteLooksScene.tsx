@@ -564,17 +564,30 @@ export const CompleteLooksScene: React.FC = () => {
   const particlesVisible = rec1In > 0.8 && preFinalOpacity > 0.1;
   const lineEndX = interpolate(baseMoveLeft, [0, 1], [centerX + 95, cBase.x + 95]);
 
-  /** Handoff: one shared spring, large travel past frame edge — no fade, no stagger, no exit blur */
+  /** Handoff: soft spring + 1-frame stagger (motion-design: damping↑ stiffness↓ = slower, readable travel) */
   const EXIT_START = 262;
   const exitFrm = Math.max(0, frame - EXIT_START);
-  const scatterSpring = spring({
-    frame: exitFrm,
-    fps,
-    config: { damping: 16, stiffness: 110, mass: 0.58 },
-  });
-  const scatterAmt = Math.min(1, scatterSpring);
-  /** Pixels at amt=1 — clears 1920+ canvas from center */
-  const OFF = width * 1.38;
+  const EXIT_SPRING_CFG = { damping: 20, stiffness: 42, mass: 1.14 } as const;
+  const exitAmt = (delayFrames: number) =>
+    spring({
+      frame: Math.max(0, exitFrm - delayFrames),
+      fps,
+      config: EXIT_SPRING_CFG,
+    });
+  /** Staggered progress 0…~1 (slight overshoot ok — keeps spring “alive”) */
+  const eU = exitAmt(0);
+  const eLine = exitAmt(1);
+  const eConn = exitAmt(2);
+  const eBase = exitAmt(3);
+  const eRec1 = exitAmt(4);
+  const eRec2 = exitAmt(5);
+  const eFinal = exitAmt(6);
+  const ePrice1 = exitAmt(7);
+  const ePrice2 = exitAmt(8);
+  const ePrice3 = exitAmt(9);
+  const eTotal = exitAmt(10);
+  /** Pixels at full travel — past frame edge */
+  const OFF = width * 1.42;
 
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
@@ -620,7 +633,7 @@ export const CompleteLooksScene: React.FC = () => {
         </div>
       </div>
 
-      {/* ── Upsell on Autopilot — type-in; exit: whole row left, gold line right (one spring) ── */}
+      {/* ── Upsell on Autopilot — centered like title; exit: text left / gold bar right, staggered springs ── */}
       <div
         style={{
           position: "absolute",
@@ -631,6 +644,7 @@ export const CompleteLooksScene: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
+          transform: "translateX(-50%)",
         }}
       >
         <div
@@ -641,10 +655,8 @@ export const CompleteLooksScene: React.FC = () => {
             letterSpacing: "-0.2px",
             fontFamily: "Manrope, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
             whiteSpace: "nowrap",
-            position: "relative",
-            left: "50%",
-            transform: `translateX(calc(-50% - ${OFF * scatterAmt}px))`,
             willChange: "transform",
+            transform: `translateX(${-OFF * eU}px)`,
           }}
         >
           <div
@@ -681,10 +693,9 @@ export const CompleteLooksScene: React.FC = () => {
             width: 336,
             height: 3 * upsellLineThick,
             position: "relative",
-            left: "50%",
             opacity: Math.min(1, uUpsLineRaw * 1.05),
             willChange: "transform",
-            transform: `translateX(calc(-50% + ${OFF * scatterAmt}px - ${40 * (1 - uUpsLine)}px))`,
+            transform: `translateX(${OFF * eLine - 40 * (1 - uUpsLine)}px)`,
           }}
         >
           <div
@@ -752,7 +763,7 @@ export const CompleteLooksScene: React.FC = () => {
           background: "linear-gradient(90deg, rgba(191,161,95,0.2), rgba(191,161,95,0.95))",
           boxShadow: "0 0 16px rgba(191,161,95,0.65)",
           opacity: preFinalOpacity * titleReady,
-          transform: `translateX(${-OFF * scatterAmt}px)`,
+          transform: `translateX(${-OFF * eConn}px)`,
         }}
       />
 
@@ -804,7 +815,7 @@ export const CompleteLooksScene: React.FC = () => {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          transform: `translateX(${-OFF * scatterAmt}px)`,
+          transform: `translateX(${-OFF * eConn}px)`,
         }}
       />
 
@@ -817,11 +828,11 @@ export const CompleteLooksScene: React.FC = () => {
         scale={interpolate(baseEnter, [0, 1], [0.72, 1]) * (1 - assembleProgress * 0.18)}
         opacity={baseCircleOpacity}
         glow="0 0 35px rgba(191,161,95,0.22)"
-        blur={(1 - scatterAmt) * assembleBlur}
+        blur={(1 - eBase) * assembleBlur}
         scatterDx={-OFF}
         scatterDy={0}
         scatterR={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={eBase}
       />
       <PerimeterFlow
         x={baseCircleX}
@@ -831,7 +842,7 @@ export const CompleteLooksScene: React.FC = () => {
         rotationDeg={t * 48}
         scatterDx={-OFF}
         scatterDy={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={eBase}
       />
 
       <div
@@ -841,7 +852,7 @@ export const CompleteLooksScene: React.FC = () => {
           top: sectionPillTop,
           opacity: baseCircleOpacity,
           willChange: "transform",
-          transform: `translateX(calc(-50% - ${OFF * scatterAmt}px))`,
+          transform: `translateX(calc(-50% - ${OFF * eBase}px))`,
         }}
       >
         Base item
@@ -853,7 +864,7 @@ export const CompleteLooksScene: React.FC = () => {
           top: sectionPillTop,
           opacity: aiBadgeIn * preFinalOpacity * titleReady,
           willChange: "transform",
-          transform: `translateX(calc(-50% - ${OFF * scatterAmt}px))`,
+          transform: `translateX(calc(-50% - ${OFF * eRec1}px))`,
         }}
       >
         VYON recommendations
@@ -868,7 +879,7 @@ export const CompleteLooksScene: React.FC = () => {
         scatterDx={OFF}
         scatterDy={0}
         scatterR={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={ePrice1}
       />
 
       {/* ── Recommendation circles ──────────────────────────────────────── */}
@@ -880,11 +891,11 @@ export const CompleteLooksScene: React.FC = () => {
         scale={(0.82 + rec1In * 0.18) * (1 - assembleProgress * 0.62)}
         opacity={rec1In * preFinalOpacity * titleReady}
         glow="0 0 16px rgba(191,161,95,0.20)"
-        blur={(1 - scatterAmt) * assembleBlur * 0.8}
+        blur={(1 - eRec1) * assembleBlur * 0.8}
         scatterDx={-OFF}
         scatterDy={0}
         scatterR={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={eRec1}
       />
       <PerimeterFlow
         x={rec1CircleX}
@@ -895,7 +906,7 @@ export const CompleteLooksScene: React.FC = () => {
         trailScale={0.62}
         scatterDx={-OFF}
         scatterDy={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={eRec1}
       />
       <CirclePriceChip
         left={rec1CircleX}
@@ -906,7 +917,7 @@ export const CompleteLooksScene: React.FC = () => {
         scatterDx={OFF}
         scatterDy={0}
         scatterR={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={ePrice2}
       />
 
       <CircleCard
@@ -917,11 +928,11 @@ export const CompleteLooksScene: React.FC = () => {
         scale={(0.82 + rec2In * 0.18) * (1 - assembleProgress * 0.62)}
         opacity={rec2In * preFinalOpacity * titleReady}
         glow="0 0 16px rgba(191,161,95,0.20)"
-        blur={(1 - scatterAmt) * assembleBlur * 0.8}
+        blur={(1 - eRec2) * assembleBlur * 0.8}
         scatterDx={-OFF}
         scatterDy={0}
         scatterR={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={eRec2}
       />
       <PerimeterFlow
         x={rec2CircleX}
@@ -932,7 +943,7 @@ export const CompleteLooksScene: React.FC = () => {
         trailScale={0.62}
         scatterDx={-OFF}
         scatterDy={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={eRec2}
       />
       <CirclePriceChip
         left={rec2CircleX}
@@ -943,7 +954,7 @@ export const CompleteLooksScene: React.FC = () => {
         scatterDx={OFF}
         scatterDy={0}
         scatterR={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={ePrice3}
       />
 
       {/* ── Merge flash ────────────────────────────────────────────────── */}
@@ -959,7 +970,7 @@ export const CompleteLooksScene: React.FC = () => {
           opacity: mergeFlash,
           filter: "blur(20px)",
           pointerEvents: "none",
-          transform: `translateX(${-OFF * scatterAmt}px)`,
+          transform: `translateX(${-OFF * eFinal}px)`,
         }}
       />
 
@@ -974,7 +985,7 @@ export const CompleteLooksScene: React.FC = () => {
           borderRadius: "50%",
           border: "2px solid rgba(191,161,95,0.52)",
           opacity: shockFade * (1 - preFinalOpacity),
-          transform: `translateX(${-OFF * scatterAmt}px) scale(${0.72 + shockwave * 1.35})`,
+          transform: `translateX(${-OFF * eFinal}px) scale(${0.72 + shockwave * 1.35})`,
           boxShadow: "0 0 60px rgba(191,161,95,0.45)",
         }}
       />
@@ -988,7 +999,7 @@ export const CompleteLooksScene: React.FC = () => {
           borderRadius: "50%",
           border: "1.5px solid rgba(191,161,95,0.35)",
           opacity: shockFade2 * (1 - preFinalOpacity),
-          transform: `translateX(${-OFF * scatterAmt}px) scale(${0.65 + shockwave2 * 1.6})`,
+          transform: `translateX(${-OFF * eFinal}px) scale(${0.65 + shockwave2 * 1.6})`,
           boxShadow: "0 0 40px rgba(191,161,95,0.25)",
         }}
       />
@@ -1007,7 +1018,7 @@ export const CompleteLooksScene: React.FC = () => {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          transform: `translateX(${-OFF * scatterAmt}px) rotate(${t * 18}deg) scale(${finalRingPulse})`,
+          transform: `translateX(${-OFF * eFinal}px) rotate(${t * 18}deg) scale(${finalRingPulse})`,
           transformOrigin: "50% 50%",
           background: `conic-gradient(from ${t * 60}deg, transparent 0%, rgba(191,161,95,0.25) 25%, transparent 50%, rgba(191,161,95,0.15) 75%, transparent 100%)`,
           boxShadow: `0 0 ${finalRingGlow}px rgba(191,161,95,0.38), 0 0 ${finalRingGlow * 1.4}px rgba(191,161,95,0.12)`,
@@ -1030,7 +1041,7 @@ export const CompleteLooksScene: React.FC = () => {
         scatterDx={-OFF}
         scatterDy={0}
         scatterR={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={eFinal}
       />
 
       <TotalValueGlass
@@ -1046,7 +1057,7 @@ export const CompleteLooksScene: React.FC = () => {
         scatterDx={OFF}
         scatterDy={0}
         scatterR={0}
-        scatterAmt={scatterAmt}
+        scatterAmt={eTotal}
       />
 
       </div>
