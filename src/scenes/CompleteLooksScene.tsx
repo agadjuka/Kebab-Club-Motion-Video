@@ -232,7 +232,9 @@ const TotalValueGlass: React.FC<{
   opacity: number;
   scale: number;
   flash: number;
-}> = ({ centerX, top, value, opacity, scale, flash }) => (
+  /** Whole glass card scale — slow continuous growth while visible */
+  plaqueScale?: number;
+}> = ({ centerX, top, value, opacity, scale, flash, plaqueScale = 1 }) => (
   <div
     style={{
       position: "absolute",
@@ -248,6 +250,8 @@ const TotalValueGlass: React.FC<{
     <div
       style={{
         display: "inline-block",
+        transform: `scale(${plaqueScale})`,
+        transformOrigin: "50% 50%",
         padding: "18px 32px 20px",
         borderRadius: 20,
         background: "linear-gradient(165deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.12) 100%)",
@@ -414,6 +418,17 @@ export const CompleteLooksScene: React.FC = () => {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
+
+  /** Total value plaque: linear growth while on screen (sequence ends at local frame 259) */
+  const totalPlaqueScale = interpolate(frame, [sceneStart + 130, 259], [1, 1.1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.linear,
+  });
+
+  /** Gold ring around final look: gentle breathe */
+  const finalRingPulse = 1 + 0.045 * Math.sin(t * 2.65);
+  const finalRingGlow = 22 + 14 * (0.5 + 0.5 * Math.sin(t * 2.65));
 
   // ── Positions (1280×720 design canvas inside Composition) ─────────────────
   const centerX = 640;
@@ -699,7 +714,7 @@ export const CompleteLooksScene: React.FC = () => {
         }}
       />
 
-      {/* ── Final circle with rotating gold ring ───────────────────────── */}
+      {/* ── Final circle with rotating gold ring (+ pulse) ───────────────── */}
       <div
         style={{
           position: "absolute",
@@ -713,8 +728,10 @@ export const CompleteLooksScene: React.FC = () => {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          transform: `rotate(${t * 18}deg)`,
+          transform: `rotate(${t * 18}deg) scale(${finalRingPulse})`,
+          transformOrigin: "50% 50%",
           background: `conic-gradient(from ${t * 60}deg, transparent 0%, rgba(191,161,95,0.25) 25%, transparent 50%, rgba(191,161,95,0.15) 75%, transparent 100%)`,
+          boxShadow: `0 0 ${finalRingGlow}px rgba(191,161,95,0.38), 0 0 ${finalRingGlow * 1.4}px rgba(191,161,95,0.12)`,
           pointerEvents: "none",
         }}
       />
@@ -743,6 +760,7 @@ export const CompleteLooksScene: React.FC = () => {
         })}
         scale={counterPop}
         flash={counterFlash}
+        plaqueScale={totalPlaqueScale}
       />
     </AbsoluteFill>
   );
