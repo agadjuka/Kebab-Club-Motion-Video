@@ -351,12 +351,31 @@ export const CompleteLooksScene: React.FC = () => {
 
   /** Composition ~23s: 510 + 180 = 690 → local frame 180 = sceneStart + 137 */
   const UPSELL_START = sceneStart + 137;
-  const upsellSpring = spring({
+  const upsellW1 = spring({
     frame: Math.max(0, frame - UPSELL_START),
     fps,
-    config: { damping: 19, stiffness: 125, mass: 0.68 },
+    config: { damping: 16, stiffness: 108, mass: 0.78 },
   });
-  const upsellT = Math.min(Math.max(upsellSpring, 0), 1);
+  const upsellW2 = spring({
+    frame: Math.max(0, frame - UPSELL_START - 12),
+    fps,
+    config: { damping: 15, stiffness: 132, mass: 0.62 },
+  });
+  const uUps1 = Math.min(Math.max(upsellW1, 0), 1);
+  const uUps2 = Math.min(Math.max(upsellW2, 0), 1);
+  /** Line: later start, back easing (snap + tiny overshoot), then shimmer uses raw t */
+  const uUpsLineRaw = interpolate(frame, [UPSELL_START + 11, UPSELL_START + 48], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.back(1.35)),
+  });
+  const uUpsLine = Math.min(uUpsLineRaw, 1);
+  /** Moving highlight on the gold bar */
+  const upsellLineSweep = 48 + 16 * Math.sin(t * 2.45 + uUpsLine * 1.4);
+  const upsellLineGlow = 15 + 12 * Math.sin(t * 3.05 + 0.35);
+  const upsellShimmerX = 50 * Math.sin(t * 2.15 + 0.8);
+  /** Whole line “breathing” while visible */
+  const upsellLineThick = 1 + 0.14 * uUpsLine * Math.sin(t * 2.75);
 
   // ── Circle choreography ───────────────────────────────────────────────────
   const baseEnter = interpolate(frame, [sceneStart + 2, sceneStart + 16], [0, 1], {
@@ -546,20 +565,18 @@ export const CompleteLooksScene: React.FC = () => {
         </div>
       </div>
 
-      {/* ── Upsell on Autopilot — same voice as hero title (no glass); UPSELL_START ≈ 23s comp. ── */}
+      {/* ── Upsell on Autopilot — staggered type-in + line draw / shimmer / pulse ── */}
       <div
         style={{
           position: "absolute",
           left: "50%",
-          top: 44,
+          top: 76,
           zIndex: 24,
           pointerEvents: "none",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          transform: `translateX(-50%) translateY(${-22 + 22 * upsellT}px) scale(${0.94 + 0.06 * upsellT})`,
-          transformOrigin: "50% 50%",
-          opacity: upsellT,
+          transform: "translateX(-50%)",
         }}
       >
         <div
@@ -578,7 +595,11 @@ export const CompleteLooksScene: React.FC = () => {
               color: CREAM,
               lineHeight: 1,
               fontWeight: 300,
+              letterSpacing: `${-0.2 + 7.5 * (1 - uUps1)}px`,
               textShadow: "0 2px 28px rgba(0,0,0,0.45)",
+              opacity: uUps1,
+              transform: `translateY(${30 * (1 - uUps1)}px) rotate(${-3 * (1 - uUps1)}deg) scale(${0.86 + 0.14 * uUps1})`,
+              filter: uUps1 < 0.97 ? `blur(${8 * (1 - uUps1)}px)` : undefined,
             }}
           >
             Upsell{"\u00A0"}on
@@ -590,6 +611,8 @@ export const CompleteLooksScene: React.FC = () => {
               lineHeight: 1,
               fontWeight: 700,
               textShadow: "0 0 36px rgba(191,161,95,0.35), 0 2px 24px rgba(0,0,0,0.35)",
+              opacity: uUps2,
+              transform: `translateX(${38 * (1 - uUps2)}px) translateY(${12 * (1 - uUps2)}px) scale(${0.78 + 0.22 * uUps2}) skewX(${-10 * (1 - uUps2)}deg)`,
             }}
           >
             Autopilot
@@ -597,16 +620,62 @@ export const CompleteLooksScene: React.FC = () => {
         </div>
         <div
           style={{
-            marginTop: 14,
-            width: 320,
-            height: 2,
-            borderRadius: 1,
-            transform: `scaleX(${upsellT})`,
-            transformOrigin: "50% 50%",
-            background: "linear-gradient(90deg, transparent 0%, rgba(191,161,95,0.55) 20%, rgba(191,161,95,0.95) 50%, rgba(191,161,95,0.55) 80%, transparent 100%)",
-            boxShadow: "0 0 18px rgba(191,161,95,0.45)",
+            marginTop: 18,
+            width: 336,
+            height: 3 * upsellLineThick,
+            position: "relative",
+            opacity: Math.min(1, uUpsLineRaw * 1.05),
+            transform: `translateY(${14 * (1 - uUpsLine)}px)`,
           }}
-        />
+        >
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: 2,
+              overflow: "hidden",
+              clipPath: `polygon(0 0, ${Math.min(100, Math.max(0, uUpsLineRaw * 100))}% 0, ${Math.min(100, Math.max(0, uUpsLineRaw * 100))}% 100%, 0 100%)`,
+            }}
+          >
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: `linear-gradient(90deg, rgba(191,161,95,0.2) 0%, rgba(191,161,95,0.45) 30%, rgba(191,161,95,0.55) 70%, rgba(191,161,95,0.2) 100%)`,
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "220%",
+                left: `${-60 + upsellShimmerX}%`,
+                background: `linear-gradient(90deg, transparent 0%, transparent 35%, rgba(255,252,240,0.95) 50%, transparent 65%, transparent 100%)`,
+                opacity: 0.35 + 0.4 * uUpsLine,
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: `linear-gradient(90deg, transparent 0%, rgba(191,161,95,0.35) ${Math.max(6, upsellLineSweep - 20)}%, rgba(255,248,230,0.98) ${upsellLineSweep}%, rgba(191,161,95,0.35) ${Math.min(94, upsellLineSweep + 20)}%, transparent 100%)`,
+                opacity: 0.85,
+              }}
+            />
+          </div>
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              width: "100%",
+              height: 1,
+              transform: "translate(-50%, -50%)",
+              boxShadow: `0 0 ${upsellLineGlow}px rgba(191,161,95,${0.38 + 0.26 * Math.sin(t * 3.2)}), 0 0 ${8 + 6 * uUpsLine}px rgba(191,161,95,0.35)`,
+              pointerEvents: "none",
+            }}
+          />
+        </div>
       </div>
 
       {/* ── Connecting line with energy particles ──────────────────────── */}
