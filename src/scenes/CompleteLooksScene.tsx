@@ -14,6 +14,9 @@ import { SceneBackground } from "../components/SceneBackground";
 const GOLD = "rgba(191,161,95,1)";
 const CREAM = "rgba(242,240,233,0.95)";
 
+/** Local frame when Complete Looks scatter exit begins — Composition ties ROI start to this. */
+export const COMPLETE_LOOKS_EXIT_START_LOCAL = 262;
+
 // ── Particle that travels along a line ──────────────────────────────────────
 const EnergyParticle: React.FC<{
   x1: number;
@@ -566,7 +569,7 @@ export const CompleteLooksScene: React.FC = () => {
   const lineEndX = interpolate(baseMoveLeft, [0, 1], [centerX + 95, cBase.x + 95]);
 
   /** Handoff: soft spring + 1-frame stagger (motion-design: damping↑ stiffness↓ = slower, readable travel) */
-  const EXIT_START = 262;
+  const EXIT_START = COMPLETE_LOOKS_EXIT_START_LOCAL;
   const exitFrm = Math.max(0, frame - EXIT_START);
   const EXIT_SPRING_CFG = { damping: 20, stiffness: 42, mass: 1.14 } as const;
   const exitAmt = (delayFrames: number) =>
