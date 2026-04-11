@@ -30,10 +30,11 @@ export const MyComposition: React.FC = () => {
   // Layout exit begins at layoutFrame 110 → global 45+110=155. Text at 200 overlaps layout tail (200–209) and lets text+browser overlap (306–329) — no dead air before the browser.
   const textSceneStart = 200;
   const textSceneDuration = 130;
-  const browserSceneStart = textSceneStart + 106; // 306 — matches video2 / flip math below
-  const browserSceneDuration = 214; // local 0..213 → global 306..519
-  const completeLooksStart = 510; // 10f overlap with browser exit (510–519)
-  const completeLooksDuration = 260; // 510+260=770
+  const browserSceneStart = textSceneStart + 106; // 306
+  // Longer plate so the mockup isn’t cut short; exit still only the last ~24f (mockupExitMotion).
+  const browserSceneDuration = 304; // ~10.1s @30fps → global 306..609
+  const completeLooksStart = 599; // 10f overlap before browser ends at 609
+  const completeLooksDuration = 260; // 599+260=859
   const browserTransitionFrames = 24;
   // Local outFlip begins at browserSwapFrame - transitionFrames = 142 → global 306+142 = 448. Swap at local 166 → global 472.
   const browserSwapFrame = 166;

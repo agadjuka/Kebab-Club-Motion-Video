@@ -169,7 +169,7 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
   videoSrc2,
   swapVideoAtFrame = 0,
   showInteractions = true,
-  sceneDurationInFrames = 213,
+  sceneDurationInFrames = 304,
   transitionType = "none",
   transitionFrames = 12,
   animateFrameEntrance = true,
