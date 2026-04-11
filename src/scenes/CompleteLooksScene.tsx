@@ -419,7 +419,7 @@ export const CompleteLooksScene: React.FC = () => {
     fps,
     config: { damping: 20, mass: 0.55, stiffness: 80 },
   });
-  const upsellLineBreathScale = 1 + 0.09 * uUpsLine * Math.sin(t * 1.55);
+  const upsellLineBreathScale = 1 + 0.16 * uUpsLine * Math.sin(t * 3.1);
 
   // ── Circle choreography ───────────────────────────────────────────────────
   const baseEnter = interpolate(frame, [sceneStart + 2, sceneStart + 16], [0, 1], {
