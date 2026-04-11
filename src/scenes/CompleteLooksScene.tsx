@@ -230,69 +230,79 @@ const TotalValueGlass: React.FC<{
   top: number;
   value: number;
   opacity: number;
-  scale: number;
   flash: number;
-  /** Whole glass card scale — slow continuous growth while visible */
+  /** 1…1.1: layout + font growth (no transform scale — smoother with glass blur) */
   plaqueScale?: number;
-}> = ({ centerX, top, value, opacity, scale, flash, plaqueScale = 1 }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: centerX,
-      top,
-      transform: "translateX(-50%)",
-      opacity,
-      pointerEvents: "none",
-      width: 380,
-      textAlign: "center",
-    }}
-  >
+}> = ({ centerX, top, value, opacity, flash, plaqueScale = 1 }) => {
+  const s = plaqueScale;
+  /** Grow via layout + font size, not transform — avoids raster stepping with backdrop-filter */
+  const padT = 12 * s;
+  const padX = 28 * s;
+  const padB = 14 * s;
+  const r = 20 * s;
+  const labelPx = 11 * s;
+  const pricePx = 44 * s;
+  const gap = 8 * s;
+  return (
     <div
       style={{
-        display: "inline-block",
-        transform: `scale(${plaqueScale})`,
-        transformOrigin: "50% 50%",
-        padding: "18px 32px 20px",
-        borderRadius: 20,
-        background: "linear-gradient(165deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.12) 100%)",
-        border: "1px solid rgba(191,161,95,0.32)",
-        boxShadow:
-          "0 0 0 1px rgba(255,255,255,0.04) inset, 0 10px 40px rgba(0,0,0,0.45), 0 2px 12px rgba(191,161,95,0.08)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
+        position: "absolute",
+        left: centerX,
+        top,
+        transform: "translateX(-50%)",
+        opacity,
+        pointerEvents: "none",
+        maxWidth: 400 * s,
+        textAlign: "center",
       }}
     >
       <div
         style={{
-          fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
-          fontSize: 11,
-          fontWeight: 600,
-          letterSpacing: "0.16em",
-          textTransform: "uppercase",
-          color: "rgba(242,240,233,0.52)",
+          display: "inline-block",
+          padding: `${padT}px ${padX}px ${padB}px`,
+          borderRadius: r,
+          background: "linear-gradient(165deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.12) 100%)",
+          border: "1px solid rgba(191,161,95,0.32)",
+          boxShadow:
+            "0 0 0 1px rgba(255,255,255,0.04) inset, 0 10px 40px rgba(0,0,0,0.45), 0 2px 12px rgba(191,161,95,0.08)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          WebkitFontSmoothing: "antialiased",
+          textRendering: "geometricPrecision",
         }}
       >
-        Total value
-      </div>
-      <div
-        style={{
-          marginTop: 10,
-          fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
-          fontSize: 44,
-          fontWeight: 600,
-          fontVariantNumeric: "tabular-nums",
-          letterSpacing: "-0.04em",
-          lineHeight: 1,
-          color: "rgba(242,240,233,0.96)",
-          transform: `scale(${scale})`,
-          textShadow: `0 0 ${18 + flash * 16}px rgba(191,161,95,${0.25 + flash * 0.35})`,
-        }}
-      >
-        ${Math.round(value)}
+        <div
+          style={{
+            fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
+            fontSize: labelPx,
+            fontWeight: 600,
+            letterSpacing: "0.16em",
+            textTransform: "uppercase",
+            color: "rgba(242,240,233,0.52)",
+            lineHeight: 1.2,
+          }}
+        >
+          Total value
+        </div>
+        <div
+          style={{
+            marginTop: gap,
+            fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
+            fontSize: pricePx,
+            fontWeight: 600,
+            fontVariantNumeric: "tabular-nums",
+            letterSpacing: "-0.04em",
+            lineHeight: 1,
+            color: "rgba(242,240,233,0.96)",
+            textShadow: `0 0 ${18 + flash * 16}px rgba(191,161,95,${0.25 + flash * 0.35})`,
+          }}
+        >
+          ${Math.round(value)}
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 // ── Main scene ──────────────────────────────────────────────────────────────
 export const CompleteLooksScene: React.FC = () => {
@@ -409,21 +419,16 @@ export const CompleteLooksScene: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const counterPop = interpolate(frame, [sceneStart + 156, sceneStart + 164], [1.18, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.back(2)),
-  });
   const counterFlash = interpolate(frame, [sceneStart + 155, sceneStart + 160, sceneStart + 172], [0, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  /** Total value plaque: linear growth while on screen (sequence ends at local frame 259) */
+  /** Total value plaque: smooth ease over lifetime on screen (local frame 259 = end) */
   const totalPlaqueScale = interpolate(frame, [sceneStart + 130, 259], [1, 1.1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.linear,
+    easing: Easing.inOut(Easing.cubic),
   });
 
   /** Gold ring around final look: gentle breathe */
@@ -758,7 +763,6 @@ export const CompleteLooksScene: React.FC = () => {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
-        scale={counterPop}
         flash={counterFlash}
         plaqueScale={totalPlaqueScale}
       />
