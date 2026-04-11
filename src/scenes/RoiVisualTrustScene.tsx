@@ -102,6 +102,11 @@ const DISCLAIMER_TEXT =
 /** Title stays in the upper band; stats + footnote center in the space below. */
 const TITLE_BLOCK_PADDING_TOP = "10vh";
 const TITLE_TO_STATS_GAP_PX = 24;
+/**
+ * Shifts the stats list + disclaimer upward (px). Tune until the layout looks right.
+ * Does not move the title.
+ */
+const STATS_AND_FOOTNOTE_SHIFT_UP_PX = 64;
 
 /**
  * List row: marker + label + short accent + stat (count-up). No idle floating after reveal.
@@ -401,6 +406,7 @@ export const RoiVisualTrustScene: React.FC = () => {
             marginLeft: "auto",
             marginRight: "auto",
             minHeight: 0,
+            transform: `translateY(-${STATS_AND_FOOTNOTE_SHIFT_UP_PX}px)`,
           }}
         >
           {LIST_ROWS.map((row, i) => (
