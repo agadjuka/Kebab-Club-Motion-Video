@@ -37,6 +37,7 @@ export const MyComposition: React.FC = () => {
   const completeLooksStart = 569;
   const completeLooksDuration = 290; // last local frame 289 → global ends before 569+290
   /** Must match Root.tsx `<Composition durationInFrames={...}>`. */
+  /** ROI premount after exit begins — global 569 + 240 + 9 = 818. */
   const ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT = 9;
   const roiVisualTrustStart =
     completeLooksStart + COMPLETE_LOOKS_EXIT_START_LOCAL + ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT;
