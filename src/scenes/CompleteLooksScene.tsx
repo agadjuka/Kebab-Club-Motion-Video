@@ -205,14 +205,14 @@ const CirclePriceChip: React.FC<{
 const SECTION_PILL_STYLE: React.CSSProperties = {
   position: "absolute",
   transform: "translateX(-50%)",
-  padding: "10px 22px",
+  padding: "13px 30px",
   borderRadius: 999,
-  border: "1px solid rgba(191,161,95,0.38)",
+  border: "1.5px solid rgba(191,161,95,0.42)",
   color: "rgba(242,240,233,0.94)",
-  fontSize: 13,
+  fontSize: 15,
   fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
   fontWeight: 600,
-  letterSpacing: "0.12em",
+  letterSpacing: "0.11em",
   textTransform: "uppercase",
   background: "linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.22) 100%)",
   backdropFilter: "blur(12px)",
@@ -220,6 +220,7 @@ const SECTION_PILL_STYLE: React.CSSProperties = {
   boxShadow: "0 0 0 1px rgba(255,255,255,0.06) inset, 0 10px 32px rgba(0,0,0,0.4)",
   textAlign: "center",
   whiteSpace: "nowrap",
+  lineHeight: 1.15,
   zIndex: 16,
 };
 
@@ -414,11 +415,15 @@ export const CompleteLooksScene: React.FC = () => {
 
   /** Gap between circle rim and price chip (px) — tight but no overlap */
   const PRICE_GAP = 11;
-  /** Section pills (Base / AI): same row, below title, above circles */
-  const PILL_ABOVE_CENTER = 198;
+  /** Section pills: target offset from base circle center; row may move up to clear rec1 ring */
+  const PILL_ABOVE_CENTER = 218;
+  /** PerimeterFlow ring for size 150: ringSize 160 → outer top = centerY - 80 */
+  const REC1_RING_OUTER_TOP = 80;
+  /** Estimated pill height after SECTION_PILL_STYLE (larger type + padding) */
+  const SECTION_PILL_H = 58;
+  const PILL_ABOVE_RING = 14;
 
   const baseX = interpolate(assembleProgress, [0, 1], [cBase.x, cFinal.x]);
-  const baseY = interpolate(assembleProgress, [0, 1], [cBase.y, cFinal.y]);
   const rec1X = interpolate(assembleProgress, [0, 1], [cRec1.x, cFinal.x]);
   const rec1Y = interpolate(assembleProgress, [0, 1], [cRec1.y, cFinal.y]);
   const rec2X = interpolate(assembleProgress, [0, 1], [cRec2.x, cFinal.x]);
@@ -430,16 +435,26 @@ export const CompleteLooksScene: React.FC = () => {
   });
 
   const baseCircleX = interpolate(baseMoveLeft, [0, 1], [centerX, baseX]);
-  const baseCircleY = interpolate(baseEnter, [0, 1], [centerY + 50, baseY]);
-  const baseCircleOpacity = preFinalOpacity * titleReady * baseEnter;
   const rec1CircleX = interpolate(rec1In, [0, 1], [cRec1.x, rec1X]);
   const rec1CircleY = interpolate(rec1In, [0, 1], [cRec1.y + 90, rec1Y]);
   const rec2CircleX = interpolate(rec2In, [0, 1], [cRec2.x, rec2X]);
   const rec2CircleY = interpolate(rec2In, [0, 1], [cRec2.y + 90, rec2Y]);
 
-  const R_BASE = 270 / 2;
+  /** Right column outer height: two REC diameters + distance between centers */
+  const REC_DIAM = 150;
+  const stackSpan = rec2CircleY - rec1CircleY + REC_DIAM;
+  /** Match left wheel to that stack; floor when recs merge (centers coincide) */
+  const BASE_SIZE = Math.max(stackSpan, 270);
+  const R_BASE = BASE_SIZE / 2;
+  const stackCenterY = (rec1CircleY + rec2CircleY) / 2;
+  const baseCircleY = interpolate(baseEnter, [0, 1], [centerY + 50, stackCenterY]);
+  const baseCircleOpacity = preFinalOpacity * titleReady * baseEnter;
+
   const R_REC = 150 / 2;
-  const sectionPillTop = baseCircleY - PILL_ABOVE_CENTER;
+  const pillRowFromBase = baseCircleY - PILL_ABOVE_CENTER;
+  const pillRowClearRec1 =
+    rec1CircleY - REC1_RING_OUTER_TOP - PILL_ABOVE_RING - SECTION_PILL_H;
+  const sectionPillTop = Math.min(pillRowFromBase, pillRowClearRec1);
   const basePriceTop = baseCircleY + R_BASE + PRICE_GAP;
   const rec1PriceTop = rec1CircleY + R_REC + PRICE_GAP;
   const rec2PriceTop = rec2CircleY + R_REC + PRICE_GAP;
@@ -513,7 +528,7 @@ export const CompleteLooksScene: React.FC = () => {
           return (
             <EnergyParticle
               key={`p1-${i}`}
-              x1={baseCircleX + 135}
+              x1={baseCircleX + R_BASE}
               y1={baseCircleY}
               x2={rec1CircleX - 75}
               y2={rec1CircleY}
@@ -529,7 +544,7 @@ export const CompleteLooksScene: React.FC = () => {
           return (
             <EnergyParticle
               key={`p2-${i}`}
-              x1={baseCircleX + 135}
+              x1={baseCircleX + R_BASE}
               y1={baseCircleY}
               x2={rec2CircleX - 75}
               y2={rec2CircleY}
@@ -557,7 +572,7 @@ export const CompleteLooksScene: React.FC = () => {
         }}
       />
 
-      {/* ── Base circle + labels row (AI pill placed with Base — same top) ── */}
+      {/* ── Base circle + labels row (VYON pill same top as Base; lifted if needed for rec1 ring) ── */}
       <CircleCard
         src="complete-looks/1.jpg"
         size={270}
@@ -574,7 +589,7 @@ export const CompleteLooksScene: React.FC = () => {
         Base item
       </div>
       <div style={{ ...SECTION_PILL_STYLE, left: rec1CircleX, top: sectionPillTop, opacity: aiBadgeIn * preFinalOpacity * titleReady }}>
-        AI recommendations
+        VYON recommendations
       </div>
 
       <CirclePriceChip
