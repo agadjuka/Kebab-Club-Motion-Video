@@ -55,6 +55,11 @@ type CircleCardProps = {
   border?: string;
   glow?: string;
   blur?: number;
+  /** Exit scatter (handoff): offsets in px × unit `scatterAmt` */
+  scatterDx?: number;
+  scatterDy?: number;
+  scatterR?: number;
+  scatterAmt?: number;
 };
 
 const CircleCard: React.FC<CircleCardProps> = ({
@@ -67,18 +72,26 @@ const CircleCard: React.FC<CircleCardProps> = ({
   border = "rgba(255,255,255,0.14)",
   glow = "0 0 0 rgba(0,0,0,0)",
   blur = 0,
-}) => (
+  scatterDx = 0,
+  scatterDy = 0,
+  scatterR = 0,
+  scatterAmt = 0,
+}) => {
+  const ox = scatterDx * scatterAmt;
+  const oy = scatterDy * scatterAmt;
+  const rot = scatterR * scatterAmt;
+  return (
   <div
     style={{
       position: "absolute",
-      left: x - size / 2,
-      top: y - size / 2,
+      left: x - size / 2 + ox,
+      top: y - size / 2 + oy,
       width: size,
       height: size,
       borderRadius: "50%",
       overflow: "hidden",
       border: `1.5px solid ${border}`,
-      transform: `scale(${scale})`,
+      transform: `rotate(${rot}deg) scale(${scale})`,
       opacity,
       boxShadow: glow,
       filter: blur > 0.3 ? `blur(${blur}px)` : undefined,
@@ -89,7 +102,8 @@ const CircleCard: React.FC<CircleCardProps> = ({
       style={{ width: "100%", height: "100%", objectFit: "cover" }}
     />
   </div>
-);
+  );
+};
 
 // ── Perimeter flow ring ─────────────────────────────────────────────────────
 const PerimeterFlow: React.FC<{
@@ -99,12 +113,17 @@ const PerimeterFlow: React.FC<{
   opacity: number;
   rotationDeg: number;
   trailScale?: number;
-}> = ({ x, y, size, opacity, rotationDeg, trailScale = 1 }) => {
+  scatterDx?: number;
+  scatterDy?: number;
+  scatterAmt?: number;
+}> = ({ x, y, size, opacity, rotationDeg, trailScale = 1, scatterDx = 0, scatterDy = 0, scatterAmt = 0 }) => {
+  const ox = scatterDx * scatterAmt;
+  const oy = scatterDy * scatterAmt;
   const ringSize = size + 10;
   const radius = ringSize / 2 - 3;
   const a = (rotationDeg * Math.PI) / 180;
-  const ax = x + Math.cos(a) * radius;
-  const ay = y + Math.sin(a) * radius;
+  const ax = x + ox + Math.cos(a) * radius;
+  const ay = y + oy + Math.sin(a) * radius;
   const tangentDeg = rotationDeg + 90;
   const trailW = 56 * trailScale;
   const trailH = 10 * trailScale;
@@ -113,8 +132,8 @@ const PerimeterFlow: React.FC<{
       <div
         style={{
           position: "absolute",
-          left: x - ringSize / 2,
-          top: y - ringSize / 2,
+          left: x - ringSize / 2 + ox,
+          top: y - ringSize / 2 + oy,
           width: ringSize,
           height: ringSize,
           borderRadius: "50%",
@@ -153,7 +172,12 @@ const CirclePriceChip: React.FC<{
   price: string;
   opacity: number;
   size: "lg" | "sm";
-}> = ({ left, top, price, opacity, size }) => {
+  scatterDx?: number;
+  scatterDy?: number;
+  scatterR?: number;
+  scatterAmt?: number;
+}> = ({ left, top, price, opacity, size, scatterDx = 0, scatterDy = 0, scatterR = 0, scatterAmt = 0 }) => {
+  const ox = scatterDx * scatterAmt;
   const fs = size === "lg" ? 30 : 21;
   const pad = size === "lg" ? "11px 20px" : "8px 14px";
   const rad = size === "lg" ? 16 : 12;
@@ -163,7 +187,7 @@ const CirclePriceChip: React.FC<{
         position: "absolute",
         left,
         top,
-        transform: "translateX(-50%)",
+        transform: `translateX(calc(-50% + ${ox}px))`,
         opacity,
         pointerEvents: "none",
         zIndex: 12,
@@ -233,9 +257,23 @@ const TotalValueGlass: React.FC<{
   flash: number;
   /** 1…1.1: layout + font growth (no transform scale — smoother with glass blur) */
   plaqueScale?: number;
-  /** Exit zoom toward camera (ROI handoff); CSS scale on outer wrapper */
-  exitScale?: number;
-}> = ({ centerX, top, value, opacity, flash, plaqueScale = 1, exitScale = 1 }) => {
+  /** Exit: horizontal px × scatterAmt (one shared spring) */
+  scatterDx?: number;
+  scatterDy?: number;
+  scatterR?: number;
+  scatterAmt?: number;
+}> = ({
+  centerX,
+  top,
+  value,
+  opacity,
+  flash,
+  plaqueScale = 1,
+  scatterDx = 0,
+  scatterDy = 0,
+  scatterR = 0,
+  scatterAmt = 0,
+}) => {
   const s = plaqueScale;
   /** Grow via layout + font size, not transform — avoids raster stepping with backdrop-filter */
   const padT = 12 * s;
@@ -245,14 +283,15 @@ const TotalValueGlass: React.FC<{
   const labelPx = 11 * s;
   const pricePx = 44 * s;
   const gap = 8 * s;
+  const ox = scatterDx * scatterAmt;
   return (
     <div
       style={{
         position: "absolute",
         left: centerX,
         top,
-        transform: `translateX(-50%) scale(${exitScale})`,
-        transformOrigin: "50% 45%",
+        transform: `translateX(calc(-50% + ${ox}px))`,
+        transformOrigin: "50% 50%",
         opacity,
         pointerEvents: "none",
         maxWidth: 400 * s,
@@ -311,7 +350,7 @@ const TotalValueGlass: React.FC<{
 // ── Main scene ──────────────────────────────────────────────────────────────
 export const CompleteLooksScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width } = useVideoConfig();
   const t = frame / fps;
 
   // ── Handoff title only (browser exit ↔ text): one shared spring, soft stagger — rest of scene unchanged
@@ -525,29 +564,22 @@ export const CompleteLooksScene: React.FC = () => {
   const particlesVisible = rec1In > 0.8 && preFinalOpacity > 0.1;
   const lineEndX = interpolate(baseMoveLeft, [0, 1], [centerX + 95, cBase.x + 95]);
 
-  /** Handoff to ROI scene: total plaque scales into camera + dim (globals 831–858). */
+  /** Handoff: one shared spring, large travel past frame edge — no fade, no stagger, no exit blur */
   const EXIT_START = 262;
-  const EXIT_END = 289;
-  const exitToRoi = interpolate(frame, [EXIT_START, EXIT_END], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.in(Easing.cubic),
+  const exitFrm = Math.max(0, frame - EXIT_START);
+  const scatterSpring = spring({
+    frame: exitFrm,
+    fps,
+    config: { damping: 16, stiffness: 110, mass: 0.58 },
   });
-  const exitBlur = exitToRoi * 7;
-  const sceneExitOpacity = 1 - exitToRoi * 0.92;
-  /** Multiplier on top of layout-based plaqueScale — CSS scale toward camera */
-  const exitPlaqueMul = 1 + exitToRoi * 28;
+  const scatterAmt = Math.min(1, scatterSpring);
+  /** Pixels at amt=1 — clears 1920+ canvas from center */
+  const OFF = width * 1.38;
 
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
-      <div
-        style={{
-          opacity: sceneExitOpacity,
-          filter: exitBlur > 0.25 ? `blur(${exitBlur}px)` : undefined,
-        }}
-      >
       <SceneBackground animatedPan panAmplitude={24} />
-
+      <div>
       {/* ── Title: browser nudge, then full slide off-screen left with rec circles ── */}
       <div
         style={{
@@ -588,7 +620,7 @@ export const CompleteLooksScene: React.FC = () => {
         </div>
       </div>
 
-      {/* ── Upsell on Autopilot — staggered type-in + line draw / shimmer / pulse ── */}
+      {/* ── Upsell on Autopilot — type-in; exit: whole row left, gold line right (one spring) ── */}
       <div
         style={{
           position: "absolute",
@@ -599,17 +631,20 @@ export const CompleteLooksScene: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          transform: "translateX(-50%)",
         }}
       >
         <div
           style={{
             display: "flex",
             alignItems: "baseline",
-            gap: 18,
+            gap: 16,
             letterSpacing: "-0.2px",
             fontFamily: "Manrope, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
             whiteSpace: "nowrap",
+            position: "relative",
+            left: "50%",
+            transform: `translateX(calc(-50% - ${OFF * scatterAmt}px))`,
+            willChange: "transform",
           }}
         >
           <div
@@ -621,8 +656,7 @@ export const CompleteLooksScene: React.FC = () => {
               letterSpacing: `${-0.2 + 7.5 * (1 - uUps1)}px`,
               textShadow: "0 2px 28px rgba(0,0,0,0.45)",
               opacity: uUps1,
-              transform: `translateY(${30 * (1 - uUps1)}px) rotate(${-3 * (1 - uUps1)}deg) scale(${0.86 + 0.14 * uUps1})`,
-              filter: uUps1 < 0.97 ? `blur(${8 * (1 - uUps1)}px)` : undefined,
+              transform: `translateX(${-56 * (1 - uUps1)}px)`,
             }}
           >
             Upsell{"\u00A0"}on
@@ -635,7 +669,7 @@ export const CompleteLooksScene: React.FC = () => {
               fontWeight: 700,
               textShadow: "0 0 36px rgba(191,161,95,0.35), 0 2px 24px rgba(0,0,0,0.35)",
               opacity: uUps2,
-              transform: `translateX(${38 * (1 - uUps2)}px) translateY(${12 * (1 - uUps2)}px) scale(${0.78 + 0.22 * uUps2}) skewX(${-10 * (1 - uUps2)}deg)`,
+              transform: `translateX(${96 * (1 - uUps2)}px)`,
             }}
           >
             Autopilot
@@ -647,8 +681,10 @@ export const CompleteLooksScene: React.FC = () => {
             width: 336,
             height: 3 * upsellLineThick,
             position: "relative",
+            left: "50%",
             opacity: Math.min(1, uUpsLineRaw * 1.05),
-            transform: `translateY(${14 * (1 - uUpsLine)}px)`,
+            willChange: "transform",
+            transform: `translateX(calc(-50% + ${OFF * scatterAmt}px - ${40 * (1 - uUpsLine)}px))`,
           }}
         >
           <div
@@ -716,6 +752,7 @@ export const CompleteLooksScene: React.FC = () => {
           background: "linear-gradient(90deg, rgba(191,161,95,0.2), rgba(191,161,95,0.95))",
           boxShadow: "0 0 16px rgba(191,161,95,0.65)",
           opacity: preFinalOpacity * titleReady,
+          transform: `translateX(${-OFF * scatterAmt}px)`,
         }}
       />
 
@@ -767,6 +804,7 @@ export const CompleteLooksScene: React.FC = () => {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
+          transform: `translateX(${-OFF * scatterAmt}px)`,
         }}
       />
 
@@ -779,14 +817,45 @@ export const CompleteLooksScene: React.FC = () => {
         scale={interpolate(baseEnter, [0, 1], [0.72, 1]) * (1 - assembleProgress * 0.18)}
         opacity={baseCircleOpacity}
         glow="0 0 35px rgba(191,161,95,0.22)"
-        blur={assembleBlur}
+        blur={(1 - scatterAmt) * assembleBlur}
+        scatterDx={-OFF}
+        scatterDy={0}
+        scatterR={0}
+        scatterAmt={scatterAmt}
       />
-      <PerimeterFlow x={baseCircleX} y={baseCircleY} size={BASE_SIZE} opacity={baseCircleOpacity} rotationDeg={t * 48} />
+      <PerimeterFlow
+        x={baseCircleX}
+        y={baseCircleY}
+        size={BASE_SIZE}
+        opacity={baseCircleOpacity}
+        rotationDeg={t * 48}
+        scatterDx={-OFF}
+        scatterDy={0}
+        scatterAmt={scatterAmt}
+      />
 
-      <div style={{ ...SECTION_PILL_STYLE, left: baseCircleX, top: sectionPillTop, opacity: baseCircleOpacity }}>
+      <div
+        style={{
+          ...SECTION_PILL_STYLE,
+          left: baseCircleX,
+          top: sectionPillTop,
+          opacity: baseCircleOpacity,
+          willChange: "transform",
+          transform: `translateX(calc(-50% - ${OFF * scatterAmt}px))`,
+        }}
+      >
         Base item
       </div>
-      <div style={{ ...SECTION_PILL_STYLE, left: rec1CircleX, top: sectionPillTop, opacity: aiBadgeIn * preFinalOpacity * titleReady }}>
+      <div
+        style={{
+          ...SECTION_PILL_STYLE,
+          left: rec1CircleX,
+          top: sectionPillTop,
+          opacity: aiBadgeIn * preFinalOpacity * titleReady,
+          willChange: "transform",
+          transform: `translateX(calc(-50% - ${OFF * scatterAmt}px))`,
+        }}
+      >
         VYON recommendations
       </div>
 
@@ -796,6 +865,10 @@ export const CompleteLooksScene: React.FC = () => {
         price="$75"
         opacity={baseCircleOpacity}
         size="lg"
+        scatterDx={OFF}
+        scatterDy={0}
+        scatterR={0}
+        scatterAmt={scatterAmt}
       />
 
       {/* ── Recommendation circles ──────────────────────────────────────── */}
@@ -807,15 +880,33 @@ export const CompleteLooksScene: React.FC = () => {
         scale={(0.82 + rec1In * 0.18) * (1 - assembleProgress * 0.62)}
         opacity={rec1In * preFinalOpacity * titleReady}
         glow="0 0 16px rgba(191,161,95,0.20)"
-        blur={assembleBlur * 0.8}
+        blur={(1 - scatterAmt) * assembleBlur * 0.8}
+        scatterDx={-OFF}
+        scatterDy={0}
+        scatterR={0}
+        scatterAmt={scatterAmt}
       />
-      <PerimeterFlow x={rec1CircleX} y={rec1CircleY} size={150} opacity={rec1In * preFinalOpacity * titleReady} rotationDeg={-t * 58} trailScale={0.62} />
+      <PerimeterFlow
+        x={rec1CircleX}
+        y={rec1CircleY}
+        size={150}
+        opacity={rec1In * preFinalOpacity * titleReady}
+        rotationDeg={-t * 58}
+        trailScale={0.62}
+        scatterDx={-OFF}
+        scatterDy={0}
+        scatterAmt={scatterAmt}
+      />
       <CirclePriceChip
         left={rec1CircleX}
         top={rec1PriceTop}
         price="$95"
         opacity={rec1In * preFinalOpacity * titleReady}
         size="sm"
+        scatterDx={OFF}
+        scatterDy={0}
+        scatterR={0}
+        scatterAmt={scatterAmt}
       />
 
       <CircleCard
@@ -826,15 +917,33 @@ export const CompleteLooksScene: React.FC = () => {
         scale={(0.82 + rec2In * 0.18) * (1 - assembleProgress * 0.62)}
         opacity={rec2In * preFinalOpacity * titleReady}
         glow="0 0 16px rgba(191,161,95,0.20)"
-        blur={assembleBlur * 0.8}
+        blur={(1 - scatterAmt) * assembleBlur * 0.8}
+        scatterDx={-OFF}
+        scatterDy={0}
+        scatterR={0}
+        scatterAmt={scatterAmt}
       />
-      <PerimeterFlow x={rec2CircleX} y={rec2CircleY} size={150} opacity={rec2In * preFinalOpacity * titleReady} rotationDeg={t * 54} trailScale={0.62} />
+      <PerimeterFlow
+        x={rec2CircleX}
+        y={rec2CircleY}
+        size={150}
+        opacity={rec2In * preFinalOpacity * titleReady}
+        rotationDeg={t * 54}
+        trailScale={0.62}
+        scatterDx={-OFF}
+        scatterDy={0}
+        scatterAmt={scatterAmt}
+      />
       <CirclePriceChip
         left={rec2CircleX}
         top={rec2PriceTop}
         price="$120"
         opacity={rec2In * preFinalOpacity * titleReady}
         size="sm"
+        scatterDx={OFF}
+        scatterDy={0}
+        scatterR={0}
+        scatterAmt={scatterAmt}
       />
 
       {/* ── Merge flash ────────────────────────────────────────────────── */}
@@ -850,6 +959,7 @@ export const CompleteLooksScene: React.FC = () => {
           opacity: mergeFlash,
           filter: "blur(20px)",
           pointerEvents: "none",
+          transform: `translateX(${-OFF * scatterAmt}px)`,
         }}
       />
 
@@ -864,7 +974,7 @@ export const CompleteLooksScene: React.FC = () => {
           borderRadius: "50%",
           border: "2px solid rgba(191,161,95,0.52)",
           opacity: shockFade * (1 - preFinalOpacity),
-          transform: `scale(${0.72 + shockwave * 1.35})`,
+          transform: `translateX(${-OFF * scatterAmt}px) scale(${0.72 + shockwave * 1.35})`,
           boxShadow: "0 0 60px rgba(191,161,95,0.45)",
         }}
       />
@@ -878,7 +988,7 @@ export const CompleteLooksScene: React.FC = () => {
           borderRadius: "50%",
           border: "1.5px solid rgba(191,161,95,0.35)",
           opacity: shockFade2 * (1 - preFinalOpacity),
-          transform: `scale(${0.65 + shockwave2 * 1.6})`,
+          transform: `translateX(${-OFF * scatterAmt}px) scale(${0.65 + shockwave2 * 1.6})`,
           boxShadow: "0 0 40px rgba(191,161,95,0.25)",
         }}
       />
@@ -897,7 +1007,7 @@ export const CompleteLooksScene: React.FC = () => {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          transform: `rotate(${t * 18}deg) scale(${finalRingPulse})`,
+          transform: `translateX(${-OFF * scatterAmt}px) rotate(${t * 18}deg) scale(${finalRingPulse})`,
           transformOrigin: "50% 50%",
           background: `conic-gradient(from ${t * 60}deg, transparent 0%, rgba(191,161,95,0.25) 25%, transparent 50%, rgba(191,161,95,0.15) 75%, transparent 100%)`,
           boxShadow: `0 0 ${finalRingGlow}px rgba(191,161,95,0.38), 0 0 ${finalRingGlow * 1.4}px rgba(191,161,95,0.12)`,
@@ -917,19 +1027,10 @@ export const CompleteLooksScene: React.FC = () => {
         })}
         border="rgba(191,161,95,0.8)"
         glow={`0 0 ${18 + Math.sin(t * 1.8) * 3}px rgba(191,161,95,0.32), 0 0 ${36 + Math.sin(t * 1.8) * 5}px rgba(191,161,95,0.18)`}
-      />
-
-      </div>
-
-      <AbsoluteFill
-        style={{
-          pointerEvents: "none",
-          zIndex: 40,
-          background:
-            exitToRoi < 0.14
-              ? `rgba(191,161,95,${exitToRoi * 0.55})`
-              : `rgba(0,0,0,${0.06 + ((exitToRoi - 0.14) / 0.86) * 0.94})`,
-        }}
+        scatterDx={-OFF}
+        scatterDy={0}
+        scatterR={0}
+        scatterAmt={scatterAmt}
       />
 
       <TotalValueGlass
@@ -942,8 +1043,13 @@ export const CompleteLooksScene: React.FC = () => {
         })}
         flash={counterFlash}
         plaqueScale={totalPlaqueScale}
-        exitScale={exitPlaqueMul}
+        scatterDx={OFF}
+        scatterDy={0}
+        scatterR={0}
+        scatterAmt={scatterAmt}
       />
+
+      </div>
     </AbsoluteFill>
   );
 };

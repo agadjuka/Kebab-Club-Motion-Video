@@ -6,9 +6,17 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { loadFont } from "@remotion/google-fonts/Manrope";
+import { AnimatedWord } from "../components/AnimatedWord";
 import { SceneBackground } from "../components/SceneBackground";
 
+const { fontFamily: manropeFontFamily } = loadFont("normal", {
+  weights: ["300", "700"],
+  subsets: ["latin"],
+});
+
 const GOLD = "rgba(191,161,95,1)";
+const GOLD_SHADOW = "0 0 32px rgba(191,161,95,0.55), 0 0 10px rgba(191,161,95,0.28)";
 const CREAM = "rgba(242,240,233,0.95)";
 
 type StatCardProps = {
@@ -142,87 +150,83 @@ const StatCard: React.FC<StatCardProps> = ({
 };
 
 /**
- * After Complete Looks: ROI stats — transition from prev scene handled in CompleteLooks (zoom); this scene continues from black.
+ * After Complete Looks: spring scatter in prev scene → black → ROI title (same word animation as TextScene) + stats.
  */
 export const RoiVisualTrustScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
 
-  const gridOp = interpolate(frame, [4, 22], [0, 1], {
+  /** Same soft fade-in window as TextScene (title only — background is always on) */
+  const sceneOpacity = interpolate(frame, [0, 6], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  const titleReveal = interpolate(frame, [10, 44], [0, 100], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const titleY = interpolate(frame, [10, 40], [22, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const titleOp = interpolate(frame, [10, 32], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.quad),
-  });
-
-  const cardBase = 48;
+  const cardBase = 44;
   const stagger = 3;
-  const countBase = 78;
+  const countBase = 74;
   const countLen = 34;
 
   return (
-    <AbsoluteFill style={{ background: "#030303" }}>
-      <div style={{ opacity: gridOp }}>
-        <SceneBackground animatedPan panAmplitude={20} />
-      </div>
-
-      <AbsoluteFill
-        style={{
-          pointerEvents: "none",
-          opacity: interpolate(frame, [0, 8], [1, 0], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }),
-          background: "radial-gradient(ellipse at 50% 45%, rgba(191,161,95,0.15) 0%, #030303 55%)",
-        }}
-      />
+    <AbsoluteFill style={{ background: "#050505" }}>
+      {/* Same grid + pan as Complete Looks — continuous across the cut */}
+      <SceneBackground animatedPan panAmplitude={24} />
 
       <div
         style={{
           position: "absolute",
-          left: "50%",
-          top: 88,
-          transform: `translateX(-50%) translateY(${titleY}px)`,
-          textAlign: "center",
-          opacity: titleOp,
+          top: "36%",
+          left: 0,
+          right: 0,
+          transform: "translateY(-50%)",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 10,
+          padding: "0 80px",
           zIndex: 10,
-          clipPath: `inset(${100 - titleReveal}% 0 0 0)`,
+          opacity: sceneOpacity,
         }}
       >
         <div
           style={{
-            fontFamily: "Manrope, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            alignItems: "baseline",
+            gap: "0.26em",
+            fontFamily: manropeFontFamily,
             fontSize: 46,
             fontWeight: 300,
+            letterSpacing: "-0.5px",
             color: CREAM,
-            letterSpacing: "-0.03em",
-            lineHeight: 1.15,
+            lineHeight: 1,
           }}
         >
-          The ROI of{" "}
-          <span
-            style={{
-              fontStyle: "italic",
-              fontWeight: 600,
-              color: GOLD,
-              textShadow: "0 0 40px rgba(191,161,95,0.35)",
-            }}
-          >
-            Visual Trust
-          </span>
+          <AnimatedWord enterFrame={4}>The</AnimatedWord>
+          <AnimatedWord enterFrame={8}>ROI</AnimatedWord>
+          <AnimatedWord enterFrame={12}>of</AnimatedWord>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            alignItems: "baseline",
+            gap: "0.22em",
+            fontFamily: manropeFontFamily,
+            fontSize: 46,
+            lineHeight: 1,
+          }}
+        >
+          <AnimatedWord enterFrame={18} color={GOLD} textShadow={GOLD_SHADOW} fontWeight={600} fontStyle="italic">
+            Visual
+          </AnimatedWord>
+          <AnimatedWord enterFrame={22} color={GOLD} textShadow={GOLD_SHADOW} fontWeight={600} fontStyle="italic">
+            Trust
+          </AnimatedWord>
         </div>
       </div>
 
@@ -230,8 +234,8 @@ export const RoiVisualTrustScene: React.FC = () => {
         style={{
           position: "absolute",
           left: "50%",
-          top: 210,
-          transform: "translateX(-50%)",
+          top: "58%",
+          transform: "translate(-50%, -50%)",
           display: "flex",
           flexDirection: "row",
           gap: 22,

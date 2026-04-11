@@ -12,6 +12,7 @@ export type AnimatedWordProps = {
   color?: string;
   textShadow?: string;
   fontWeight?: React.CSSProperties["fontWeight"];
+  fontStyle?: React.CSSProperties["fontStyle"];
   /** Renders an animated underline — intended for highlighted brand words */
   showUnderline?: boolean;
 };
@@ -28,6 +29,7 @@ export const AnimatedWord: React.FC<AnimatedWordProps> = ({
   color = "rgba(242, 240, 233, 0.95)",
   textShadow,
   fontWeight,
+  fontStyle,
   showUnderline = false,
 }) => {
   const frame = useCurrentFrame();
@@ -103,6 +105,7 @@ export const AnimatedWord: React.FC<AnimatedWordProps> = ({
         color,
         textShadow,
         fontWeight,
+        fontStyle,
         letterSpacing: `${enterTracking}em`,
         filter: enterBlur > 0.3 ? `blur(${enterBlur}px)` : undefined,
         willChange: "transform, opacity, filter",
