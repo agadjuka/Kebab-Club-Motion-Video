@@ -413,12 +413,13 @@ export const CompleteLooksScene: React.FC = () => {
     easing: Easing.out(Easing.back(1.35)),
   });
   const uUpsLine = Math.min(uUpsLineRaw, 1);
-  /** Moving highlight on the gold bar */
-  const upsellLineSweep = 48 + 16 * Math.sin(t * 2.45 + uUpsLine * 1.4);
-  const upsellLineGlow = 15 + 12 * Math.sin(t * 3.05 + 0.35);
-  const upsellShimmerX = 50 * Math.sin(t * 2.15 + 0.8);
-  /** Whole line “breathing” while visible */
-  const upsellLineThick = 1 + 0.14 * uUpsLine * Math.sin(t * 2.75);
+  /** Upsell underline: same gold gradient as TextScene, no laser — spring in + smooth widen / narrow (breath) */
+  const upsellDividerScale = spring({
+    frame: Math.max(0, frame - (UPSELL_START + 11)),
+    fps,
+    config: { damping: 20, mass: 0.55, stiffness: 80 },
+  });
+  const upsellLineBreathScale = 1 + 0.09 * uUpsLine * Math.sin(t * 1.55);
 
   // ── Circle choreography ───────────────────────────────────────────────────
   const baseEnter = interpolate(frame, [sceneStart + 2, sceneStart + 16], [0, 1], {
@@ -689,60 +690,24 @@ export const CompleteLooksScene: React.FC = () => {
         </div>
         <div
           style={{
-            marginTop: 18,
-            width: 336,
-            height: 3 * upsellLineThick,
+            marginTop: 16,
+            width: 280,
+            height: 2,
             position: "relative",
+            borderRadius: 1,
             opacity: Math.min(1, uUpsLineRaw * 1.05),
+            overflow: "hidden",
             willChange: "transform",
-            transform: `translateX(${OFF * eLine - 40 * (1 - uUpsLine)}px)`,
+            transformOrigin: "50% 50%",
+            transform: `translateX(${OFF * eLine - 40 * (1 - uUpsLine)}px) scaleX(${upsellDividerScale * upsellLineBreathScale})`,
           }}
         >
           <div
             style={{
               position: "absolute",
               inset: 0,
-              borderRadius: 2,
-              overflow: "hidden",
-              clipPath: `polygon(0 0, ${Math.min(100, Math.max(0, uUpsLineRaw * 100))}% 0, ${Math.min(100, Math.max(0, uUpsLineRaw * 100))}% 100%, 0 100%)`,
-            }}
-          >
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                background: `linear-gradient(90deg, rgba(191,161,95,0.2) 0%, rgba(191,161,95,0.45) 30%, rgba(191,161,95,0.55) 70%, rgba(191,161,95,0.2) 100%)`,
-              }}
-            />
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                width: "220%",
-                left: `${-60 + upsellShimmerX}%`,
-                background: `linear-gradient(90deg, transparent 0%, transparent 35%, rgba(255,252,240,0.95) 50%, transparent 65%, transparent 100%)`,
-                opacity: 0.35 + 0.4 * uUpsLine,
-              }}
-            />
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                background: `linear-gradient(90deg, transparent 0%, rgba(191,161,95,0.35) ${Math.max(6, upsellLineSweep - 20)}%, rgba(255,248,230,0.98) ${upsellLineSweep}%, rgba(191,161,95,0.35) ${Math.min(94, upsellLineSweep + 20)}%, transparent 100%)`,
-                opacity: 0.85,
-              }}
-            />
-          </div>
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              width: "100%",
-              height: 1,
-              transform: "translate(-50%, -50%)",
-              boxShadow: `0 0 ${upsellLineGlow}px rgba(191,161,95,${0.38 + 0.26 * Math.sin(t * 3.2)}), 0 0 ${8 + 6 * uUpsLine}px rgba(191,161,95,0.35)`,
-              pointerEvents: "none",
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(191,161,95,0.5) 18%, rgba(191,161,95,0.7) 50%, rgba(191,161,95,0.5) 82%, transparent 100%)",
             }}
           />
         </div>
