@@ -325,6 +325,16 @@ export const CompleteLooksScene: React.FC = () => {
     easing: Easing.inOut(Easing.cubic),
   });
 
+  /** Full exit: off-screen left + fade + blur (starts just before rec spring) */
+  const TITLE_EXIT_LEFT_START = sceneStart + 39;
+  const TITLE_EXIT_LEFT_END = sceneStart + 62;
+  const titleExitLeft = interpolate(frame, [TITLE_EXIT_LEFT_START, TITLE_EXIT_LEFT_END], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    /** Sharp at start (most travel early), soft landing — not slow-in */
+    easing: Easing.bezier(0.12, 0.85, 0.22, 1),
+  });
+
   // ── Circle choreography ───────────────────────────────────────────────────
   const baseEnter = interpolate(frame, [sceneStart + 2, sceneStart + 16], [0, 1], {
     extrapolateLeft: "clamp",
@@ -467,13 +477,17 @@ export const CompleteLooksScene: React.FC = () => {
     <AbsoluteFill style={{ background: "#050505" }}>
       <SceneBackground animatedPan panAmplitude={24} />
 
-      {/* ── Title: coordinated handoff with browser exit (overlap 510–519) ── */}
+      {/* ── Title: browser nudge, then full slide off-screen left with rec circles ── */}
       <div
         style={{
           position: "absolute",
           left: "50%",
           top: 142,
-          transform: `translateX(-50%) translateY(${-72 * titleExitProgress}px) scale(${1 - 0.09 * titleExitProgress})`,
+          zIndex: 20,
+          pointerEvents: "none",
+          opacity: 1 - titleExitLeft,
+          filter: `blur(${10 * titleExitLeft}px)`,
+          transform: `translateX(calc(-50% - ${1120 * titleExitLeft}px)) translateY(${-72 * titleExitProgress}px) scale(${(1 - 0.09 * titleExitProgress) * (1 - 0.08 * titleExitLeft)}) rotate(${-4 * titleExitLeft}deg)`,
           transformOrigin: "50% 50%",
           display: "flex",
           alignItems: "baseline",
