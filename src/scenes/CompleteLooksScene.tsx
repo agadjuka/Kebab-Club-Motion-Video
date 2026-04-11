@@ -349,6 +349,15 @@ export const CompleteLooksScene: React.FC = () => {
     easing: Easing.bezier(0.12, 0.85, 0.22, 1),
   });
 
+  /** Composition ~23s: 510 + 180 = 690 → local frame 180 = sceneStart + 137 */
+  const UPSELL_START = sceneStart + 137;
+  const upsellSpring = spring({
+    frame: Math.max(0, frame - UPSELL_START),
+    fps,
+    config: { damping: 19, stiffness: 125, mass: 0.68 },
+  });
+  const upsellT = Math.min(Math.max(upsellSpring, 0), 1);
+
   // ── Circle choreography ───────────────────────────────────────────────────
   const baseEnter = interpolate(frame, [sceneStart + 2, sceneStart + 16], [0, 1], {
     extrapolateLeft: "clamp",
@@ -535,6 +544,69 @@ export const CompleteLooksScene: React.FC = () => {
           <span style={{ display: "inline-block", transform: `translateY(${titleLift(lineC)}px) scale(${titleScale(lineC)})`, opacity: titleFade(lineC), filter: titleBlur(lineC) > 0.15 ? `blur(${titleBlur(lineC)}px)` : undefined }}>just</span>
           <span style={{ display: "inline-block", transform: `translateY(${titleLift(lineD)}px) scale(${titleScale(lineD)})`, opacity: titleFade(lineD), filter: titleBlur(lineD) > 0.15 ? `blur(${titleBlur(lineD)}px)` : undefined }}>items</span>
         </div>
+      </div>
+
+      {/* ── Upsell on Autopilot — same voice as hero title (no glass); UPSELL_START ≈ 23s comp. ── */}
+      <div
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: 44,
+          zIndex: 24,
+          pointerEvents: "none",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          transform: `translateX(-50%) translateY(${-22 + 22 * upsellT}px) scale(${0.94 + 0.06 * upsellT})`,
+          transformOrigin: "50% 50%",
+          opacity: upsellT,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "baseline",
+            gap: 18,
+            letterSpacing: "-0.2px",
+            fontFamily: "Manrope, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <div
+            style={{
+              fontSize: 52,
+              color: CREAM,
+              lineHeight: 1,
+              fontWeight: 300,
+              textShadow: "0 2px 28px rgba(0,0,0,0.45)",
+            }}
+          >
+            Upsell{"\u00A0"}on
+          </div>
+          <div
+            style={{
+              fontSize: 52,
+              color: GOLD,
+              lineHeight: 1,
+              fontWeight: 700,
+              textShadow: "0 0 36px rgba(191,161,95,0.35), 0 2px 24px rgba(0,0,0,0.35)",
+            }}
+          >
+            Autopilot
+          </div>
+        </div>
+        <div
+          style={{
+            marginTop: 14,
+            width: 320,
+            height: 2,
+            borderRadius: 1,
+            transform: `scaleX(${upsellT})`,
+            transformOrigin: "50% 50%",
+            background: "linear-gradient(90deg, transparent 0%, rgba(191,161,95,0.55) 20%, rgba(191,161,95,0.95) 50%, rgba(191,161,95,0.55) 80%, transparent 100%)",
+            boxShadow: "0 0 18px rgba(191,161,95,0.45)",
+          }}
+        />
       </div>
 
       {/* ── Connecting line with energy particles ──────────────────────── */}
