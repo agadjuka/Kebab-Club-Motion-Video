@@ -61,6 +61,8 @@ function getListRowStartFrame(lineIndex: number): number {
 /** `popPhase` window ends at landFrame + 18 — keep scene running until after that. */
 const POP_PHASE_TAIL_FRAMES = 18;
 const SCENE_TAIL_BUFFER_FRAMES = 24;
+/** Footnote starts this many frames after the third stats row begins. */
+const FOOTNOTE_DELAY_AFTER_THIRD_ROW_FRAMES = 10;
 
 /**
  * Minimum `<Sequence durationInFrames>` for this scene (last row land + pop + buffer).
@@ -70,7 +72,8 @@ export const ROI_SCENE_REQUIRED_LOCAL_FRAMES =
   getListRowStartFrame(LIST_ROWS.length - 1) +
   FRAMES_ROW_START_TO_LAND +
   POP_PHASE_TAIL_FRAMES +
-  SCENE_TAIL_BUFFER_FRAMES;
+  SCENE_TAIL_BUFFER_FRAMES +
+  FOOTNOTE_DELAY_AFTER_THIRD_ROW_FRAMES;
 
 type RevealLineProps = {
   label: string;
@@ -325,7 +328,8 @@ export const RoiVisualTrustScene: React.FC = () => {
   });
 
   const thirdRowStart = getListRowStartFrame(2);
-  const footnoteLocal = frame - thirdRowStart;
+  const footnoteStartFrame = thirdRowStart + FOOTNOTE_DELAY_AFTER_THIRD_ROW_FRAMES;
+  const footnoteLocal = frame - footnoteStartFrame;
   const footnoteOpacity = interpolate(footnoteLocal, [0, FOOTNOTE_REVEAL_FRAMES], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
