@@ -14,46 +14,6 @@ import { SceneBackground } from "../components/SceneBackground";
 const GOLD = "rgba(191,161,95,1)";
 const CREAM = "rgba(242,240,233,0.95)";
 
-const DIGIT_H = 78;
-const OdometerDigit: React.FC<{ value: number; blurAmount: number }> = ({
-  value,
-  blurAmount,
-}) => {
-  const offset = -value * DIGIT_H;
-  return (
-    <div
-      style={{
-        display: "inline-block",
-        height: DIGIT_H,
-        overflow: "hidden",
-        verticalAlign: "top",
-      }}
-    >
-      <div
-        style={{
-          transform: `translateY(${offset}px)`,
-          filter: blurAmount > 0.5 ? `blur(${blurAmount}px)` : undefined,
-          transition: "none",
-        }}
-      >
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
-          <div
-            key={d}
-            style={{
-              height: DIGIT_H,
-              lineHeight: `${DIGIT_H}px`,
-              textAlign: "center",
-              width: 48,
-            }}
-          >
-            {d}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
 // ── Particle that travels along a line ──────────────────────────────────────
 const EnergyParticle: React.FC<{
   x1: number;
@@ -186,6 +146,149 @@ const PerimeterFlow: React.FC<{
   );
 };
 
+/** Modern price chip under circles — glass + tabular figures, same palette */
+const CirclePriceChip: React.FC<{
+  left: number;
+  top: number;
+  price: string;
+  opacity: number;
+  size: "lg" | "sm";
+}> = ({ left, top, price, opacity, size }) => {
+  const fs = size === "lg" ? 30 : 21;
+  const pad = size === "lg" ? "11px 20px" : "8px 14px";
+  const rad = size === "lg" ? 16 : 12;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left,
+        top,
+        transform: "translateX(-50%)",
+        opacity,
+        pointerEvents: "none",
+        zIndex: 12,
+      }}
+    >
+      <div
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: pad,
+          borderRadius: rad,
+          background: "linear-gradient(165deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.12) 100%)",
+          border: "1px solid rgba(191,161,95,0.32)",
+          boxShadow:
+            "0 0 0 1px rgba(255,255,255,0.04) inset, 0 10px 40px rgba(0,0,0,0.45), 0 2px 12px rgba(191,161,95,0.08)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
+            fontSize: fs,
+            fontWeight: 600,
+            fontVariantNumeric: "tabular-nums",
+            letterSpacing: "-0.04em",
+            color: "rgba(242,240,233,0.96)",
+            lineHeight: 1,
+          }}
+        >
+          {price}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const SECTION_PILL_STYLE: React.CSSProperties = {
+  position: "absolute",
+  transform: "translateX(-50%)",
+  padding: "10px 22px",
+  borderRadius: 999,
+  border: "1px solid rgba(191,161,95,0.38)",
+  color: "rgba(242,240,233,0.94)",
+  fontSize: 13,
+  fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
+  fontWeight: 600,
+  letterSpacing: "0.12em",
+  textTransform: "uppercase",
+  background: "linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.22) 100%)",
+  backdropFilter: "blur(12px)",
+  WebkitBackdropFilter: "blur(12px)",
+  boxShadow: "0 0 0 1px rgba(255,255,255,0.06) inset, 0 10px 32px rgba(0,0,0,0.4)",
+  textAlign: "center",
+  whiteSpace: "nowrap",
+  zIndex: 16,
+};
+
+/** Total Value under final circle — same glass language as price chips */
+const TotalValueGlass: React.FC<{
+  centerX: number;
+  top: number;
+  value: number;
+  opacity: number;
+  scale: number;
+  flash: number;
+}> = ({ centerX, top, value, opacity, scale, flash }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: centerX,
+      top,
+      transform: "translateX(-50%)",
+      opacity,
+      pointerEvents: "none",
+      width: 380,
+      textAlign: "center",
+    }}
+  >
+    <div
+      style={{
+        display: "inline-block",
+        padding: "18px 32px 20px",
+        borderRadius: 20,
+        background: "linear-gradient(165deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.12) 100%)",
+        border: "1px solid rgba(191,161,95,0.32)",
+        boxShadow:
+          "0 0 0 1px rgba(255,255,255,0.04) inset, 0 10px 40px rgba(0,0,0,0.45), 0 2px 12px rgba(191,161,95,0.08)",
+        backdropFilter: "blur(12px)",
+        WebkitBackdropFilter: "blur(12px)",
+      }}
+    >
+      <div
+        style={{
+          fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
+          fontSize: 11,
+          fontWeight: 600,
+          letterSpacing: "0.16em",
+          textTransform: "uppercase",
+          color: "rgba(242,240,233,0.52)",
+        }}
+      >
+        Total value
+      </div>
+      <div
+        style={{
+          marginTop: 10,
+          fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
+          fontSize: 44,
+          fontWeight: 600,
+          fontVariantNumeric: "tabular-nums",
+          letterSpacing: "-0.04em",
+          lineHeight: 1,
+          color: "rgba(242,240,233,0.96)",
+          transform: `scale(${scale})`,
+          textShadow: `0 0 ${18 + flash * 16}px rgba(191,161,95,${0.25 + flash * 0.35})`,
+        }}
+      >
+        ${Math.round(value)}
+      </div>
+    </div>
+  </div>
+);
+
 // ── Main scene ──────────────────────────────────────────────────────────────
 export const CompleteLooksScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -291,16 +394,6 @@ export const CompleteLooksScene: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const counterVal = Math.round(counterRaw);
-  const counterSpeed = Math.abs(
-    counterRaw -
-      interpolate(Math.max(0, frame - 1), [sceneStart + 126, sceneStart + 158], [75, 290], {
-        extrapolateLeft: "clamp",
-        extrapolateRight: "clamp",
-        easing: Easing.out(Easing.cubic),
-      }),
-  );
-  const odometerBlur = Math.min(8, counterSpeed * 1.2);
   const counterPop = interpolate(frame, [sceneStart + 156, sceneStart + 164], [1.18, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -311,20 +404,18 @@ export const CompleteLooksScene: React.FC = () => {
     extrapolateRight: "clamp",
   });
 
-  // ── Button ────────────────────────────────────────────────────────────────
-  const buttonIn = interpolate(frame, [sceneStart + 168, sceneStart + 184], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.back(1.5)),
-  });
-
   // ── Positions ─────────────────────────────────────────────────────────────
   const centerX = 640;
   const centerY = 390;
   const cBase = { x: 430, y: 420 };
   const cRec1 = { x: 860, y: 320 };
-  const cRec2 = { x: 860, y: 515 };
+  const cRec2 = { x: 860, y: 548 };
   const cFinal = { x: 640, y: 330 };
+
+  /** Gap between circle rim and price chip (px) — tight but no overlap */
+  const PRICE_GAP = 11;
+  /** Section pills (Base / AI): same row, below title, above circles */
+  const PILL_ABOVE_CENTER = 198;
 
   const baseX = interpolate(assembleProgress, [0, 1], [cBase.x, cFinal.x]);
   const baseY = interpolate(assembleProgress, [0, 1], [cBase.y, cFinal.y]);
@@ -341,24 +432,21 @@ export const CompleteLooksScene: React.FC = () => {
   const baseCircleX = interpolate(baseMoveLeft, [0, 1], [centerX, baseX]);
   const baseCircleY = interpolate(baseEnter, [0, 1], [centerY + 50, baseY]);
   const baseCircleOpacity = preFinalOpacity * titleReady * baseEnter;
-  const aiBadgeX = interpolate(assembleProgress, [0, 1], [cRec1.x, cFinal.x]);
-  const aiBadgeY = interpolate(assembleProgress, [0, 1], [cRec1.y - 120, cFinal.y - 226]);
   const rec1CircleX = interpolate(rec1In, [0, 1], [cRec1.x, rec1X]);
   const rec1CircleY = interpolate(rec1In, [0, 1], [cRec1.y + 90, rec1Y]);
   const rec2CircleX = interpolate(rec2In, [0, 1], [cRec2.x, rec2X]);
   const rec2CircleY = interpolate(rec2In, [0, 1], [cRec2.y + 90, rec2Y]);
 
+  const R_BASE = 270 / 2;
+  const R_REC = 150 / 2;
+  const sectionPillTop = baseCircleY - PILL_ABOVE_CENTER;
+  const basePriceTop = baseCircleY + R_BASE + PRICE_GAP;
+  const rec1PriceTop = rec1CircleY + R_REC + PRICE_GAP;
+  const rec2PriceTop = rec2CircleY + R_REC + PRICE_GAP;
+
   const assembleBlur = assembleProgress * 6;
   const particlesVisible = rec1In > 0.8 && preFinalOpacity > 0.1;
   const lineEndX = interpolate(baseMoveLeft, [0, 1], [centerX + 95, cBase.x + 95]);
-
-  // ── Odometer digits ───────────────────────────────────────────────────────
-  const d1 = Math.floor(counterVal / 100) % 10;
-  const d2 = Math.floor(counterVal / 10) % 10;
-  const d3 = counterVal % 10;
-  const smoothD1 = counterRaw / 100;
-  const smoothD2 = (counterRaw % 100) / 10;
-  const smoothD3 = counterRaw % 10;
 
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
@@ -469,31 +557,7 @@ export const CompleteLooksScene: React.FC = () => {
         }}
       />
 
-      {/* ── AI Badge ───────────────────────────────────────────────────── */}
-      <div
-        style={{
-          position: "absolute",
-          left: aiBadgeX,
-          top: aiBadgeY,
-          padding: "9px 20px",
-          borderRadius: 999,
-          border: "1px solid rgba(191,161,95,0.45)",
-          color: "rgba(242,240,233,0.9)",
-          fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-          fontSize: 20,
-          letterSpacing: "0.08em",
-          opacity: aiBadgeIn * preFinalOpacity * titleReady,
-          transform: `translateX(-50%) translateY(${interpolate(aiBadgeIn, [0, 1], [10, 0])}px)`,
-          background: "rgba(20, 12, 3, 0.55)",
-          backdropFilter: "blur(6px)",
-          textAlign: "center",
-          whiteSpace: "nowrap",
-        }}
-      >
-        AI RECOMMENDATIONS
-      </div>
-
-      {/* ── Base circle + label ─────────────────────────────────────────── */}
+      {/* ── Base circle + labels row (AI pill placed with Base — same top) ── */}
       <CircleCard
         src="complete-looks/1.jpg"
         size={270}
@@ -506,45 +570,20 @@ export const CompleteLooksScene: React.FC = () => {
       />
       <PerimeterFlow x={baseCircleX} y={baseCircleY} size={270} opacity={baseCircleOpacity} rotationDeg={t * 48} />
 
-      <div
-        style={{
-          position: "absolute",
-          left: baseCircleX,
-          top: baseCircleY - 240,
-          transform: "translateX(-50%)",
-          padding: "9px 18px",
-          borderRadius: 999,
-          border: "1px solid rgba(191,161,95,0.40)",
-          color: "rgba(242,240,233,0.9)",
-          fontSize: 20,
-          fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-          letterSpacing: "0.08em",
-          background: "rgba(13, 10, 8, 0.56)",
-          backdropFilter: "blur(5px)",
-          textAlign: "center",
-          whiteSpace: "nowrap",
-          opacity: baseCircleOpacity,
-        }}
-      >
-        Base Item
+      <div style={{ ...SECTION_PILL_STYLE, left: baseCircleX, top: sectionPillTop, opacity: baseCircleOpacity }}>
+        Base item
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: baseCircleX,
-          top: baseCircleY + 136,
-          transform: "translateX(-50%)",
-          color: CREAM,
-          fontSize: 44,
-          fontWeight: 600,
-          fontFamily: 'Georgia, "Times New Roman", serif',
-          opacity: baseCircleOpacity,
-          textAlign: "center",
-          width: 180,
-        }}
-      >
-        $75
+      <div style={{ ...SECTION_PILL_STYLE, left: rec1CircleX, top: sectionPillTop, opacity: aiBadgeIn * preFinalOpacity * titleReady }}>
+        AI recommendations
       </div>
+
+      <CirclePriceChip
+        left={baseCircleX}
+        top={basePriceTop}
+        price="$75"
+        opacity={baseCircleOpacity}
+        size="lg"
+      />
 
       {/* ── Recommendation circles ──────────────────────────────────────── */}
       <CircleCard
@@ -558,7 +597,13 @@ export const CompleteLooksScene: React.FC = () => {
         blur={assembleBlur * 0.8}
       />
       <PerimeterFlow x={rec1CircleX} y={rec1CircleY} size={150} opacity={rec1In * preFinalOpacity * titleReady} rotationDeg={-t * 58} trailScale={0.62} />
-      <div style={{ position: "absolute", left: rec1X, top: rec1Y + 76, transform: "translateX(-50%)", color: CREAM, fontSize: 23, fontWeight: 600, fontFamily: 'Georgia, "Times New Roman", serif', opacity: rec1In * preFinalOpacity * titleReady, textAlign: "center", width: 118 }}>$95</div>
+      <CirclePriceChip
+        left={rec1CircleX}
+        top={rec1PriceTop}
+        price="$95"
+        opacity={rec1In * preFinalOpacity * titleReady}
+        size="sm"
+      />
 
       <CircleCard
         src="complete-looks/3.jpg"
@@ -571,7 +616,13 @@ export const CompleteLooksScene: React.FC = () => {
         blur={assembleBlur * 0.8}
       />
       <PerimeterFlow x={rec2CircleX} y={rec2CircleY} size={150} opacity={rec2In * preFinalOpacity * titleReady} rotationDeg={t * 54} trailScale={0.62} />
-      <div style={{ position: "absolute", left: rec2X, top: rec2Y + 82, transform: "translateX(-50%)", color: CREAM, fontSize: 23, fontWeight: 600, fontFamily: 'Georgia, "Times New Roman", serif', opacity: rec2In * preFinalOpacity * titleReady, textAlign: "center", width: 118 }}>$120</div>
+      <CirclePriceChip
+        left={rec2CircleX}
+        top={rec2PriceTop}
+        price="$120"
+        opacity={rec2In * preFinalOpacity * titleReady}
+        size="sm"
+      />
 
       {/* ── Merge flash ────────────────────────────────────────────────── */}
       <div
@@ -653,93 +704,17 @@ export const CompleteLooksScene: React.FC = () => {
         glow={`0 0 ${18 + Math.sin(t * 1.8) * 3}px rgba(191,161,95,0.32), 0 0 ${36 + Math.sin(t * 1.8) * 5}px rgba(191,161,95,0.18)`}
       />
 
-      {/* ── Total Value + Odometer counter ─────────────────────────────── */}
-      <div
-        style={{
-          position: "absolute",
-          left: cFinal.x - 185,
-          top: 500,
-          width: 370,
-          textAlign: "center",
-          opacity: interpolate(frame, [sceneStart + 130, sceneStart + 148], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-        }}
-      >
-        <div
-          style={{
-            color: "rgba(242,240,233,0.76)",
-            fontSize: 24,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
-            fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-          }}
-        >
-          Total Value
-        </div>
-
-        {/* Counter flash background */}
-        <div
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: 30,
-            width: 280,
-            height: 100,
-            transform: "translateX(-50%)",
-            background: "radial-gradient(ellipse, rgba(191,161,95,0.35) 0%, transparent 70%)",
-            opacity: counterFlash,
-            filter: "blur(15px)",
-            pointerEvents: "none",
-          }}
-        />
-
-        <div
-          style={{
-            marginTop: 8,
-            color: GOLD,
-            fontFamily: 'Georgia, "Times New Roman", serif',
-            fontSize: DIGIT_H,
-            lineHeight: 1,
-            transform: `scale(${counterPop})`,
-            textShadow: `0 0 ${24 + counterFlash * 20}px rgba(191,161,95,${0.55 + counterFlash * 0.4})`,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "flex-start",
-            gap: 0,
-          }}
-        >
-          <span style={{ lineHeight: `${DIGIT_H}px` }}>$</span>
-          <OdometerDigit value={smoothD1} blurAmount={odometerBlur} />
-          <OdometerDigit value={smoothD2} blurAmount={odometerBlur} />
-          <OdometerDigit value={smoothD3} blurAmount={odometerBlur} />
-        </div>
-      </div>
-
-      {/* ── THE FULL LOOK button ───────────────────────────────────────── */}
-      <div
-        style={{
-          position: "absolute",
-          left: cFinal.x,
-          top: 640,
-          transform: `translateX(-50%) translateY(${interpolate(buttonIn, [0, 1], [16, 0])}px) scale(${interpolate(buttonIn, [0, 1], [0.9, 1])})`,
-          opacity: buttonIn,
-          padding: "14px 36px",
-          borderRadius: 999,
-          background: "linear-gradient(135deg, rgba(191,161,95,0.95) 0%, rgba(166,140,82,0.9) 100%)",
-          color: "#0a0a08",
-          fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-          fontSize: 18,
-          fontWeight: 700,
-          letterSpacing: "0.1em",
-          boxShadow: "0 8px 32px rgba(191,161,95,0.35), 0 2px 8px rgba(0,0,0,0.3)",
-          textAlign: "center",
-          whiteSpace: "nowrap",
-        }}
-      >
-        THE FULL LOOK
-      </div>
+      <TotalValueGlass
+        centerX={cFinal.x}
+        top={cFinal.y + 168}
+        value={counterRaw}
+        opacity={interpolate(frame, [sceneStart + 130, sceneStart + 148], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })}
+        scale={counterPop}
+        flash={counterFlash}
+      />
     </AbsoluteFill>
   );
 };
