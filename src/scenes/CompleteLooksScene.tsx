@@ -329,7 +329,7 @@ export const CompleteLooksScene: React.FC = () => {
   const baseEnter = interpolate(frame, [sceneStart + 2, sceneStart + 16], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.out(Easing.back(1.5)),
+    easing: Easing.out(Easing.cubic),
   });
   const baseMoveLeft = interpolate(frame, [sceneStart + 26, sceneStart + 44], [0, 1], {
     extrapolateLeft: "clamp",
@@ -405,19 +405,18 @@ export const CompleteLooksScene: React.FC = () => {
     extrapolateRight: "clamp",
   });
 
-  // ── Positions ─────────────────────────────────────────────────────────────
+  // ── Positions (1280×720 design canvas inside Composition) ─────────────────
   const centerX = 640;
-  const centerY = 390;
-  const cBase = { x: 430, y: 420 };
-  const cRec1 = { x: 860, y: 320 };
-  const cRec2 = { x: 860, y: 548 };
+  const cBase = { x: 430, y: 348 };
+  const cRec1 = { x: 860, y: 248 };
+  const cRec2 = { x: 860, y: 476 };
   const cFinal = { x: 640, y: 330 };
 
   /** Gap between circle rim and price chip (px) — tight but no overlap */
   const PRICE_GAP = 11;
   /** Section pills: target offset from base circle center; row may move up to clear rec1 ring */
   const PILL_ABOVE_CENTER = 218;
-  /** PerimeterFlow ring for size 150: ringSize 160 → outer top = centerY - 80 */
+  /** PerimeterFlow ring for size 150: ringSize 160 → outer top = recCenterY - 80 */
   const REC1_RING_OUTER_TOP = 80;
   /** Estimated pill height after SECTION_PILL_STYLE (larger type + padding) */
   const SECTION_PILL_H = 58;
@@ -443,11 +442,12 @@ export const CompleteLooksScene: React.FC = () => {
   /** Right column outer height: two REC diameters + distance between centers */
   const REC_DIAM = 150;
   const stackSpan = rec2CircleY - rec1CircleY + REC_DIAM;
-  /** Match left wheel to that stack; floor when recs merge (centers coincide) */
-  const BASE_SIZE = Math.max(stackSpan, 270);
+  /** Slightly smaller than full stack; floor when recs merge (centers coincide) */
+  const BASE_SIZE = Math.max(stackSpan * 0.94, 255);
   const R_BASE = BASE_SIZE / 2;
   const stackCenterY = (rec1CircleY + rec2CircleY) / 2;
-  const baseCircleY = interpolate(baseEnter, [0, 1], [centerY + 50, stackCenterY]);
+  /** Aligned with stack; no Y slide (old centerY→stack eased “down” and clipped on 720p) */
+  const baseCircleY = stackCenterY;
   const baseCircleOpacity = preFinalOpacity * titleReady * baseEnter;
 
   const R_REC = 150 / 2;
@@ -575,7 +575,7 @@ export const CompleteLooksScene: React.FC = () => {
       {/* ── Base circle + labels row (VYON pill same top as Base; lifted if needed for rec1 ring) ── */}
       <CircleCard
         src="complete-looks/1.jpg"
-        size={270}
+        size={BASE_SIZE}
         x={baseCircleX}
         y={baseCircleY}
         scale={interpolate(baseEnter, [0, 1], [0.72, 1]) * (1 - assembleProgress * 0.18)}
@@ -583,7 +583,7 @@ export const CompleteLooksScene: React.FC = () => {
         glow="0 0 35px rgba(191,161,95,0.22)"
         blur={assembleBlur}
       />
-      <PerimeterFlow x={baseCircleX} y={baseCircleY} size={270} opacity={baseCircleOpacity} rotationDeg={t * 48} />
+      <PerimeterFlow x={baseCircleX} y={baseCircleY} size={BASE_SIZE} opacity={baseCircleOpacity} rotationDeg={t * 48} />
 
       <div style={{ ...SECTION_PILL_STYLE, left: baseCircleX, top: sectionPillTop, opacity: baseCircleOpacity }}>
         Base item
