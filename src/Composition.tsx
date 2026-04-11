@@ -31,8 +31,8 @@ export const MyComposition: React.FC = () => {
   const textSceneStart = 200;
   const textSceneDuration = 130;
   const browserSceneStart = textSceneStart + 106; // 306
-  // Longer plate so the mockup isn’t cut short; exit still only the last ~24f (mockupExitMotion).
-  const browserSceneDuration = 304; // ~10.1s @30fps → global 306..609
+  // Exit transition begins global frame 558 (mockupExitMotion: last 52f of this scene).
+  const browserSceneDuration = 304; // global 306..609
   const completeLooksStart = 599; // 10f overlap before browser ends at 609
   const completeLooksDuration = 260; // 599+260=859
   const browserTransitionFrames = 24;

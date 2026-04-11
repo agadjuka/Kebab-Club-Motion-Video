@@ -19,14 +19,15 @@ export type MockupExitMotion = {
 };
 
 /**
- * Exit: one smooth spring into handoff — softer than a “punch”, fades in sync with Complete Looks title.
+ * Exit: spring into handoff with Complete Looks.
+ * Start at global frame 558 → local 558 - browserSceneStart(306) = 252 → exitLen = 304 - 252 = 52.
  */
 export const getMockupExitMotion = ({
   frame,
   sceneDurationInFrames,
   fps,
 }: MockupExitMotionInput): MockupExitMotion => {
-  const exitLen = 24;
+  const exitLen = 52;
   const exitStart = Math.max(0, sceneDurationInFrames - exitLen);
   const ef = Math.max(0, frame - exitStart);
 
