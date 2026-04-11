@@ -29,7 +29,7 @@ const TITLE_LAST_WORD_ENTER_FRAME = 20;
  */
 const TITLE_SETTLE_AFTER_LAST_WORD_FRAMES = 22;
 /** Pause after title is done, before the first list row begins. */
-const PAUSE_AFTER_TITLE_FRAMES = 5;
+const PAUSE_AFTER_TITLE_FRAMES = 0;
 
 const LINE_REVEAL_FRAMES = 20;
 const COUNT_DURATION_FRAMES = 34;
