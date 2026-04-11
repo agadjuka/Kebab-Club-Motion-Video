@@ -21,13 +21,56 @@ const LIST_ROWS: readonly { label: string; mode: StatMode; target: number }[] = 
   { label: "Higher cart value", mode: 2, target: 1.5 },
 ];
 
-/** First list line starts soon after the title begins (last word enters at 22). */
-const FIRST_LIST_LINE_START = 26;
+/** Last title word (`Trust`) — must match `<AnimatedWord enterFrame={…}>`. */
+const TITLE_LAST_WORD_ENTER_FRAME = 20;
+/**
+ * Frames after that enter until the title motion reads as finished (spring/blur/opacity).
+ * Tune if the pause before the list feels early/late.
+ */
+const TITLE_SETTLE_AFTER_LAST_WORD_FRAMES = 22;
+/** Pause after title is done, before the first list row begins. */
+const PAUSE_AFTER_TITLE_FRAMES = 5;
+
 const LINE_REVEAL_FRAMES = 20;
-const LINE_PAUSE_FRAMES = 10;
 const COUNT_DURATION_FRAMES = 34;
 /** Small gap after line is fully drawn before the number ticks up */
 const COUNT_DELAY_AFTER_REVEAL = 2;
+
+/** Frames from row local 0 until `landFrame` (bar full + final value + pop start). */
+const FRAMES_ROW_START_TO_LAND =
+  LINE_REVEAL_FRAMES + COUNT_DELAY_AFTER_REVEAL + COUNT_DURATION_FRAMES;
+
+/**
+ * Next row starts this many frames after the previous row’s `landFrame`
+ * (so the next line begins strictly after the previous bar/number sequence is complete).
+ */
+const PAUSE_AFTER_PREV_ROW_LAND_FRAMES = 1;
+
+const FIRST_LIST_LINE_START =
+  TITLE_LAST_WORD_ENTER_FRAME +
+  TITLE_SETTLE_AFTER_LAST_WORD_FRAMES +
+  PAUSE_AFTER_TITLE_FRAMES;
+
+function getListRowStartFrame(lineIndex: number): number {
+  return (
+    FIRST_LIST_LINE_START +
+    lineIndex * (FRAMES_ROW_START_TO_LAND + PAUSE_AFTER_PREV_ROW_LAND_FRAMES)
+  );
+}
+
+/** `popPhase` window ends at landFrame + 18 — keep scene running until after that. */
+const POP_PHASE_TAIL_FRAMES = 18;
+const SCENE_TAIL_BUFFER_FRAMES = 24;
+
+/**
+ * Minimum `<Sequence durationInFrames>` for this scene (last row land + pop + buffer).
+ * Keep global composition ≥ roiStart + this value.
+ */
+export const ROI_SCENE_REQUIRED_LOCAL_FRAMES =
+  getListRowStartFrame(LIST_ROWS.length - 1) +
+  FRAMES_ROW_START_TO_LAND +
+  POP_PHASE_TAIL_FRAMES +
+  SCENE_TAIL_BUFFER_FRAMES;
 
 type RevealLineProps = {
   label: string;
@@ -49,12 +92,22 @@ const LABEL_STAT_GAP_PX = 34;
 const BULLET_PX = 10;
 const ROW_GAP_PX = 18;
 
+const FOOTNOTE_FONT_SIZE = 14;
+const FOOTNOTE_COLOR = "rgba(152, 150, 144, 0.92)";
+const FOOTNOTE_REVEAL_FRAMES = 16;
+/** Shown when the third stats row begins (local frame). */
+const DISCLAIMER_TEXT =
+  "* PROJECTED PERFORMANCE METRICS BASED ON INDUSTRY BENCHMARKS FOR AI VIRTUAL TRY-ON ENGAGEMENT.";
+
+/** Title stays in the upper band; stats + footnote center in the space below. */
+const TITLE_BLOCK_PADDING_TOP = "10vh";
+const TITLE_TO_STATS_GAP_PX = 24;
+
 /**
  * List row: marker + label + short accent + stat (count-up). No idle floating after reveal.
  */
 const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex, frame }) => {
-  const start =
-    FIRST_LIST_LINE_START + lineIndex * (LINE_REVEAL_FRAMES + LINE_PAUSE_FRAMES);
+  const start = getListRowStartFrame(lineIndex);
   const local = frame - start;
 
   const p = interpolate(local, [0, LINE_REVEAL_FRAMES], [0, 1], {
@@ -266,6 +319,19 @@ export const RoiVisualTrustScene: React.FC = () => {
     easing: Easing.out(Easing.cubic),
   });
 
+  const thirdRowStart = getListRowStartFrame(2);
+  const footnoteLocal = frame - thirdRowStart;
+  const footnoteOpacity = interpolate(footnoteLocal, [0, FOOTNOTE_REVEAL_FRAMES], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const footnoteY = interpolate(footnoteLocal, [0, FOOTNOTE_REVEAL_FRAMES], [5, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
       <SceneBackground animatedPan panAmplitude={24} />
@@ -273,14 +339,10 @@ export const RoiVisualTrustScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          top: "40%",
-          left: 0,
-          right: 0,
-          transform: "translateY(-50%)",
+          inset: 0,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 32,
           padding: "0 56px",
           zIndex: 10,
           opacity: sceneOpacity,
@@ -288,45 +350,57 @@ export const RoiVisualTrustScene: React.FC = () => {
       >
         <div
           style={{
-            display: "flex",
-            flexWrap: "nowrap",
-            justifyContent: "center",
-            alignItems: "baseline",
-            gap: "0.22em",
+            flexShrink: 0,
             width: "100%",
-            maxWidth: `min(${LIST_MAX_WIDTH_PX}px, calc(100vw - 112px))`,
-            fontFamily: manropeFontFamily,
-            fontSize: TITLE_FONT_SIZE,
-            fontWeight: 300,
-            letterSpacing: "-0.5px",
-            color: CREAM,
-            lineHeight: 1.15,
-            whiteSpace: "nowrap",
+            display: "flex",
+            justifyContent: "center",
+            paddingTop: TITLE_BLOCK_PADDING_TOP,
+            paddingBottom: TITLE_TO_STATS_GAP_PX,
           }}
         >
-          <AnimatedWord enterFrame={4}>The</AnimatedWord>
-          <AnimatedWord enterFrame={8}>ROI</AnimatedWord>
-          <AnimatedWord enterFrame={12}>of</AnimatedWord>
-          <AnimatedWord enterFrame={16} color={GOLD} textShadow={GOLD_SHADOW} fontWeight={600} fontStyle="italic">
-            Visual
-          </AnimatedWord>
-          <AnimatedWord enterFrame={20} color={GOLD} textShadow={GOLD_SHADOW} fontWeight={600} fontStyle="italic">
-            Trust
-          </AnimatedWord>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "nowrap",
+              justifyContent: "center",
+              alignItems: "baseline",
+              gap: "0.22em",
+              width: "100%",
+              maxWidth: `min(${LIST_MAX_WIDTH_PX}px, calc(100vw - 112px))`,
+              fontFamily: manropeFontFamily,
+              fontSize: TITLE_FONT_SIZE,
+              fontWeight: 300,
+              letterSpacing: "-0.5px",
+              color: CREAM,
+              lineHeight: 1.15,
+              whiteSpace: "nowrap",
+            }}
+          >
+            <AnimatedWord enterFrame={4}>The</AnimatedWord>
+            <AnimatedWord enterFrame={8}>ROI</AnimatedWord>
+            <AnimatedWord enterFrame={12}>of</AnimatedWord>
+            <AnimatedWord enterFrame={16} color={GOLD} textShadow={GOLD_SHADOW} fontWeight={600} fontStyle="italic">
+              Visual
+            </AnimatedWord>
+            <AnimatedWord enterFrame={20} color={GOLD} textShadow={GOLD_SHADOW} fontWeight={600} fontStyle="italic">
+              Trust
+            </AnimatedWord>
+          </div>
         </div>
 
         <div
           style={{
+            flex: 1,
             display: "flex",
             flexDirection: "column",
             alignItems: "stretch",
+            justifyContent: "center",
             gap: 10,
             width: "100%",
             maxWidth: `min(${LIST_MAX_WIDTH_PX}px, calc(100vw - 112px))`,
-            marginTop: 4,
             marginLeft: "auto",
             marginRight: "auto",
-            alignSelf: "center",
+            minHeight: 0,
           }}
         >
           {LIST_ROWS.map((row, i) => (
@@ -339,6 +413,35 @@ export const RoiVisualTrustScene: React.FC = () => {
               frame={frame}
             />
           ))}
+
+          <div
+            style={{
+              marginTop: 20,
+              paddingLeft: 4,
+              paddingRight: 4,
+              opacity: footnoteOpacity * sceneOpacity,
+              transform: `translateY(${footnoteY}px)`,
+            }}
+          >
+            <p
+              style={{
+                margin: 0,
+                fontFamily: manropeFontFamily,
+                fontSize: FOOTNOTE_FONT_SIZE,
+                fontWeight: 500,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                lineHeight: 1.45,
+                color: FOOTNOTE_COLOR,
+                textAlign: "center",
+                maxWidth: "min(520px, 100%)",
+                marginLeft: "auto",
+                marginRight: "auto",
+              }}
+            >
+              {DISCLAIMER_TEXT}
+            </p>
+          </div>
         </div>
       </div>
 

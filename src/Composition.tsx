@@ -15,7 +15,7 @@ import { SceneBackground } from "./components/SceneBackground";
 import { TextScene } from "./scenes/TextScene";
 import { BrowserScene } from "./scenes/BrowserScene";
 import { CompleteLooksScene, COMPLETE_LOOKS_EXIT_START_LOCAL } from "./scenes/CompleteLooksScene";
-import { RoiVisualTrustScene } from "./scenes/RoiVisualTrustScene";
+import { RoiVisualTrustScene, ROI_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/RoiVisualTrustScene";
 
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
@@ -37,11 +37,14 @@ export const MyComposition: React.FC = () => {
   const completeLooksStart = 569;
   const completeLooksDuration = 290; // last local frame 289 → global ends before 569+290
   /** Must match Root.tsx `<Composition durationInFrames={...}>`. */
-  const compositionDurationInFrames = 1039;
-  /** ROI overlaps Complete Looks exit: starts this many frames after scatter begins (not tied to a fixed global frame). With current numbers: 569+262+9=840. */
   const ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT = 9;
   const roiVisualTrustStart =
     completeLooksStart + COMPLETE_LOOKS_EXIT_START_LOCAL + ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT;
+  /** Long enough for ROI list + last row pop; derived from `ROI_SCENE_REQUIRED_LOCAL_FRAMES`. */
+  const compositionDurationInFrames = Math.max(
+    1039,
+    roiVisualTrustStart + ROI_SCENE_REQUIRED_LOCAL_FRAMES + 8,
+  );
   const roiVisualTrustDuration = compositionDurationInFrames - roiVisualTrustStart;
   const browserTransitionFrames = 24;
   // Local outFlip begins at browserSwapFrame - transitionFrames = 142 → global 306+142 = 448. Swap at local 166 → global 472.
