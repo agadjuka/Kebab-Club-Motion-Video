@@ -1,17 +1,11 @@
 import React from "react";
-import {
-  AbsoluteFill,
-  Easing,
-  interpolate,
-  useCurrentFrame,
-  useVideoConfig,
-} from "remotion";
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Manrope";
 import { AnimatedWord } from "../components/AnimatedWord";
 import { SceneBackground } from "../components/SceneBackground";
 
 const { fontFamily: manropeFontFamily } = loadFont("normal", {
-  weights: ["300", "700"],
+  weights: ["300", "500", "600", "700"],
   subsets: ["latin"],
 });
 
@@ -19,173 +13,256 @@ const GOLD = "rgba(191,161,95,1)";
 const GOLD_SHADOW = "0 0 32px rgba(191,161,95,0.55), 0 0 10px rgba(191,161,95,0.28)";
 const CREAM = "rgba(242,240,233,0.95)";
 
-type StatCardProps = {
+type StatMode = 0 | 1 | 2;
+
+const LIST_ROWS: readonly { label: string; mode: StatMode; target: number }[] = [
+  { label: "Conversion rate", mode: 0, target: 25 },
+  { label: "Fewer returns", mode: 1, target: -15 },
+  { label: "Higher cart value", mode: 2, target: 1.5 },
+];
+
+/** First list line starts soon after the title begins (last word enters at 22). */
+const FIRST_LIST_LINE_START = 26;
+const LINE_REVEAL_FRAMES = 20;
+const LINE_PAUSE_FRAMES = 10;
+const COUNT_DURATION_FRAMES = 34;
+/** Small gap after line is fully drawn before the number ticks up */
+const COUNT_DELAY_AFTER_REVEAL = 2;
+
+type RevealLineProps = {
   label: string;
-  delayFrames: number;
-  countStartFrame: number;
-  countDuration: number;
-  /** 0 = +% , 1 = −% , 2 = multiplier */
-  mode: 0 | 1 | 2;
+  mode: StatMode;
   target: number;
+  lineIndex: number;
   frame: number;
-  t: number;
 };
 
-const StatCard: React.FC<StatCardProps> = ({
-  label,
-  delayFrames,
-  countStartFrame,
-  countDuration,
-  mode,
-  target,
-  frame,
-  t,
-}) => {
-  const enter = interpolate(frame, [delayFrames, delayFrames + 18], [0, 1], {
+const LABEL_FONT_SIZE = 24;
+const STAT_FONT_SIZE = 28;
+
+/**
+ * List row: marker + label + short accent + stat (count-up). No idle floating after reveal.
+ */
+const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex, frame }) => {
+  const start =
+    FIRST_LIST_LINE_START + lineIndex * (LINE_REVEAL_FRAMES + LINE_PAUSE_FRAMES);
+  const local = frame - start;
+
+  const p = interpolate(local, [0, LINE_REVEAL_FRAMES], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const y = interpolate(enter, [0, 1], [36, 0]);
-  const op = interpolate(enter, [0, 0.35], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const sc = interpolate(enter, [0, 1], [0.95, 1]);
+
+  const opacity = interpolate(p, [0, 0.12], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+
+  const y = interpolate(p, [0, 1], [14, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+
+  const blur = interpolate(p, [0, 1], [9, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+
+  const clipReveal = interpolate(p, [0, 1], [100, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+
+  const markerScale = interpolate(p, [0, 0.45], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.back(1.2)),
+  });
+
+  const glow = interpolate(p, [0.55, 1], [0, 0.35], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const countStartFrame = start + LINE_REVEAL_FRAMES + COUNT_DELAY_AFTER_REVEAL;
+  const landFrame = countStartFrame + COUNT_DURATION_FRAMES;
 
   const raw = interpolate(
     frame,
-    [countStartFrame, countStartFrame + countDuration],
+    [countStartFrame, countStartFrame + COUNT_DURATION_FRAMES],
     [0, target],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) },
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
   );
 
-  let display = "";
-  if (mode === 0) display = `+${Math.round(raw)}%`;
-  else if (mode === 1) display = `${Math.round(raw)}%`;
-  else display = `${raw.toFixed(1)}x`;
+  let statDisplay = "";
+  if (mode === 0) statDisplay = `+${Math.round(raw)}%`;
+  else if (mode === 1) statDisplay = `${Math.round(raw)}%`;
+  else statDisplay = `${raw.toFixed(1)}x`;
 
-  const landFrame = countStartFrame + countDuration;
-  const done = frame >= landFrame;
+  const statOpacity = interpolate(frame, [countStartFrame - 2, countStartFrame + 6], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+
   const popPhase = interpolate(frame, [landFrame, landFrame + 7, landFrame + 18], [0, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.quad),
   });
-  const popScale = 1 + 0.05 * popPhase;
+  const statPop = 1 + 0.04 * popPhase;
 
-  const sweep = interpolate(frame, [landFrame, landFrame + 16], [0, 1], {
+  const accentGrow = interpolate(p, [0.15, 1], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.out(Easing.quad),
+    easing: Easing.out(Easing.cubic),
   });
-  const pulse = 0.55 + 0.45 * Math.sin(t * 2.8 + delayFrames * 0.1);
 
   return (
     <div
       style={{
-        width: 300,
-        borderRadius: 20,
-        padding: "22px 20px 26px",
-        position: "relative",
-        overflow: "hidden",
-        transform: `translateY(${y}px) scale(${sc * popScale})`,
-        opacity: op,
-        background:
-          "linear-gradient(165deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 45%, rgba(0,0,0,0.2) 100%)",
-        border: "1px solid rgba(191,161,95,0.28)",
-        boxShadow:
-          "0 0 0 1px rgba(255,255,255,0.04) inset, 0 16px 48px rgba(0,0,0,0.42), 0 2px 14px rgba(191,161,95,0.06)",
-        backdropFilter: "blur(14px)",
-        WebkitBackdropFilter: "blur(14px)",
+        display: "flex",
+        alignItems: "center",
+        gap: 14,
+        minHeight: 48,
+        opacity,
+        transform: `translateY(${y}px)`,
+        filter: blur > 0.35 ? `blur(${blur}px)` : undefined,
+        willChange: "transform, opacity, filter",
       }}
     >
       <div
         style={{
-          position: "absolute",
-          inset: 0,
-          background: `linear-gradient(to top, rgba(191,161,95,${0.07 * pulse}) 0%, transparent 42%)`,
-          pointerEvents: "none",
+          width: 8,
+          height: 8,
+          borderRadius: "50%",
+          flexShrink: 0,
+          background: `radial-gradient(circle at 30% 30%, rgba(255,248,230,0.95), ${GOLD} 55%, rgba(120,90,40,0.9))`,
+          boxShadow: `0 0 ${12 + glow * 18}px rgba(191,161,95,${0.45 + glow * 0.35})`,
+          transform: `scale(${markerScale})`,
+          opacity: interpolate(p, [0, 0.2], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
         }}
       />
       <div
         style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: 20,
-          pointerEvents: "none",
-          opacity: sweep * 0.88,
-          background: `linear-gradient(105deg, transparent 0%, transparent ${40 + sweep * 55}%, rgba(255,248,230,0.5) ${50 + sweep * 45}%, transparent ${60 + sweep * 40}%, transparent 100%)`,
-        }}
-      />
-      <div
-        style={{
-          fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
-          fontSize: 52,
-          fontWeight: 700,
-          fontVariantNumeric: "tabular-nums",
-          letterSpacing: "-0.03em",
-          color: CREAM,
-          lineHeight: 1.05,
-          textAlign: "center",
-          textShadow: done ? `0 0 ${20 + popPhase * 14}px rgba(191,161,95,${0.25 + popPhase * 0.22})` : undefined,
+          flex: "1 1 auto",
+          minWidth: 0,
+          display: "flex",
+          justifyContent: "flex-start",
+          alignItems: "center",
         }}
       >
-        {display}
+        <div
+          style={{
+            position: "relative",
+            display: "inline-block",
+            paddingBottom: 6,
+            verticalAlign: "top",
+          }}
+        >
+          <span
+            style={{
+              display: "block",
+              fontFamily: manropeFontFamily,
+              fontSize: LABEL_FONT_SIZE,
+              fontWeight: 500,
+              letterSpacing: interpolate(p, [0, 1], [0.04, 0.01], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }),
+              color: CREAM,
+              lineHeight: 1.35,
+              clipPath: `inset(0 ${clipReveal}% 0 0)`,
+            }}
+          >
+            {label}
+          </span>
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              bottom: 0,
+              width: 36,
+              height: 2,
+              borderRadius: 2,
+              background: `linear-gradient(90deg, ${GOLD}, rgba(191,161,95,0.35))`,
+              transformOrigin: "0 50%",
+              transform: `scaleX(${accentGrow})`,
+              opacity: interpolate(p, [0.12, 0.35], [0, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }),
+              boxShadow: `0 0 10px rgba(191,161,95,${0.22 + glow * 0.2})`,
+            }}
+          />
+        </div>
       </div>
       <div
         style={{
-          marginTop: 12,
-          fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
-          fontSize: 12,
+          flexShrink: 0,
+          fontFamily: manropeFontFamily,
+          fontSize: STAT_FONT_SIZE,
           fontWeight: 600,
-          letterSpacing: "0.14em",
-          textTransform: "uppercase",
-          color: "rgba(242,240,233,0.72)",
-          textAlign: "center",
-          lineHeight: 1.25,
+          fontVariantNumeric: "tabular-nums",
+          letterSpacing: "0.01em",
+          lineHeight: 1.2,
+          color: CREAM,
+          opacity: statOpacity * opacity,
+          transform: `scale(${statPop})`,
+          textAlign: "right",
+          minWidth: 96,
+          textShadow:
+            frame >= landFrame
+              ? `0 0 ${12 + popPhase * 8}px rgba(191,161,95,${0.18 + popPhase * 0.15})`
+              : undefined,
         }}
       >
-        {label}
+        {statDisplay}
       </div>
     </div>
   );
 };
 
 /**
- * After Complete Looks: spring scatter in prev scene → black → ROI title (same word animation as TextScene) + stats.
+ * After Complete Looks: spring scatter in prev scene → black → ROI title + stats list.
  */
 export const RoiVisualTrustScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
 
-  /** Same soft fade-in window as TextScene (title only — background is always on) */
   const sceneOpacity = interpolate(frame, [0, 6], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  const cardBase = 44;
-  const stagger = 3;
-  const countBase = 74;
-  const countLen = 34;
-
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
-      {/* Same grid + pan as Complete Looks — continuous across the cut */}
       <SceneBackground animatedPan panAmplitude={24} />
 
       <div
         style={{
           position: "absolute",
-          top: "36%",
+          top: "40%",
           left: 0,
           right: 0,
           transform: "translateY(-50%)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 10,
-          padding: "0 80px",
+          gap: 28,
+          padding: "0 56px",
           zIndex: 10,
           opacity: sceneOpacity,
         }}
@@ -193,87 +270,52 @@ export const RoiVisualTrustScene: React.FC = () => {
         <div
           style={{
             display: "flex",
-            flexWrap: "wrap",
+            flexWrap: "nowrap",
             justifyContent: "center",
             alignItems: "baseline",
-            gap: "0.26em",
+            gap: "0.22em",
+            maxWidth: "100%",
             fontFamily: manropeFontFamily,
-            fontSize: 46,
+            fontSize: 42,
             fontWeight: 300,
             letterSpacing: "-0.5px",
             color: CREAM,
-            lineHeight: 1,
+            lineHeight: 1.15,
+            whiteSpace: "nowrap",
           }}
         >
           <AnimatedWord enterFrame={4}>The</AnimatedWord>
           <AnimatedWord enterFrame={8}>ROI</AnimatedWord>
           <AnimatedWord enterFrame={12}>of</AnimatedWord>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            alignItems: "baseline",
-            gap: "0.22em",
-            fontFamily: manropeFontFamily,
-            fontSize: 46,
-            lineHeight: 1,
-          }}
-        >
-          <AnimatedWord enterFrame={18} color={GOLD} textShadow={GOLD_SHADOW} fontWeight={600} fontStyle="italic">
+          <AnimatedWord enterFrame={16} color={GOLD} textShadow={GOLD_SHADOW} fontWeight={600} fontStyle="italic">
             Visual
           </AnimatedWord>
-          <AnimatedWord enterFrame={22} color={GOLD} textShadow={GOLD_SHADOW} fontWeight={600} fontStyle="italic">
+          <AnimatedWord enterFrame={20} color={GOLD} textShadow={GOLD_SHADOW} fontWeight={600} fontStyle="italic">
             Trust
           </AnimatedWord>
         </div>
-      </div>
 
-      <div
-        style={{
-          position: "absolute",
-          left: "50%",
-          top: "58%",
-          transform: "translate(-50%, -50%)",
-          display: "flex",
-          flexDirection: "row",
-          gap: 22,
-          zIndex: 8,
-          justifyContent: "center",
-          alignItems: "stretch",
-        }}
-      >
-        <StatCard
-          label="Conversion rate"
-          delayFrames={cardBase + stagger * 0}
-          countStartFrame={countBase + 0}
-          countDuration={countLen}
-          mode={0}
-          target={25}
-          frame={frame}
-          t={t}
-        />
-        <StatCard
-          label="Fewer returns"
-          delayFrames={cardBase + stagger * 1}
-          countStartFrame={countBase + 3}
-          countDuration={countLen}
-          mode={1}
-          target={-15}
-          frame={frame}
-          t={t}
-        />
-        <StatCard
-          label="Higher cart value"
-          delayFrames={cardBase + stagger * 2}
-          countStartFrame={countBase + 6}
-          countDuration={countLen}
-          mode={2}
-          target={1.5}
-          frame={frame}
-          t={t}
-        />
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "stretch",
+            gap: 8,
+            width: "min(720px, 92vw)",
+            marginTop: 4,
+          }}
+        >
+          {LIST_ROWS.map((row, i) => (
+            <RevealLine
+              key={row.label}
+              label={row.label}
+              mode={row.mode}
+              target={row.target}
+              lineIndex={i}
+              frame={frame}
+            />
+          ))}
+        </div>
       </div>
 
       {/*
