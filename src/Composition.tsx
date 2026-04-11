@@ -31,10 +31,10 @@ export const MyComposition: React.FC = () => {
   const textSceneStart = 200;
   const textSceneDuration = 130;
   const browserSceneStart = textSceneStart + 106; // 306
-  // Exit transition begins global frame 558 (mockupExitMotion: last 52f of this scene).
+  // Exit begins ~558 (mockupExitMotion, last 52f); visually “done” ~569 — next scene title starts then.
   const browserSceneDuration = 304; // global 306..609
-  const completeLooksStart = 599; // 10f overlap before browser ends at 609
-  const completeLooksDuration = 260; // 599+260=859
+  const completeLooksStart = 569;
+  const completeLooksDuration = 290; // 569+290=859
   const browserTransitionFrames = 24;
   // Local outFlip begins at browserSwapFrame - transitionFrames = 142 → global 306+142 = 448. Swap at local 166 → global 472.
   const browserSwapFrame = 166;
