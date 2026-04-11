@@ -39,6 +39,12 @@ type RevealLineProps = {
 
 const LABEL_FONT_SIZE = 24;
 const STAT_FONT_SIZE = 28;
+/** Fixed column for stats so every row’s numbers share one vertical edge. */
+const STAT_COLUMN_MIN_PX = 112;
+/** Centered list width — not full-bleed; symmetric margin from screen center. */
+const LIST_MAX_WIDTH_PX = 600;
+/** Gap between label and number (moderate, not stretched wide). */
+const LABEL_STAT_GAP_PX = 32;
 
 /**
  * List row: marker + label + short accent + stat (count-up). No idle floating after reveal.
@@ -131,13 +137,14 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
     <div
       style={{
         display: "flex",
-        alignItems: "center",
-        gap: 14,
+        alignItems: "baseline",
+        width: "100%",
         minHeight: 48,
         opacity,
         transform: `translateY(${y}px)`,
         filter: blur > 0.35 ? `blur(${blur}px)` : undefined,
         willChange: "transform, opacity, filter",
+        gap: 16,
       }}
     >
       <div
@@ -146,6 +153,7 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
           height: 8,
           borderRadius: "50%",
           flexShrink: 0,
+          alignSelf: "center",
           background: `radial-gradient(circle at 30% 30%, rgba(255,248,230,0.95), ${GOLD} 55%, rgba(120,90,40,0.9))`,
           boxShadow: `0 0 ${12 + glow * 18}px rgba(191,161,95,${0.45 + glow * 0.35})`,
           transform: `scale(${markerScale})`,
@@ -158,18 +166,21 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
       <div
         style={{
           flex: "1 1 auto",
-          minWidth: 0,
           display: "flex",
-          justifyContent: "flex-start",
-          alignItems: "center",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          columnGap: LABEL_STAT_GAP_PX,
+          minWidth: 0,
         }}
       >
         <div
           style={{
             position: "relative",
-            display: "inline-block",
+            display: "block",
             paddingBottom: 6,
-            verticalAlign: "top",
+            flex: "1 1 auto",
+            minWidth: 0,
+            textAlign: "left",
           }}
         >
           <span
@@ -185,6 +196,7 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
               color: CREAM,
               lineHeight: 1.35,
               clipPath: `inset(0 ${clipReveal}% 0 0)`,
+              textAlign: "left",
             }}
           >
             {label}
@@ -208,28 +220,29 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
             }}
           />
         </div>
-      </div>
-      <div
-        style={{
-          flexShrink: 0,
-          fontFamily: manropeFontFamily,
-          fontSize: STAT_FONT_SIZE,
-          fontWeight: 600,
-          fontVariantNumeric: "tabular-nums",
-          letterSpacing: "0.01em",
-          lineHeight: 1.2,
-          color: CREAM,
-          opacity: statOpacity * opacity,
-          transform: `scale(${statPop})`,
-          textAlign: "right",
-          minWidth: 96,
-          textShadow:
-            frame >= landFrame
-              ? `0 0 ${12 + popPhase * 8}px rgba(191,161,95,${0.18 + popPhase * 0.15})`
-              : undefined,
-        }}
-      >
-        {statDisplay}
+        <div
+          style={{
+            flex: "0 0 auto",
+            width: STAT_COLUMN_MIN_PX,
+            fontFamily: manropeFontFamily,
+            fontSize: STAT_FONT_SIZE,
+            fontWeight: 600,
+            fontVariantNumeric: "tabular-nums",
+            letterSpacing: "0.01em",
+            lineHeight: 1.2,
+            color: CREAM,
+            opacity: statOpacity * opacity,
+            transform: `scale(${statPop})`,
+            textAlign: "right",
+            transformOrigin: "100% 50%",
+            textShadow:
+              frame >= landFrame
+                ? `0 0 ${12 + popPhase * 8}px rgba(191,161,95,${0.18 + popPhase * 0.15})`
+                : undefined,
+          }}
+        >
+          {statDisplay}
+        </div>
       </div>
     </div>
   );
@@ -274,7 +287,8 @@ export const RoiVisualTrustScene: React.FC = () => {
             justifyContent: "center",
             alignItems: "baseline",
             gap: "0.22em",
-            maxWidth: "100%",
+            width: "100%",
+            maxWidth: `min(${LIST_MAX_WIDTH_PX}px, calc(100vw - 112px))`,
             fontFamily: manropeFontFamily,
             fontSize: 42,
             fontWeight: 300,
@@ -301,8 +315,12 @@ export const RoiVisualTrustScene: React.FC = () => {
             flexDirection: "column",
             alignItems: "stretch",
             gap: 8,
-            width: "min(720px, 92vw)",
+            width: "100%",
+            maxWidth: `min(${LIST_MAX_WIDTH_PX}px, calc(100vw - 112px))`,
             marginTop: 4,
+            marginLeft: "auto",
+            marginRight: "auto",
+            alignSelf: "center",
           }}
         >
           {LIST_ROWS.map((row, i) => (
