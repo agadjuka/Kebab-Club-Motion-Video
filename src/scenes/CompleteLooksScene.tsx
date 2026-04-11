@@ -4,6 +4,7 @@ import {
   Easing,
   Img,
   interpolate,
+  spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
@@ -13,7 +14,6 @@ import { SceneBackground } from "../components/SceneBackground";
 const GOLD = "rgba(191,161,95,1)";
 const CREAM = "rgba(242,240,233,0.95)";
 
-// ── Odometer digit (slot-machine vertical scroll) ───────────────────────────
 const DIGIT_H = 78;
 const OdometerDigit: React.FC<{ value: number; blurAmount: number }> = ({
   value,
@@ -192,27 +192,22 @@ export const CompleteLooksScene: React.FC = () => {
   const { fps } = useVideoConfig();
   const t = frame / fps;
 
-  // ── Title reveal ──────────────────────────────────────────────────────────
-  const celluxIn = interpolate(frame, [2, 13], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const notWord1In = interpolate(frame, [15, 24], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const notWord2In = interpolate(frame, [19, 28], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const notWord3In = interpolate(frame, [23, 32], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  // ── Handoff title only (browser exit ↔ text): one shared spring, soft stagger — rest of scene unchanged
+  const titleSpringCfg = { damping: 24, stiffness: 170, mass: 1 } as const;
+  const lineA = spring({ frame: Math.min(frame, 48), fps, config: titleSpringCfg });
+  const lineB = spring({ frame: Math.max(0, frame - 5), fps, config: titleSpringCfg });
+  const lineC = spring({ frame: Math.max(0, frame - 10), fps, config: titleSpringCfg });
+  const lineD = spring({ frame: Math.max(0, frame - 15), fps, config: titleSpringCfg });
+
+  const titleLift = (sp: number) =>
+    interpolate(sp, [0, 1], [18, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const titleFade = (sp: number) =>
+    interpolate(sp, [0, 0.22], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const titleBlur = (sp: number) =>
+    interpolate(sp, [0, 0.5], [5, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const titleScale = (sp: number) =>
+    interpolate(sp, [0, 1], [0.98, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
   const titleReady = interpolate(frame, [32, 40], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -369,7 +364,7 @@ export const CompleteLooksScene: React.FC = () => {
     <AbsoluteFill style={{ background: "#050505" }}>
       <SceneBackground animatedPan panAmplitude={24} />
 
-      {/* ── Title ──────────────────────────────────────────────────────── */}
+      {/* ── Title: coordinated handoff with browser exit (overlap 510–519) ── */}
       <div
         style={{
           position: "absolute",
@@ -385,13 +380,23 @@ export const CompleteLooksScene: React.FC = () => {
           whiteSpace: "nowrap",
         }}
       >
-        <div style={{ fontSize: 64, color: CREAM, lineHeight: 1, fontWeight: 300, transform: `translateY(${interpolate(celluxIn, [0, 1], [16, 0])}px)`, opacity: celluxIn }}>
+        <div
+          style={{
+            fontSize: 64,
+            color: CREAM,
+            lineHeight: 1,
+            fontWeight: 300,
+            transform: `translateY(${titleLift(lineA)}px) scale(${titleScale(lineA)})`,
+            opacity: titleFade(lineA),
+            filter: titleBlur(lineA) > 0.15 ? `blur(${titleBlur(lineA)}px)` : undefined,
+          }}
+        >
           Sell{"\u00A0"}Looks
         </div>
         <div style={{ fontSize: 64, color: GOLD, lineHeight: 1, fontWeight: 700, display: "inline-flex", gap: 12 }}>
-          <span style={{ display: "inline-block", transform: `translateY(${interpolate(notWord1In, [0, 1], [16, 0])}px)`, opacity: notWord1In }}>Not</span>
-          <span style={{ display: "inline-block", transform: `translateY(${interpolate(notWord2In, [0, 1], [16, 0])}px)`, opacity: notWord2In }}>just</span>
-          <span style={{ display: "inline-block", transform: `translateY(${interpolate(notWord3In, [0, 1], [16, 0])}px)`, opacity: notWord3In }}>items</span>
+          <span style={{ display: "inline-block", transform: `translateY(${titleLift(lineB)}px) scale(${titleScale(lineB)})`, opacity: titleFade(lineB), filter: titleBlur(lineB) > 0.15 ? `blur(${titleBlur(lineB)}px)` : undefined }}>Not</span>
+          <span style={{ display: "inline-block", transform: `translateY(${titleLift(lineC)}px) scale(${titleScale(lineC)})`, opacity: titleFade(lineC), filter: titleBlur(lineC) > 0.15 ? `blur(${titleBlur(lineC)}px)` : undefined }}>just</span>
+          <span style={{ display: "inline-block", transform: `translateY(${titleLift(lineD)}px) scale(${titleScale(lineD)})`, opacity: titleFade(lineD), filter: titleBlur(lineD) > 0.15 ? `blur(${titleBlur(lineD)}px)` : undefined }}>items</span>
         </div>
       </div>
 

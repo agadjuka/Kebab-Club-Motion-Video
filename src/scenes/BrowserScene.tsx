@@ -175,6 +175,7 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
   animateFrameEntrance = true,
 }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const width = 1280;
   const height = 720;
   const video2Src = videoSrc2 ? staticFile(videoSrc2) : null;
@@ -315,7 +316,7 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
       )
     : 0;
   const settleZ = 0;
-  const exitMotion = getMockupExitMotion({ frame, sceneDurationInFrames });
+  const exitMotion = getMockupExitMotion({ frame, sceneDurationInFrames, fps });
 
   const finalScale = transitionScale * settleScale * anticipationScale;
   const finalRotateX = transitionRotateX;

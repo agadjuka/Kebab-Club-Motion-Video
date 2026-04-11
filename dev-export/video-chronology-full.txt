@@ -10,12 +10,12 @@ Composition-level sequence logic (src/Composition.tsx):
 - Scene 2 (fashion layout): frames 45-209
 - Scene 3 (text): frames 200-329
 - Scene 4 (3D browser): frames 306-519
-- Scene 5 (complete looks): frames 520-769
+- Scene 5 (complete looks): frames 510-769 (10f overlap with browser 510-519)
 
 Important: Scenes overlap on purpose:
-- Text starts while layout is exiting (to remove dead air).
-- Browser starts while text is exiting.
-- CompleteLooks starts exactly when legacy section ends.
+- Text starts at 200 while layout is still visible (200-209 overlap).
+- Browser starts at 306 while text is still visible (306-329 overlap).
+- Complete Looks starts at 510 to hand off from browser exit (no gap: browser ends 519).
 
 This overlap creates continuous visual flow without empty pauses.
 

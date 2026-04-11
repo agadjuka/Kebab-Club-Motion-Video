@@ -11,7 +11,6 @@ import {
   useVideoConfig,
 } from "remotion";
 import { LayoutCursorGuide } from "./components/LayoutCursorGuide";
-import { DiagonalWipeExit } from "./components/DiagonalWipeExit";
 import { SceneBackground } from "./components/SceneBackground";
 import { TextScene } from "./scenes/TextScene";
 import { BrowserScene } from "./scenes/BrowserScene";
@@ -28,24 +27,15 @@ export const MyComposition: React.FC = () => {
   const logoDuration      = 45; // ~1.5s at 30fps
   const layoutStart       = logoDuration;
   const layoutDuration    = 165; // extended: exit animation uses frames 110-158
-  // Start the text right when the layout starts exiting to avoid empty pauses.
-  const textSceneStart    = layoutStart + 110; // abs 200
+  // Layout exit begins at layoutFrame 110 → global 45+110=155. Text at 200 overlaps layout tail (200–209) and lets text+browser overlap (306–329) — no dead air before the browser.
+  const textSceneStart = 200;
   const textSceneDuration = 130;
-  // Browser starts as text-2 begins exiting to avoid post-text hold.
-  const browserSceneStart    = textSceneStart + 106;
-  // Keep the original version fully intact up to frame 520.
-  // New scene starts immediately after that legacy endpoint.
-  const legacyCompositionDuration = 520;
-  const browserSceneDuration = legacyCompositionDuration - browserSceneStart;
-  const completeLooksStart = legacyCompositionDuration;
-  const completeLooksDuration = 250;
-  const compositionDuration = completeLooksStart + completeLooksDuration;
-  // Flip half-duration: transition starts earlier in video1 before the cut point.
+  const browserSceneStart = textSceneStart + 106; // 306 — matches video2 / flip math below
+  const browserSceneDuration = 214; // local 0..213 → global 306..519
+  const completeLooksStart = 510; // 10f overlap with browser exit (510–519)
+  const completeLooksDuration = 260; // 510+260=770
   const browserTransitionFrames = 24;
-  // Start of flip ~= 16.24s on global timeline:
-  // 16.24 * 30fps = 487.2f, so we target frame 487.
-  // outFlipStart = browserSceneStart + browserSwapFrame - browserTransitionFrames
-  // 487 = 345 + browserSwapFrame - 24 -> browserSwapFrame = 166
+  // Local outFlip begins at browserSwapFrame - transitionFrames = 142 → global 306+142 = 448. Swap at local 166 → global 472.
   const browserSwapFrame = 166;
 
   // ── Logo animation (Light Sweep + Match Cut) ─────────────────────────────────
