@@ -204,6 +204,10 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         const panelY = tryY + 2 - Math.round((1 - widgetP) * 18);
         const panelH = 500;
         const panelR = 26;
+        const centerText = (text: string, y: number) => {
+          const m = ctx.measureText(text);
+          ctx.fillText(text, panelX + btnW / 2 - m.width / 2, y);
+        };
         ctx.save();
         ctx.globalAlpha = widgetP;
 
@@ -227,7 +231,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.fillText("TRY IT ON", panelX + 28, panelY + 48);
         ctx.fillStyle = "#707070";
         ctx.font = "600 12px Inter, Arial, sans-serif";
-        ctx.fillText("WOMEN'S DENIM OVERALL", panelX + 28, panelY + 78);
+        centerText("WOMEN'S DENIM OVERALL", panelY + 78);
         ctx.fillStyle = "#8d8d8d";
         ctx.font = "400 24px Inter, Arial, sans-serif";
         ctx.fillText("×", panelX + btnW - 36, panelY + 54);
@@ -259,43 +263,44 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.strokeStyle = "#000000";
         ctx.lineWidth = 2.2;
         ctx.stroke();
-        // Human icon in center circle (matching widget intent)
+        // Cleaner human icon in center circle
         const iconCx = zoneX + zoneW / 2;
         const iconCy = zoneY + 56;
         ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.9;
         ctx.beginPath();
-        ctx.arc(iconCx, iconCy - 9, 5, 0, Math.PI * 2);
+        ctx.arc(iconCx, iconCy - 10, 4.4, 0, Math.PI * 2);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(iconCx, iconCy - 3);
+        ctx.moveTo(iconCx, iconCy - 5);
         ctx.lineTo(iconCx, iconCy + 8);
-        ctx.moveTo(iconCx - 7, iconCy + 1);
-        ctx.lineTo(iconCx + 7, iconCy + 1);
+        ctx.moveTo(iconCx - 6.5, iconCy + 0.5);
+        ctx.lineTo(iconCx + 6.5, iconCy + 0.5);
         ctx.moveTo(iconCx, iconCy + 8);
-        ctx.lineTo(iconCx - 6, iconCy + 16);
+        ctx.lineTo(iconCx - 5.5, iconCy + 16);
         ctx.moveTo(iconCx, iconCy + 8);
-        ctx.lineTo(iconCx + 6, iconCy + 16);
+        ctx.lineTo(iconCx + 5.5, iconCy + 16);
         ctx.stroke();
-        // Camera badge
+        // Small camera badge
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(iconCx + 17, iconCy + 13, 8, 0, Math.PI * 2);
+        ctx.arc(iconCx + 16, iconCy + 12, 7, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "#cfcfcf";
         ctx.lineWidth = 1.2;
         ctx.stroke();
         ctx.fillStyle = "#000000";
-        ctx.fillRect(iconCx + 13, iconCy + 10, 8, 5);
-        ctx.fillRect(iconCx + 15, iconCy + 8, 3, 2);
-        ctx.clearRect(iconCx + 16, iconCy + 11, 2, 2);
+        ctx.fillRect(iconCx + 13, iconCy + 10, 6, 4);
+        ctx.fillRect(iconCx + 14.5, iconCy + 8.5, 2, 1.5);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(iconCx + 15, iconCy + 11, 1.8, 1.8);
 
         ctx.fillStyle = "#000000";
         ctx.font = "700 13px Inter, Arial, sans-serif";
-        ctx.fillText("UPLOAD FULL-LENGTH PHOTO", zoneX + zoneW / 2 - 104, zoneY + 116);
+        centerText("UPLOAD FULL-LENGTH PHOTO", zoneY + 116);
         ctx.fillStyle = "#a0a0a0";
         ctx.font = "400 12px Inter, Arial, sans-serif";
-        ctx.fillText("JPG, PNG - up to 10MB", zoneX + zoneW / 2 - 63, zoneY + 136);
+        centerText("JPG, PNG - up to 10MB", zoneY + 136);
 
         // pill button
         const pillW = 150;
@@ -314,12 +319,12 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.stroke();
         ctx.fillStyle = "#000000";
         ctx.font = "700 11px Inter, Arial, sans-serif";
-        ctx.fillText("SELECT FILE", pillX + 43, pillY + 20);
+        centerText("SELECT FILE", pillY + 20);
 
         ctx.fillStyle = "#a0a0a0";
         ctx.font = "600 10px Inter, Arial, sans-serif";
-        ctx.fillText("UPLOAD RECOMMENDATIONS", panelX + 182, panelY + 360);
-        ctx.fillText("CANCEL", panelX + 258, panelY + 384);
+        centerText("UPLOAD RECOMMENDATIONS", panelY + 360);
+        centerText("CANCEL", panelY + 384);
 
         // footer line + text
         ctx.strokeStyle = "#f0f0f0";
@@ -332,7 +337,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.fillRect(panelX + 1, panelY + panelH - 40, btnW - 2, 39);
         ctx.fillStyle = "#707070";
         ctx.font = "700 10px Inter, Arial, sans-serif";
-        ctx.fillText("POWERED BY KETLY AI - PRIVATE & SECURE", panelX + 114, panelY + panelH - 15);
+        centerText("POWERED BY KETLY AI - PRIVATE & SECURE", panelY + panelH - 15);
         ctx.restore();
       }
 
