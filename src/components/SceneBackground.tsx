@@ -23,7 +23,7 @@ export const SceneBackground: React.FC<SceneBackgroundProps> = ({
       <AbsoluteFill
         style={{
           background:
-            "radial-gradient(1000px 580px at 50% 44%, rgba(191,161,95,0.12) 0%, rgba(0,0,0,0) 68%)",
+            "radial-gradient(1000px 580px at 50% 44%, rgba(191,161,95,0.26) 0%, rgba(0,0,0,0) 68%)",
           transform: `translateX(${panX}px)`,
           pointerEvents: "none",
         }}
@@ -31,9 +31,9 @@ export const SceneBackground: React.FC<SceneBackgroundProps> = ({
       <AbsoluteFill
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px)",
+            "linear-gradient(to right, rgba(255, 255, 255, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px)",
           backgroundSize: "84px 84px",
-          opacity: 0.45,
+          opacity: 0.82,
           pointerEvents: "none",
           transform: `translate(${gridDriftX}px, ${gridDriftY}px)`,
         }}

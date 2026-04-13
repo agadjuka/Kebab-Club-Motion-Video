@@ -221,47 +221,68 @@ export const MyComposition: React.FC = () => {
 
                 const heroBlurStyle = exitBlurHero > 0.05 ? `blur(${exitBlurHero}px)` : undefined;
 
-                const textEnterOpacity =
-                  layoutFrame <= 4
-                    ? interpolate(layoutFrame, [0, 4], [0, 1], {
+                const PILL_ENTER_START = 10;
+                const PHOTO_ONLY_END = 10;
+                const PILL_ENTER_DUR = 13;
+                const enterT =
+                  layoutFrame < PILL_ENTER_START
+                    ? 0
+                    : layoutFrame >= ZOOM_START
+                      ? 1
+                      : interpolate(
+                          layoutFrame,
+                          [PILL_ENTER_START, PILL_ENTER_START + PILL_ENTER_DUR],
+                          [0, 1],
+                          {
+                            extrapolateLeft: "clamp",
+                            extrapolateRight: "clamp",
+                            easing: Easing.out(Easing.back(1.9)),
+                          },
+                        );
+                const pillEnterScale = interpolate(enterT, [0, 1], [0.46, 1]);
+                const pillEnterY = interpolate(enterT, [0, 1], [46, 0]);
+                const pillEnterRotate = interpolate(enterT, [0, 1], [12, 0]);
+
+                const zoomOut = layoutFrame >= ZOOM_START ? introZoomP : 0;
+                const pillExitLift = interpolate(zoomOut, [0, 1], [0, -36], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                  easing: introZoomEase,
+                });
+                const pillExitScaleMul = interpolate(zoomOut, [0, 1], [1, 0.78], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                  easing: introZoomEase,
+                });
+                const pillExitRotate = interpolate(zoomOut, [0, 1], [0, -10], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                  easing: introZoomEase,
+                });
+                const pillExitFade = interpolate(zoomOut, [0, 1], [1, 0], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                  easing: introZoomEase,
+                });
+
+                const textInnerOpacity =
+                  layoutFrame < PILL_ENTER_START
+                    ? 0
+                    : interpolate(enterT, [0.22, 0.62], [0, 1], {
                         extrapolateLeft: "clamp",
                         extrapolateRight: "clamp",
-                        easing: Easing.out(Easing.cubic),
-                      })
-                    : 1;
-
-                const textInnerOpacity = layoutFrame < 30 ? textEnterOpacity : 1;
-
-                /** Выход 32–35: одна плашка целиком (без full-screen градиентов / backdrop на большой области). */
-                const TEXT_EXIT_START = 32;
-                const TEXT_EXIT_END = 35;
-
-                const pillExitOpacity =
-                  layoutFrame >= TEXT_EXIT_START
-                    ? interpolate(layoutFrame, [TEXT_EXIT_START, TEXT_EXIT_END], [1, 0], {
-                        extrapolateLeft: "clamp",
-                        extrapolateRight: "clamp",
-                        easing: Easing.in(Easing.cubic),
-                      })
-                    : 1;
-
-                const pillExitScale =
-                  layoutFrame >= TEXT_EXIT_START
-                    ? interpolate(layoutFrame, [TEXT_EXIT_START, TEXT_EXIT_END], [1, 0.94], {
-                        extrapolateLeft: "clamp",
-                        extrapolateRight: "clamp",
-                        easing: Easing.in(Easing.cubic),
-                      })
-                    : 1;
+                      });
 
                 const trackingPx =
-                  layoutFrame <= 4
-                    ? interpolate(layoutFrame, [0, 4], [-3.2, -0.2], {
+                  layoutFrame < PILL_ENTER_START
+                    ? -0.2
+                    : interpolate(enterT, [0, 1], [-3.4, -0.2], {
                         extrapolateLeft: "clamp",
                         extrapolateRight: "clamp",
-                        easing: Easing.out(Easing.cubic),
-                      })
-                    : -0.2;
+                      });
+
+                const pillOpacity = layoutFrame < ZOOM_START ? 1 : pillExitFade;
+                const pillTransform = `translate3d(0, ${pillEnterY + pillExitLift}px, 0) scale(${pillEnterScale * pillExitScaleMul}) rotate(${pillEnterRotate + pillExitRotate}deg)`;
 
                 return (
                   <div
@@ -339,7 +360,7 @@ export const MyComposition: React.FC = () => {
                         pointerEvents: "none",
                       }}
                     />
-                    {layoutFrame < 36 && (
+                    {layoutFrame >= PHOTO_ONLY_END && layoutFrame < INTRO_END_FRAME && (
                       <div
                         style={{
                           position: "absolute",
@@ -359,9 +380,9 @@ export const MyComposition: React.FC = () => {
                             padding: "16px 26px",
                             borderRadius: 999,
                             overflow: "hidden",
-                            opacity: pillExitOpacity,
-                            transform: `scale(${pillExitScale})`,
-                            transformOrigin: "50% 50%",
+                            opacity: pillOpacity,
+                            transform: pillTransform,
+                            transformOrigin: "50% 62%",
                             background:
                               "linear-gradient(165deg, rgba(255,255,255,0.2) 0%, rgba(228,210,188,0.14) 45%, rgba(255,255,255,0.12) 100%)",
                             backdropFilter: "blur(10px) saturate(140%)",
