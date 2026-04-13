@@ -232,15 +232,27 @@ export const MyComposition: React.FC = () => {
 
                 const textInnerOpacity = layoutFrame < 30 ? textEnterOpacity : 1;
 
-                /** Выход текста/плашки: кадры 32–35 включительно; зум по-прежнему с layoutFrame 37. */
+                /** Выход 32–35: одна плашка целиком (без full-screen градиентов / backdrop на большой области). */
                 const TEXT_EXIT_START = 32;
                 const TEXT_EXIT_END = 35;
 
-                const overlayExitOpacity = interpolate(layoutFrame, [TEXT_EXIT_START, TEXT_EXIT_END], [1, 0], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                  easing: Easing.in(Easing.cubic),
-                });
+                const pillExitOpacity =
+                  layoutFrame >= TEXT_EXIT_START
+                    ? interpolate(layoutFrame, [TEXT_EXIT_START, TEXT_EXIT_END], [1, 0], {
+                        extrapolateLeft: "clamp",
+                        extrapolateRight: "clamp",
+                        easing: Easing.in(Easing.cubic),
+                      })
+                    : 1;
+
+                const pillExitScale =
+                  layoutFrame >= TEXT_EXIT_START
+                    ? interpolate(layoutFrame, [TEXT_EXIT_START, TEXT_EXIT_END], [1, 0.94], {
+                        extrapolateLeft: "clamp",
+                        extrapolateRight: "clamp",
+                        easing: Easing.in(Easing.cubic),
+                      })
+                    : 1;
 
                 const trackingPx =
                   layoutFrame <= 4
@@ -250,12 +262,6 @@ export const MyComposition: React.FC = () => {
                         easing: Easing.out(Easing.cubic),
                       })
                     : -0.2;
-
-                const textExitStretch = interpolate(layoutFrame, [TEXT_EXIT_START, TEXT_EXIT_END], [1, 1.42], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                  easing: Easing.in(Easing.cubic),
-                });
 
                 return (
                   <div
@@ -340,67 +346,56 @@ export const MyComposition: React.FC = () => {
                           inset: 0,
                           zIndex: 24,
                           pointerEvents: "none",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          padding: "10% 8%",
                         }}
                       >
                         <div
                           style={{
-                            position: "absolute",
-                            inset: 0,
-                            opacity: layoutFrame >= TEXT_EXIT_START ? overlayExitOpacity : 1,
-                            transform: layoutFrame >= TEXT_EXIT_START ? `scaleX(${textExitStretch})` : undefined,
+                            position: "relative",
+                            maxWidth: "92%",
+                            padding: "16px 26px",
+                            borderRadius: 999,
+                            overflow: "hidden",
+                            opacity: pillExitOpacity,
+                            transform: `scale(${pillExitScale})`,
+                            transformOrigin: "50% 50%",
+                            background:
+                              "linear-gradient(165deg, rgba(255,255,255,0.2) 0%, rgba(228,210,188,0.14) 45%, rgba(255,255,255,0.12) 100%)",
+                            border: "1px solid rgba(255, 255, 255, 0.28)",
+                            boxShadow:
+                              "0 12px 40px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35)",
                           }}
                         >
                           <div
                             style={{
                               position: "absolute",
                               inset: 0,
-                              background: `
-                                radial-gradient(ellipse 95% 60% at 50% 48%, rgba(14, 11, 9, 0.42) 0%, rgba(14, 11, 9, 0.14) 48%, transparent 70%),
-                                linear-gradient(to top, rgba(10, 9, 8, 0.5) 0%, rgba(10, 9, 8, 0.12) 38%, transparent 78%)
-                              `,
+                              borderRadius: 999,
+                              background:
+                                "linear-gradient(to bottom, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.14) 100%)",
+                              pointerEvents: "none",
                             }}
                           />
                           <div
                             style={{
-                              position: "absolute",
-                              inset: 0,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              padding: "10% 8%",
+                              position: "relative",
+                              zIndex: 1,
+                              fontFamily: manropeIntroFont,
+                              fontWeight: 300,
+                              fontSize: "clamp(22px, 4.2vw, 34px)",
+                              letterSpacing: `${trackingPx}px`,
+                              color: "rgba(252, 250, 246, 0.98)",
+                              textAlign: "center",
+                              lineHeight: 1.15,
+                              opacity: textInnerOpacity,
+                              textShadow: "0 1px 14px rgba(0,0,0,0.35)",
+                              WebkitFontSmoothing: "antialiased",
                             }}
                           >
-                            <div
-                              style={{
-                                maxWidth: "92%",
-                                padding: "16px 26px",
-                                borderRadius: 999,
-                                isolation: "isolate",
-                                background:
-                                  "linear-gradient(165deg, rgba(255,255,255,0.06) 0%, rgba(220,200,180,0.045) 50%, rgba(255,255,255,0.05) 100%)",
-                                backdropFilter: "blur(8px) saturate(130%)",
-                                WebkitBackdropFilter: "blur(8px) saturate(130%)",
-                                border: "1px solid rgba(255, 255, 255, 0.22)",
-                                boxShadow:
-                                  "0 10px 36px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18)",
-                              }}
-                            >
-                              <div
-                                style={{
-                                  fontFamily: manropeIntroFont,
-                                  fontWeight: 300,
-                                  fontSize: "clamp(22px, 4.2vw, 34px)",
-                                  letterSpacing: `${trackingPx}px`,
-                                  color: "rgba(242, 240, 233, 0.96)",
-                                  textAlign: "center",
-                                  lineHeight: 1.15,
-                                  opacity: textInnerOpacity,
-                                  WebkitFontSmoothing: "antialiased",
-                                }}
-                              >
-                                Let them try it on
-                              </div>
-                            </div>
+                            Let them try it on
                           </div>
                         </div>
                       </div>
