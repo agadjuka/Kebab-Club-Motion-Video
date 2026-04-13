@@ -28,16 +28,16 @@ export const MyComposition: React.FC = () => {
   const logoDuration      = 45; // ~1.5s at 30fps
   const layoutStart       = logoDuration;
   const layoutDuration    = 165; // extended: exit animation uses frames 110-158
-  // Layout exit begins at layoutFrame 110 → global 45+110=155. Text at 200 overlaps layout tail (200–209) and lets text+browser overlap (306–329) — no dead air before the browser.
-  const textSceneStart = 200;
+  // Layout exit begins at layoutFrame 110 → global 155. Text starts at 164 (first word enters frame 168); overlaps layout tail 164–209; text+browser overlap 270–293.
+  const textSceneStart = 164;
   const textSceneDuration = 130;
-  const browserSceneStart = textSceneStart + 106; // 306
-  // Exit begins ~558 (mockupExitMotion, last 52f); visually “done” ~569 — next scene title starts then.
-  const browserSceneDuration = 304; // global 306..609
-  const completeLooksStart = 569;
-  const completeLooksDuration = 290; // last local frame 289 → global ends before 569+290
+  const browserSceneStart = textSceneStart + 106; // 270
+  // Exit begins ~522 (mockupExitMotion, last 52f); visually “done” ~533 — next scene title starts then.
+  const browserSceneDuration = 304; // global 270..573
+  const completeLooksStart = 533;
+  const completeLooksDuration = 290; // last local frame 289 → global ends before 533+290
   /** Must match Root.tsx `<Composition durationInFrames={...}>`. */
-  /** ROI premount after exit begins — global 569 + 240 + 9 = 818. */
+  /** ROI premount after exit begins — global 533 + 240 + 9 = 782. */
   const ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT = 9;
   const roiVisualTrustStart =
     completeLooksStart + COMPLETE_LOOKS_EXIT_START_LOCAL + ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT;
@@ -48,7 +48,7 @@ export const MyComposition: React.FC = () => {
   );
   const roiVisualTrustDuration = compositionDurationInFrames - roiVisualTrustStart;
   const browserTransitionFrames = 24;
-  // Local outFlip begins at browserSwapFrame - transitionFrames = 142 → global 306+142 = 448. Swap at local 166 → global 472.
+  // Local outFlip begins at browserSwapFrame - transitionFrames = 142 → global 270+142 = 412. Swap at local 166 → global 436.
   const browserSwapFrame = 166;
 
   // ── Logo animation (Light Sweep + Match Cut) ─────────────────────────────────

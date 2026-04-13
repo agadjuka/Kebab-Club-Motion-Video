@@ -4,7 +4,7 @@ import { MyComposition } from "./Composition";
 import { ROI_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/RoiVisualTrustScene";
 import { COMPLETE_LOOKS_EXIT_START_LOCAL } from "./scenes/CompleteLooksScene";
 
-const completeLooksStart = 569;
+const completeLooksStart = 533;
 const roiVisualTrustStart =
   completeLooksStart + COMPLETE_LOOKS_EXIT_START_LOCAL + 9;
 /** Must match `compositionDurationInFrames` in Composition.tsx. */

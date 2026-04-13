@@ -20,7 +20,7 @@ export type MockupExitMotion = {
 
 /**
  * Exit: spring into handoff with Complete Looks.
- * Start at global frame 558 → local 558 - browserSceneStart(306) = 252 → exitLen = 304 - 252 = 52.
+ * Start at global frame 522 → local 522 - browserSceneStart(270) = 252 → exitLen = 304 - 252 = 52.
  */
 export const getMockupExitMotion = ({
   frame,

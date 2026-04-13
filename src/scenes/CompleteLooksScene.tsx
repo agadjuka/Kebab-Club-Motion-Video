@@ -15,7 +15,7 @@ const GOLD = "rgba(191,161,95,1)";
 const CREAM = "rgba(242,240,233,0.95)";
 
 /** Local frame when Complete Looks scatter exit begins — Composition ties ROI start to this. */
-/** Local frame when exit motion begins; global = 569 + this (= 809). */
+/** Local frame when exit motion begins; global = 533 + this (= 773). */
 export const COMPLETE_LOOKS_EXIT_START_LOCAL = 240;
 
 // ── Particle that travels along a line ──────────────────────────────────────

@@ -15,7 +15,7 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
  * DragDropGuide
  * - Spawns a cursor + small photo icon from right-bottom (outside mockup)
  * - Drags to a target drop-zone inside the video
- * - Drops around local frame ~109 (timeline ~15.13s with current scene offsets)
+ * - Drops around local frame ~109 (timeline ~12.6s with current scene offsets)
  * - Fades out immediately after release
  */
 export const DragDropGuide: React.FC<DragDropGuideProps> = ({ videoW, videoH, videoY }) => {
