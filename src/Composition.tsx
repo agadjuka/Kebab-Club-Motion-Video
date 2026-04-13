@@ -151,8 +151,9 @@ export const MyComposition: React.FC = () => {
             >
               {(() => {
                 const inIntro = layoutFrame < INTRO_END_FRAME;
-                const ZOOM_START = 37;
+                const ZOOM_START = 47;
                 const ZOOM_END = INTRO_END_FRAME - 1;
+                const HERO_ZOOM_END = 60;
                 const HERO_W_NORMAL = 340;
                 /** Almost full inner height, small top/bottom air — same 3:4 card, no scale-crop. */
                 const innerContentH = baseHeight - padY * 2;
@@ -178,11 +179,22 @@ export const MyComposition: React.FC = () => {
                       })
                     : 0;
 
+                const heroWidthZoomP =
+                  inIntro && layoutFrame >= ZOOM_START
+                    ? interpolate(layoutFrame, [ZOOM_START, HERO_ZOOM_END], [0, 1], {
+                        extrapolateLeft: "clamp",
+                        extrapolateRight: "clamp",
+                        easing: introZoomEase,
+                      })
+                    : inIntro
+                      ? 0
+                      : 1;
+
                 const introHeroW =
                   inIntro && layoutFrame < ZOOM_START
                     ? INTRO_W
                     : inIntro
-                      ? interpolate(introZoomP, [0, 1], [INTRO_W, HERO_W_NORMAL])
+                      ? interpolate(heroWidthZoomP, [0, 1], [INTRO_W, HERO_W_NORMAL])
                       : HERO_W_NORMAL;
 
                 const heroRadius = interpolate(introHeroW, [HERO_W_NORMAL, INTRO_W], [18, 22]);
@@ -193,20 +205,14 @@ export const MyComposition: React.FC = () => {
                   combinedScale = 1;
                   glowMul = layoutFrame < ZOOM_START ? 0 : introZoomP;
                 } else {
-                  const p = spring({
-                    frame: Math.max(0, legacyLayoutFrame - 6),
-                    fps,
-                    config: { damping: 14, mass: 0.8, stiffness: 180 },
-                  });
-                  y = interpolate(p, [0, 1], [18, 0]);
-                  const s = interpolate(p, [0, 1], [0.96, 1]);
+                  y = 0;
                   const o = interpolate(legacyLayoutFrame, [6, 16], [0, 1], {
                     extrapolateLeft: "clamp",
                     extrapolateRight: "clamp",
                   });
                   heroOpacity = o * (1 - heroExitOpacityProgress);
                   const heroExitScale = 1 + 3.0 * heroExitProgress;
-                  combinedScale = s * heroExitScale;
+                  combinedScale = heroExitScale;
                   glowMul = 1;
                 }
 
@@ -437,10 +443,11 @@ export const MyComposition: React.FC = () => {
               { file: "6.jpg", title: "Tailored Pantsuit", left: 810, top: 440, side: "right" as const, delay: 22, highlight: false, price: "$120.00" },
             ] as const).map((it) => {
               const local = Math.max(0, legacyLayoutFrame - it.delay);
-              const cardsVisible = layoutFrame >= 45;
+              const cardsVisible = layoutFrame >= 55;
 
-              const enterS     = spring({ frame: local, fps, config: { damping: 12, mass: 0.8, stiffness: 200 } });
-              const enterSlide = interpolate(enterS, [0, 1], [1, 0]);
+              const enterS = spring({ frame: local, fps, config: { damping: 12, mass: 0.8, stiffness: 200 } });
+              const enterSClamped = Math.min(1, Math.max(0, enterS));
+              const enterSlide = interpolate(enterSClamped, [0, 1], [1, 0]);
               const slideDir   = it.side === "left" ? -1 : 1;
               const inX        = slideDir * 50 * enterSlide;
               const inYe       = 22 * enterSlide;
