@@ -26,37 +26,41 @@ const MUTED = "rgba(200, 198, 192, 0.88)";
 /** `public/KETLY для темного.png` — dark-theme lockup. */
 const KETLY_LOGO_SRC = "KETLY для темного.png";
 
-// ── Timeline @ 30fps ─────────────────────────────────────────────────────────
+// ── Timeline @ 30fps (все привязки локальные; глобальный кадр = start Ketly + local) ─
 /** 0.0–0.5s: blur + fade offer (not the button). */
 const EXIT_OFFER_FRAMES = 15;
 /** Step 1 — squeeze to gold circle. */
 const MORPH_START = 12;
-const SQUEEZE_END = 28;
+/** Squeeze завершён к этому кадру (далее anticipation → swap). */
+const SQUEEZE_END = 27;
 const BTN_TEXT_FADE_END = 20;
-/** Step 2 — anticipation: circle 100% → 80% in 4 frames. */
-const ANTICIPATION_END = 32;
-/** Step 3 — pop: 80% → 120%; swap circle→logo on first pop frame. */
-const SWAP_FRAME = 32;
-const POP_END = 38;
+/** Step 2 — anticipation: circle 100% → 80% (1f), затем swap. */
+const ANTICIPATION_END = 28;
+/**
+ * Первый кадр с логотипом (`frame >= SWAP_FRAME`). При старте Ketly @ 1114 → глобально 1142.
+ */
+export const KETLY_LOGO_FIRST_LOCAL_FRAME = 28;
+const SWAP_FRAME = KETLY_LOGO_FIRST_LOCAL_FRAME;
+const POP_END = 34;
 /** Step 4 — resolve logo 120% → 100%. */
-const RESOLVE_END = 52;
+const RESOLVE_END = 48;
 /** Burst under logo (hides swap). */
 const SWAP_FLASH_FRAMES = 2;
 /** Logo moves to upper third after resolve settles. */
-const LOGO_MOVE_START = 54;
-const LOGO_MOVE_END = 68;
+const LOGO_MOVE_START = 50;
+const LOGO_MOVE_END = 64;
 /** Stagger 0.1s between rows. */
 const CONTACT_STAGGER_FRAMES = 3;
 const CONTACT_ROW_FRAMES = 14;
-const CONTACT_WHATSAPP_START = 72;
+const CONTACT_WHATSAPP_START = 68;
 const CONTACT_TELEGRAM_START = CONTACT_WHATSAPP_START + CONTACT_STAGGER_FRAMES;
 const CONTACT_SITE_START = CONTACT_TELEGRAM_START + CONTACT_STAGGER_FRAMES;
 /** Gold-line “trim” shimmer on logo. */
-const LOGO_SHIMMER_START = 52;
-const LOGO_SHIMMER_END = 68;
+const LOGO_SHIMMER_START = 48;
+const LOGO_SHIMMER_END = 64;
 /** 2.0–5.0s hold (static card). */
-const HOLD_START = 90;
-const SCENE_END = 180;
+const HOLD_START = 86;
+const SCENE_END = 176;
 
 function rowMotion(frame: number, start: number): { opacity: number; y: number } {
   const t = frame - start;
