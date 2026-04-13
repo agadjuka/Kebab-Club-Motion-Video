@@ -10,7 +10,14 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { loadFont } from "@remotion/google-fonts/Manrope";
 import { LayoutCursorGuide } from "./components/LayoutCursorGuide";
+
+/** Как TextScene «Built to plug perfectly» — Manrope 300. */
+const { fontFamily: manropeIntroFont } = loadFont("normal", {
+  weights: ["300"],
+  subsets: ["latin"],
+});
 import { SceneBackground } from "./components/SceneBackground";
 import { TextScene } from "./scenes/TextScene";
 import { BrowserScene } from "./scenes/BrowserScene";
@@ -58,11 +65,8 @@ export const MyComposition: React.FC = () => {
   /** Aligns with previous timeline: old layoutFrame N === global (45+N); now legacy N === global (45+N). */
   const legacyLayoutFrame = layoutFrame >= 45 ? layoutFrame - 45 : 0;
 
-  const layoutOpacity = interpolate(layoutFrame, [0, 6], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  /** Без fade всего layout — иначе ломается backdrop у intro-плашки. */
+  const layoutOpacity = 1;
 
   const padX = 28;
   const padY = 22;
@@ -217,35 +221,32 @@ export const MyComposition: React.FC = () => {
 
                 const heroBlurStyle = exitBlurHero > 0.05 ? `blur(${exitBlurHero}px)` : undefined;
 
-                const textLineOpacity =
+                const textEnterOpacity =
                   layoutFrame <= 4
                     ? interpolate(layoutFrame, [0, 4], [0, 1], {
                         extrapolateLeft: "clamp",
                         extrapolateRight: "clamp",
                         easing: Easing.out(Easing.cubic),
                       })
-                    : layoutFrame < 30
-                      ? 1
-                      : interpolate(layoutFrame, [30, 36], [1, 0], {
-                          extrapolateLeft: "clamp",
-                          extrapolateRight: "clamp",
-                          easing: Easing.in(Easing.cubic),
-                        });
+                    : 1;
 
-                const trackingEm =
+                const textInnerOpacity = layoutFrame < 30 ? textEnterOpacity : 1;
+
+                const overlayExitOpacity = interpolate(layoutFrame, [30, 36], [1, 0], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                  easing: Easing.in(Easing.cubic),
+                });
+
+                const trackingPx =
                   layoutFrame <= 4
-                    ? interpolate(layoutFrame, [0, 4], [-0.08, 0.03], {
+                    ? interpolate(layoutFrame, [0, 4], [-3.2, -0.2], {
                         extrapolateLeft: "clamp",
                         extrapolateRight: "clamp",
                         easing: Easing.out(Easing.cubic),
                       })
-                    : 0.03;
+                    : -0.2;
 
-                const textExitBlur = interpolate(layoutFrame, [30, 36], [0, 16], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                  easing: Easing.in(Easing.quad),
-                });
                 const textExitStretch = interpolate(layoutFrame, [30, 36], [1, 1.42], {
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
@@ -333,45 +334,70 @@ export const MyComposition: React.FC = () => {
                         style={{
                           position: "absolute",
                           inset: 0,
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          padding: "0 8%",
                           zIndex: 24,
                           pointerEvents: "none",
-                          opacity: textLineOpacity,
-                          transform: `scaleX(${textExitStretch})`,
-                          filter: textExitBlur > 0.2 ? `blur(${textExitBlur}px)` : undefined,
                         }}
                       >
                         <div
                           style={{
-                            fontFamily: 'Georgia, "Times New Roman", "Palatino Linotype", serif',
-                            fontWeight: 400,
-                            fontSize: "clamp(22px, 4.2vw, 34px)",
-                            letterSpacing: `${trackingEm}em`,
-                            color: "rgba(252, 250, 245, 0.98)",
-                            textAlign: "center",
-                            lineHeight: 1.2,
-                            textShadow: "0 2px 28px rgba(0,0,0,0.55), 0 0 2px rgba(0,0,0,0.9)",
+                            position: "absolute",
+                            inset: 0,
+                            opacity: layoutFrame >= 30 ? overlayExitOpacity : 1,
+                            transform: layoutFrame >= 30 ? `scaleX(${textExitStretch})` : undefined,
                           }}
                         >
-                          The End of Guessing.
-                        </div>
-                        <div
-                          style={{
-                            marginTop: 10,
-                            fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
-                            fontSize: 13,
-                            fontWeight: 500,
-                            letterSpacing: "0.12em",
-                            textTransform: "uppercase",
-                            color: "rgba(242,240,233,0.55)",
-                            textAlign: "center",
-                          }}
-                        >
-                          Конец догадкам
+                          <div
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              background: `
+                                radial-gradient(ellipse 95% 60% at 50% 48%, rgba(14, 11, 9, 0.42) 0%, rgba(14, 11, 9, 0.14) 48%, transparent 70%),
+                                linear-gradient(to top, rgba(10, 9, 8, 0.5) 0%, rgba(10, 9, 8, 0.12) 38%, transparent 78%)
+                              `,
+                            }}
+                          />
+                          <div
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              padding: "10% 8%",
+                            }}
+                          >
+                            <div
+                              style={{
+                                maxWidth: "92%",
+                                padding: "16px 26px",
+                                borderRadius: 999,
+                                isolation: "isolate",
+                                background:
+                                  "linear-gradient(165deg, rgba(255,255,255,0.06) 0%, rgba(220,200,180,0.045) 50%, rgba(255,255,255,0.05) 100%)",
+                                backdropFilter: "blur(8px) saturate(130%)",
+                                WebkitBackdropFilter: "blur(8px) saturate(130%)",
+                                border: "1px solid rgba(255, 255, 255, 0.22)",
+                                boxShadow:
+                                  "0 10px 36px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18)",
+                              }}
+                            >
+                              <div
+                                style={{
+                                  fontFamily: manropeIntroFont,
+                                  fontWeight: 300,
+                                  fontSize: "clamp(22px, 4.2vw, 34px)",
+                                  letterSpacing: `${trackingPx}px`,
+                                  color: "rgba(242, 240, 233, 0.96)",
+                                  textAlign: "center",
+                                  lineHeight: 1.15,
+                                  opacity: textInnerOpacity,
+                                  WebkitFontSmoothing: "antialiased",
+                                }}
+                              >
+                                Let them try it on
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     )}
