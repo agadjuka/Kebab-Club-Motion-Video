@@ -58,12 +58,11 @@ function getListRowStartFrame(lineIndex: number): number {
   );
 }
 
-/** `popPhase` window ends at landFrame + 18 — keep scene running until after that. */
-const POP_PHASE_TAIL_FRAMES = 18;
 /**
- * Tuned with `FOOTNOTE_DELAY…` so global handoff begins at frame 1021
- * (`roiVisualTrustStart` 782 + `ROI_HANDOFF_START_LOCAL` 239).
+ * Included in `ROI_HANDOFF_START_LOCAL` so handoff waits for row-3 pop (see `RevealLine` landFrame + 18).
+ * Tuned so global handoff is frame 1010 (`roiVisualTrustStart` 782 + `ROI_HANDOFF_START_LOCAL` 228).
  */
+const POP_PHASE_TAIL_FRAMES = 7;
 const SCENE_TAIL_BUFFER_FRAMES = 0;
 /** Footnote starts this many frames after the third stats row begins. */
 const FOOTNOTE_DELAY_AFTER_THIRD_ROW_FRAMES = 9;
