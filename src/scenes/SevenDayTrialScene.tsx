@@ -3,6 +3,12 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Manrope";
 import { AnimatedWord } from "../components/AnimatedWord";
 import { SceneBackground } from "../components/SceneBackground";
+import {
+  trialCtaInnerHighlightStyle,
+  trialCtaInnerShellStyle,
+  trialCtaLabelRowStyle,
+  trialCtaOuterStyle,
+} from "./trialCtaButtonShared";
 
 /** Match `TextScene` “Built to plug” / `text2Row1` typography. */
 const { fontFamily: manropeFontFamily } = loadFont("normal", {
@@ -245,49 +251,14 @@ export const SevenDayTrialScene: React.FC = () => {
       >
         <div
           style={{
-            position: "relative",
+            ...trialCtaOuterStyle(),
             transform: `translateY(${btnY}px)`,
             opacity: btnOp,
-            borderRadius: 14,
-            padding: 1,
-            background:
-              "linear-gradient(135deg, rgba(191,161,95,0.55) 0%, rgba(191,161,95,0.15) 42%, rgba(191,161,95,0.35) 100%)",
-            boxShadow:
-              "0 0 0 1px rgba(191,161,95,0.12) inset, 0 16px 48px rgba(0,0,0,0.42), 0 0 36px rgba(191,161,95,0.08)",
           }}
         >
-          <div
-            style={{
-              position: "relative",
-              overflow: "hidden",
-              borderRadius: 13,
-              background: "rgba(10, 10, 10, 0.52)",
-              backdropFilter: "blur(28px) saturate(150%)",
-              WebkitBackdropFilter: "blur(28px) saturate(150%)",
-              border: "1px solid rgba(255, 255, 255, 0.06)",
-              boxShadow: "0 0 0 1px rgba(191, 161, 95, 0.14) inset, inset 0 1px 0 rgba(255,255,255,0.09)",
-            }}
-          >
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                borderRadius: 13,
-                pointerEvents: "none",
-                background:
-                  "linear-gradient(155deg, rgba(242,240,233,0.09) 0%, transparent 35%, rgba(191,161,95,0.06) 70%, rgba(0,0,0,0.2) 100%)",
-                opacity: 0.95,
-              }}
-            />
-            <div
-              style={{
-                position: "relative",
-                padding: "15px 40px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
+          <div style={trialCtaInnerShellStyle()}>
+            <div style={trialCtaInnerHighlightStyle} />
+            <div style={trialCtaLabelRowStyle}>
               <span
                 style={{
                   fontFamily: manropeFontFamily,

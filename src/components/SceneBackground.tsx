@@ -4,11 +4,16 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 type SceneBackgroundProps = {
   animatedPan?: boolean;
   panAmplitude?: number;
+  /** Extra offset on the chess grid only (e.g. slow diagonal drift on static end cards). */
+  gridDriftX?: number;
+  gridDriftY?: number;
 };
 
 export const SceneBackground: React.FC<SceneBackgroundProps> = ({
   animatedPan = false,
   panAmplitude = 24,
+  gridDriftX = 0,
+  gridDriftY = 0,
 }) => {
   const frame = useCurrentFrame();
   const panX = animatedPan ? Math.sin((frame / 30) * 0.9) * panAmplitude : 0;
@@ -30,6 +35,7 @@ export const SceneBackground: React.FC<SceneBackgroundProps> = ({
           backgroundSize: "84px 84px",
           opacity: 0.45,
           pointerEvents: "none",
+          transform: `translate(${gridDriftX}px, ${gridDriftY}px)`,
         }}
       />
     </>

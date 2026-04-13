@@ -17,6 +17,7 @@ import { BrowserScene } from "./scenes/BrowserScene";
 import { CompleteLooksScene, COMPLETE_LOOKS_EXIT_START_LOCAL } from "./scenes/CompleteLooksScene";
 import { RoiVisualTrustScene, ROI_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/RoiVisualTrustScene";
 import { SevenDayTrialScene, SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/SevenDayTrialScene";
+import { KetlyOutroScene, KETLY_OUTRO_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/KetlyOutroScene";
 
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
@@ -43,7 +44,8 @@ export const MyComposition: React.FC = () => {
   const roiVisualTrustStart =
     completeLooksStart + COMPLETE_LOOKS_EXIT_START_LOCAL + ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT;
   const sevenDayTrialStart = roiVisualTrustStart + ROI_SCENE_REQUIRED_LOCAL_FRAMES;
-  /** Total duration: see Root.tsx `compositionDurationInFrames` (= sevenDayTrialStart + trial + buffer). */
+  const ketlyOutroStart = sevenDayTrialStart + SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES;
+  /** Total duration: see Root.tsx `compositionDurationInFrames`. */
   const browserTransitionFrames = 24;
   // Local outFlip begins at browserSwapFrame - transitionFrames = 142 → global 270+142 = 412. Swap at local 166 → global 436.
   const browserSwapFrame = 166;
@@ -444,6 +446,9 @@ export const MyComposition: React.FC = () => {
       </Sequence>
       <Sequence from={sevenDayTrialStart} durationInFrames={SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES} premountFor={fps}>
         <SevenDayTrialScene />
+      </Sequence>
+      <Sequence from={ketlyOutroStart} durationInFrames={KETLY_OUTRO_SCENE_REQUIRED_LOCAL_FRAMES} premountFor={fps}>
+        <KetlyOutroScene />
       </Sequence>
       </div>
     </AbsoluteFill>
