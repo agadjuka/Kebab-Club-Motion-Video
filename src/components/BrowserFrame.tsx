@@ -60,7 +60,8 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   const videoH = 5.4; // 16:9
   const videoPxW = 1920;
   const videoPxH = 1080;
-  const productImageSrc = staticFile("5(1).png");
+  const productImageSrcPrimary = staticFile("5(1).png");
+  const productImageSrcFallback = staticFile("Women's Denim Overall - VYON Test Store_files/5(1).png");
   const loadedProductImageRef = React.useRef<HTMLImageElement | null>(null);
 
   const { texture: pageTexture, canvas } = React.useMemo(() => {
@@ -76,7 +77,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   }, []);
 
   const drawPage = React.useCallback(
-    (img: HTMLImageElement | null, tryOnPress: number) => {
+    (img: HTMLImageElement | null, tryOnPress: number, widgetReveal: number) => {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       const w = canvas.width;
@@ -139,49 +140,171 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       // Buttons (all rows keep same total width)
       const btnW = 560;
       const tryPress = Math.max(0, Math.min(1, tryOnPress));
+      const widgetP = Math.max(0, Math.min(1, widgetReveal));
       const tryY = 392;
       const tryPressedYOffset = tryPress * 2;
       const tryDarken = Math.round(tryPress * 28);
       const tryBase = 6 - tryDarken;
       const tryColor = `rgb(${tryBase}, ${tryBase}, ${tryBase})`;
-      ctx.fillStyle = tryColor;
-      const r = 16;
-      ctx.beginPath();
-      ctx.moveTo(panelX + r, tryY + tryPressedYOffset);
-      ctx.arcTo(panelX + btnW, tryY + tryPressedYOffset, panelX + btnW, tryY + 74 + tryPressedYOffset, r);
-      ctx.arcTo(panelX + btnW, tryY + 74 + tryPressedYOffset, panelX, tryY + 74 + tryPressedYOffset, r);
-      ctx.arcTo(panelX, tryY + 74 + tryPressedYOffset, panelX, tryY + tryPressedYOffset, r);
-      ctx.arcTo(panelX, tryY + tryPressedYOffset, panelX + btnW, tryY + tryPressedYOffset, r);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 23px Arial";
-      ctx.fillText("TRY IT ON", panelX + 204, tryY + 46 + tryPressedYOffset);
+      const tryOpacity = 1 - widgetP;
+      if (tryOpacity > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = tryOpacity;
+        ctx.fillStyle = tryColor;
+        const r = 16;
+        ctx.beginPath();
+        ctx.moveTo(panelX + r, tryY + tryPressedYOffset);
+        ctx.arcTo(panelX + btnW, tryY + tryPressedYOffset, panelX + btnW, tryY + 74 + tryPressedYOffset, r);
+        ctx.arcTo(panelX + btnW, tryY + 74 + tryPressedYOffset, panelX, tryY + 74 + tryPressedYOffset, r);
+        ctx.arcTo(panelX, tryY + 74 + tryPressedYOffset, panelX, tryY + tryPressedYOffset, r);
+        ctx.arcTo(panelX, tryY + tryPressedYOffset, panelX + btnW, tryY + tryPressedYOffset, r);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 23px Arial";
+        ctx.fillText("TRY IT ON", panelX + 204, tryY + 46 + tryPressedYOffset);
+        ctx.restore();
+      }
 
       const qtyY = 482;
       const qtyW = 140;
       const rowGap = 10;
-      ctx.fillStyle = "#f8f8f8";
-      ctx.fillRect(panelX, qtyY, qtyW, 74);
-      ctx.strokeStyle = "#d8d8d8";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(panelX, qtyY, qtyW, 74);
-      ctx.fillStyle = "#191919";
-      ctx.font = "400 30px Arial";
-      ctx.fillText("-", panelX + 24, qtyY + 46);
-      ctx.fillText("1", panelX + 64, qtyY + 46);
-      ctx.fillText("+", panelX + 102, qtyY + 46);
+      const controlsDown = Math.round(widgetP * 500);
+      if (true) {
+        ctx.save();
+        ctx.globalAlpha = 1;
+        const controlsY = qtyY + controlsDown;
 
-      ctx.fillStyle = "#b52828";
-      ctx.fillRect(panelX + qtyW + rowGap, qtyY, btnW - qtyW - rowGap, 74);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 22px Arial";
-      ctx.fillText("ADD TO CART", panelX + 320, qtyY + 46);
+        ctx.fillStyle = "#f8f8f8";
+        ctx.fillRect(panelX, controlsY, qtyW, 74);
+        ctx.strokeStyle = "#d8d8d8";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(panelX, controlsY, qtyW, 74);
+        ctx.fillStyle = "#191919";
+        ctx.font = "400 30px Arial";
+        ctx.fillText("-", panelX + 24, controlsY + 46);
+        ctx.fillText("1", panelX + 64, controlsY + 46);
+        ctx.fillText("+", panelX + 102, controlsY + 46);
 
-      ctx.fillStyle = "#b52828";
-      ctx.fillRect(panelX, 566, btnW, 74);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText("BUY IT NOW", panelX + 220, 613);
+        ctx.fillStyle = "#b52828";
+        ctx.fillRect(panelX + qtyW + rowGap, controlsY, btnW - qtyW - rowGap, 74);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 22px Arial";
+        ctx.fillText("ADD TO CART", panelX + 320, controlsY + 46);
+
+        ctx.fillStyle = "#b52828";
+        ctx.fillRect(panelX, controlsY + 84, btnW, 74);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("BUY IT NOW", panelX + 220, controlsY + 131);
+        ctx.restore();
+      }
+
+      // Widget reveal (matches vyon-widget upload state)
+      if (widgetP > 0.01) {
+        const panelY = tryY + 2 - Math.round((1 - widgetP) * 18);
+        const panelH = 440;
+        const panelR = 26;
+        ctx.save();
+        ctx.globalAlpha = widgetP;
+
+        // panel shell
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(panelX + panelR, panelY);
+        ctx.arcTo(panelX + btnW, panelY, panelX + btnW, panelY + panelH, panelR);
+        ctx.arcTo(panelX + btnW, panelY + panelH, panelX, panelY + panelH, panelR);
+        ctx.arcTo(panelX, panelY + panelH, panelX, panelY, panelR);
+        ctx.arcTo(panelX, panelY, panelX + btnW, panelY, panelR);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#e0e0e0";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // header
+        ctx.fillStyle = "#000000";
+        ctx.font = "700 42px Arial";
+        ctx.fillText("TRY IT ON", panelX + 28, panelY + 54);
+        ctx.fillStyle = "#707070";
+        ctx.font = "600 12px Arial";
+        ctx.fillText("WOMEN'S DENIM OVERALL", panelX + 28, panelY + 78);
+        ctx.fillStyle = "#8d8d8d";
+        ctx.font = "400 24px Arial";
+        ctx.fillText("×", panelX + btnW - 36, panelY + 54);
+
+        // upload zone
+        const zoneX = panelX + 22;
+        const zoneY = panelY + 98;
+        const zoneW = btnW - 44;
+        const zoneH = 205;
+        ctx.strokeStyle = "#e0e0e0";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 5]);
+        // rounded dashed rect
+        const zr = 24;
+        ctx.beginPath();
+        ctx.moveTo(zoneX + zr, zoneY);
+        ctx.arcTo(zoneX + zoneW, zoneY, zoneX + zoneW, zoneY + zoneH, zr);
+        ctx.arcTo(zoneX + zoneW, zoneY + zoneH, zoneX, zoneY + zoneH, zr);
+        ctx.arcTo(zoneX, zoneY + zoneH, zoneX, zoneY, zr);
+        ctx.arcTo(zoneX, zoneY, zoneX + zoneW, zoneY, zr);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#f8f8f8";
+        ctx.beginPath();
+        ctx.arc(zoneX + zoneW / 2, zoneY + 56, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#000000";
+        ctx.font = "700 13px Arial";
+        ctx.fillText("UPLOAD FULL-LENGTH PHOTO", zoneX + zoneW / 2 - 104, zoneY + 116);
+        ctx.fillStyle = "#a0a0a0";
+        ctx.font = "400 12px Arial";
+        ctx.fillText("JPG, PNG - up to 10MB", zoneX + zoneW / 2 - 63, zoneY + 136);
+
+        // pill button
+        const pillW = 150;
+        const pillH = 30;
+        const pillX = zoneX + (zoneW - pillW) / 2;
+        const pillY = zoneY + 154;
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pillX + 15, pillY);
+        ctx.arcTo(pillX + pillW, pillY, pillX + pillW, pillY + pillH, 15);
+        ctx.arcTo(pillX + pillW, pillY + pillH, pillX, pillY + pillH, 15);
+        ctx.arcTo(pillX, pillY + pillH, pillX, pillY, 15);
+        ctx.arcTo(pillX, pillY, pillX + pillW, pillY, 15);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = "#000000";
+        ctx.font = "700 11px Arial";
+        ctx.fillText("SELECT FILE", pillX + 43, pillY + 20);
+
+        ctx.fillStyle = "#a0a0a0";
+        ctx.font = "600 10px Arial";
+        ctx.fillText("UPLOAD RECOMMENDATIONS", panelX + 182, panelY + 343);
+        ctx.fillText("CANCEL", panelX + 258, panelY + 365);
+
+        // footer line + text
+        ctx.strokeStyle = "#f0f0f0";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(panelX, panelY + panelH - 40);
+        ctx.lineTo(panelX + btnW, panelY + panelH - 40);
+        ctx.stroke();
+        ctx.fillStyle = "#f8f8f8";
+        ctx.fillRect(panelX + 1, panelY + panelH - 40, btnW - 2, 39);
+        ctx.fillStyle = "#707070";
+        ctx.font = "700 10px Arial";
+        ctx.fillText("POWERED BY KETLY AI - PRIVATE & SECURE", panelX + 114, panelY + panelH - 15);
+        ctx.restore();
+      }
 
       pageTexture.needsUpdate = true;
     },
@@ -191,22 +314,29 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   React.useEffect(() => {
     let mounted = true;
     const img = new Image();
-    img.onload = () => {
-      if (!mounted) return;
-      loadedProductImageRef.current = img;
-      drawPage(img, 0);
+    const tryLoad = (src: string, onFail?: () => void) => {
+      img.onload = () => {
+        if (!mounted) return;
+        loadedProductImageRef.current = img;
+        drawPage(img, 0, 0);
+      };
+      img.onerror = () => {
+        if (!mounted) return;
+        if (onFail) {
+          onFail();
+          return;
+        }
+        loadedProductImageRef.current = null;
+        drawPage(null, 0, 0);
+      };
+      img.src = src;
     };
-    img.onerror = () => {
-      if (!mounted) return;
-      loadedProductImageRef.current = null;
-      drawPage(null, 0);
-    };
-    img.src = productImageSrc;
-    drawPage(null, 0);
+    tryLoad(productImageSrcPrimary, () => tryLoad(productImageSrcFallback));
+    drawPage(null, 0, 0);
     return () => {
       mounted = false;
     };
-  }, [drawPage, productImageSrc]);
+  }, [drawPage, productImageSrcPrimary, productImageSrcFallback]);
 
   // Bar height based on source image ratio so width matches video exactly.
   const imgW = (barTexture.image as { width?: number } | undefined)?.width ?? 2048;
@@ -227,10 +357,15 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   const clickPulseDuration = 14;
   const clickPulseValue = clickPulse(frame, clickAtVideoFrame, clickPulseDuration);
   const clickCircleVisible = frame <= clickAtVideoFrame + clickPulseDuration;
+  const widgetReveal = interpolate(frame, [clickAtVideoFrame + 1, clickAtVideoFrame + 18], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
 
   React.useEffect(() => {
-    drawPage(loadedProductImageRef.current, clickPulseValue);
-  }, [drawPage, clickPulseValue]);
+    drawPage(loadedProductImageRef.current, clickPulseValue, widgetReveal);
+  }, [drawPage, clickPulseValue, widgetReveal]);
 
   // Pixel-anchored click position on video (easy to tweak later).
   // Reference: the ORIGINAL first click from previous cursor path (~x=1360, y=340).
