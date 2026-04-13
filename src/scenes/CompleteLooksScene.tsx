@@ -1,4 +1,4 @@
-import React from "react";
+Нормimport React from "react";
 import {
   AbsoluteFill,
   Easing,

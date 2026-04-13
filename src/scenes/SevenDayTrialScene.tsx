@@ -27,9 +27,24 @@ const GOLD_TEXT_START = 33;
 /** Matches `TextScene` `T2_STAGGER`. */
 const GOLD_WORD_STAGGER = 4;
 const GOLD_LINE_WORDS = ["Zero", "Risk.", "Pure", "ROI."] as const;
+
+/** Local frame of the last word’s `enterFrame` (ROI.). */
+const GOLD_LAST_WORD_ENTER_FRAME =
+  GOLD_TEXT_START + (GOLD_LINE_WORDS.length - 1) * GOLD_WORD_STAGGER;
+/**
+ * After the last word starts, `AnimatedWord` still runs spring + blur + tracking (~14f+).
+ * Only then the CTA shine begins.
+ */
+const GOLD_LINE_FULLY_VISIBLE_FRAME = GOLD_LAST_WORD_ENTER_FRAME + 18;
+
 const BUTTON_START = 21;
 const BUTTON_END = 39;
-const SWEEP_END = 48;
+
+/** Diagonal glint duration — a bit snappier than the previous long sweep. */
+const SWEEP_DURATION_FRAMES = 30;
+const SWEEP_START = GOLD_LINE_FULLY_VISIBLE_FRAME;
+const SWEEP_END = SWEEP_START + SWEEP_DURATION_FRAMES;
+
 const TAIL_HOLD_FRAMES = 60;
 
 export const SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES = SWEEP_END + TAIL_HOLD_FRAMES;
@@ -87,12 +102,25 @@ export const SevenDayTrialScene: React.FC = () => {
   const btnY = interpolate(btnP, [0, 1], [44, 0]);
   const btnOp = btnP;
 
-  const sweepP = interpolate(frame, [BUTTON_END, SWEEP_END], [0, 1], {
+  const sweepP = interpolate(frame, [SWEEP_START, SWEEP_END], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.linear,
+    easing: Easing.inOut(Easing.cubic),
   });
-  const sweepX = interpolate(sweepP, [0, 1], [-0.25, 1.15]);
+  /** Center of the glint travels along a diagonal (↗), not a flat horizontal track. */
+  const sweepPosX = interpolate(sweepP, [0, 1], [-6, 106]);
+  const sweepPosY = interpolate(sweepP, [0, 1], [112, -14]);
+  const sweepFadeIn = interpolate(frame, [SWEEP_START, SWEEP_START + 7], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const sweepFadeOut = interpolate(frame, [SWEEP_END - 9, SWEEP_END], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const sweepVisibility = sweepFadeIn * sweepFadeOut;
 
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
@@ -228,7 +256,7 @@ export const SevenDayTrialScene: React.FC = () => {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: "12%",
+          bottom: "23%",
           display: "flex",
           justifyContent: "center",
           zIndex: 16,
@@ -238,62 +266,120 @@ export const SevenDayTrialScene: React.FC = () => {
         <div
           style={{
             position: "relative",
-            overflow: "hidden",
-            borderRadius: 999,
             transform: `translateY(${btnY}px)`,
             opacity: btnOp,
-            boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+            borderRadius: 14,
+            padding: 1,
+            background:
+              "linear-gradient(135deg, rgba(191,161,95,0.55) 0%, rgba(191,161,95,0.15) 42%, rgba(191,161,95,0.35) 100%)",
+            boxShadow:
+              "0 0 0 1px rgba(191,161,95,0.12) inset, 0 16px 48px rgba(0,0,0,0.42), 0 0 36px rgba(191,161,95,0.08)",
           }}
         >
           <div
             style={{
-              padding: "17px 52px",
-              background:
-                "linear-gradient(180deg, rgba(218,188,125,1) 0%, rgba(175,145,85,1) 50%, rgba(118,92,48,1) 100%)",
-              border: "1px solid rgba(255,255,255,0.14)",
+              position: "relative",
+              overflow: "hidden",
+              borderRadius: 13,
+              background: "rgba(10, 10, 10, 0.52)",
+              backdropFilter: "blur(28px) saturate(150%)",
+              WebkitBackdropFilter: "blur(28px) saturate(150%)",
+              border: "1px solid rgba(255, 255, 255, 0.06)",
+              boxShadow: "0 0 0 1px rgba(191, 161, 95, 0.14) inset, inset 0 1px 0 rgba(255,255,255,0.09)",
             }}
           >
-            <span
-              style={{
-                fontFamily: manropeFontFamily,
-                fontSize: 15,
-                fontWeight: 700,
-                letterSpacing: "0.16em",
-                color: "#0a0a0a",
-              }}
-            >
-              REQUEST TRIAL
-            </span>
-          </div>
-          {frame >= BUTTON_END && (
             <div
               style={{
                 position: "absolute",
                 inset: 0,
+                borderRadius: 13,
                 pointerEvents: "none",
-                overflow: "hidden",
-                borderRadius: 999,
+                background:
+                  "linear-gradient(155deg, rgba(242,240,233,0.09) 0%, transparent 35%, rgba(191,161,95,0.06) 70%, rgba(0,0,0,0.2) 100%)",
+                opacity: 0.95,
+              }}
+            />
+            <div
+              style={{
+                position: "relative",
+                padding: "15px 40px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
+              <span
+                style={{
+                  fontFamily: manropeFontFamily,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  letterSpacing: "0.2em",
+                  color: CREAM,
+                  textTransform: "uppercase",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Request trial
+              </span>
+            </div>
+            {frame >= SWEEP_START && (
               <div
                 style={{
                   position: "absolute",
-                  top: "-15%",
-                  bottom: "-15%",
-                  width: "42%",
-                  left: `${sweepX * 100}%`,
-                  transform: "translateX(-50%)",
-                  background:
-                    "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.88) 50%, transparent 100%)",
-                  opacity: interpolate(frame, [SWEEP_END - 4, SWEEP_END], [1, 0], {
-                    extrapolateLeft: "clamp",
-                    extrapolateRight: "clamp",
-                  }),
-                  filter: "blur(1px)",
+                  inset: 0,
+                  pointerEvents: "none",
+                  overflow: "hidden",
+                  borderRadius: 13,
                 }}
-              />
-            </div>
-          )}
+              >
+                {/* Soft bloom — short diagonal stroke, stays subtle */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: `${sweepPosX}%`,
+                    top: `${sweepPosY}%`,
+                    width: "26%",
+                    height: "220%",
+                    transform: "translate(-50%, -50%) rotate(-32deg)",
+                    opacity: 0.22 * sweepVisibility,
+                    background:
+                      "linear-gradient(180deg, transparent 12%, rgba(191,161,95,0.12) 44%, rgba(255,255,255,0.1) 50%, rgba(191,161,95,0.1) 56%, transparent 88%)",
+                    filter: "blur(9px)",
+                  }}
+                />
+                {/* Tight specular core — narrow band, reads as real glass glint */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: `${sweepPosX}%`,
+                    top: `${sweepPosY}%`,
+                    width: "11%",
+                    height: "200%",
+                    transform: "translate(-50%, -50%) rotate(-32deg)",
+                    opacity: 0.62 * sweepVisibility,
+                    background:
+                      "linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.08) 38%, rgba(255,255,255,0.75) 49.5%, rgba(255,255,255,0.9) 50.5%, rgba(255,255,255,0.08) 62%, rgba(255,255,255,0) 100%)",
+                    filter: "blur(1.2px)",
+                  }}
+                />
+                {/* Hairline catch-light */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: `${sweepPosX}%`,
+                    top: `${sweepPosY}%`,
+                    width: "4%",
+                    height: "190%",
+                    transform: "translate(-50%, -50%) rotate(-32deg)",
+                    opacity: 0.35 * sweepVisibility,
+                    background:
+                      "linear-gradient(180deg, transparent, rgba(255,255,255,0.95), transparent)",
+                    filter: "blur(0.5px)",
+                  }}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </AbsoluteFill>
