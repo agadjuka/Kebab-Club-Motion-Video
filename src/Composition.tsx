@@ -232,7 +232,11 @@ export const MyComposition: React.FC = () => {
 
                 const textInnerOpacity = layoutFrame < 30 ? textEnterOpacity : 1;
 
-                const overlayExitOpacity = interpolate(layoutFrame, [30, 36], [1, 0], {
+                /** Выход текста/плашки: кадры 32–35 включительно; зум по-прежнему с layoutFrame 37. */
+                const TEXT_EXIT_START = 32;
+                const TEXT_EXIT_END = 35;
+
+                const overlayExitOpacity = interpolate(layoutFrame, [TEXT_EXIT_START, TEXT_EXIT_END], [1, 0], {
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
                   easing: Easing.in(Easing.cubic),
@@ -247,7 +251,7 @@ export const MyComposition: React.FC = () => {
                       })
                     : -0.2;
 
-                const textExitStretch = interpolate(layoutFrame, [30, 36], [1, 1.42], {
+                const textExitStretch = interpolate(layoutFrame, [TEXT_EXIT_START, TEXT_EXIT_END], [1, 1.42], {
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
                   easing: Easing.in(Easing.cubic),
@@ -329,7 +333,7 @@ export const MyComposition: React.FC = () => {
                         pointerEvents: "none",
                       }}
                     />
-                    {layoutFrame < 37 && (
+                    {layoutFrame < 36 && (
                       <div
                         style={{
                           position: "absolute",
@@ -342,8 +346,8 @@ export const MyComposition: React.FC = () => {
                           style={{
                             position: "absolute",
                             inset: 0,
-                            opacity: layoutFrame >= 30 ? overlayExitOpacity : 1,
-                            transform: layoutFrame >= 30 ? `scaleX(${textExitStretch})` : undefined,
+                            opacity: layoutFrame >= TEXT_EXIT_START ? overlayExitOpacity : 1,
+                            transform: layoutFrame >= TEXT_EXIT_START ? `scaleX(${textExitStretch})` : undefined,
                           }}
                         >
                           <div
