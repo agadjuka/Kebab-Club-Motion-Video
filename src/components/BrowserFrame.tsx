@@ -62,7 +62,9 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   const videoPxH = 1080;
   const productImageSrcPrimary = staticFile("5(1).png");
   const productImageSrcFallback = staticFile("Women's Denim Overall - VYON Test Store_files/5(1).png");
+  const resultImageSrc = staticFile("7.png");
   const loadedProductImageRef = React.useRef<HTMLImageElement | null>(null);
+  const loadedResultImageRef = React.useRef<HTMLImageElement | null>(null);
 
   const { texture: pageTexture, canvas } = React.useMemo(() => {
     const c = document.createElement("canvas");
@@ -77,7 +79,14 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   }, []);
 
   const drawPage = React.useCallback(
-    (img: HTMLImageElement | null, tryOnPress: number, widgetReveal: number, widgetProcessing: number) => {
+    (
+      img: HTMLImageElement | null,
+      resultImg: HTMLImageElement | null,
+      tryOnPress: number,
+      widgetReveal: number,
+      widgetProcessing: number,
+      widgetResult: number
+    ) => {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       const w = canvas.width;
@@ -123,8 +132,23 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.drawImage(img, dx, targetY, drawW, drawH);
       }
 
-      // Right product info (shifted higher, more compact typography)
+      // Right product info: after local transition (~frame 166), scale down to fit more content.
+      const compactP = interpolate(frame, [166, 182], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.out(Easing.cubic),
+      });
+      const rightScale = interpolate(compactP, [0, 1], [1, 0.86], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
       const panelX = leftW + 26;
+      const rightAnchorX = panelX;
+      const rightAnchorY = 116;
+      ctx.save();
+      ctx.translate(rightAnchorX, rightAnchorY);
+      ctx.scale(rightScale, rightScale);
+      ctx.translate(-rightAnchorX, -rightAnchorY);
       ctx.fillStyle = "#0f0f12";
       ctx.font = "900 38px Arial";
       ctx.fillText("WOMEN'S DENIM OVERALL", panelX, 170);
@@ -142,6 +166,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       const tryPress = Math.max(0, Math.min(1, tryOnPress));
       const widgetP = Math.max(0, Math.min(1, widgetReveal));
       const processingP = Math.max(0, Math.min(1, widgetProcessing));
+      const resultP = Math.max(0, Math.min(1, widgetResult));
       const tryY = 392;
       const tryPressedYOffset = tryPress * 2;
       const tryDarken = Math.round(tryPress * 28);
@@ -170,7 +195,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       const qtyY = 482;
       const qtyW = 140;
       const rowGap = 10;
-      const controlsDown = Math.round(widgetP * 445);
+      const controlsDown = Math.round(widgetP * 445 + resultP * 250);
       if (true) {
         ctx.save();
         ctx.globalAlpha = 1;
@@ -203,7 +228,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       // Widget reveal (matches vyon-widget upload state)
       if (widgetP > 0.01) {
         const panelY = tryY + 2 - Math.round((1 - widgetP) * 18);
-        const panelH = 500;
+        const panelH = Math.round(560 + resultP * 220);
         const panelR = 26;
         const centerText = (text: string, y: number) => {
           const m = ctx.measureText(text);
@@ -334,7 +359,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
           ctx.globalAlpha = processingP;
           // processing area fills almost entire widget body
           const procY = panelY + 98;
-          const procH = panelH - 150;
+          const procH = panelH - 136;
           ctx.fillStyle = "#f8f8f8";
           const procR = 22;
           ctx.beginPath();
@@ -349,39 +374,90 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
           ctx.lineWidth = 1.5;
           ctx.stroke();
 
-          const procCx = zoneX + zoneW / 2;
-          const procCy = procY + 95;
-          const spinnerR = 30;
-          ctx.strokeStyle = "#e0e0e0";
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.arc(procCx, procCy, spinnerR, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = "#000000";
-          ctx.lineWidth = 6;
-          const sweep = (frame * 0.18) % (Math.PI * 2);
-          ctx.beginPath();
-          ctx.arc(procCx, procCy, spinnerR, sweep, sweep + Math.PI * 0.9);
-          ctx.stroke();
+          const processingOpacity = 1 - resultP;
+          if (processingOpacity > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = processingOpacity;
+            const procCx = zoneX + zoneW / 2;
+            const procCy = procY + 95;
+            const spinnerR = 30;
+            ctx.strokeStyle = "#e0e0e0";
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(procCx, procCy, spinnerR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = "#000000";
+            ctx.lineWidth = 6;
+            const sweep = (frame * 0.18) % (Math.PI * 2);
+            ctx.beginPath();
+            ctx.arc(procCx, procCy, spinnerR, sweep, sweep + Math.PI * 0.9);
+            ctx.stroke();
 
-          ctx.fillStyle = "#000000";
-          ctx.font = "500 20px Inter, Arial, sans-serif";
-          centerText("Processing your style...", procY + 165);
-          ctx.fillStyle = "#707070";
-          ctx.font = "400 13px Inter, Arial, sans-serif";
-          centerText("Our AI is tailoring the look for you", procY + 189);
+            ctx.fillStyle = "#000000";
+            ctx.font = "500 20px Inter, Arial, sans-serif";
+            centerText("Processing your style...", procY + 165);
+            ctx.fillStyle = "#707070";
+            ctx.font = "400 13px Inter, Arial, sans-serif";
+            centerText("Our AI is tailoring the look for you", procY + 189);
 
-          // shimmer/progress line
-          ctx.fillStyle = "#e0e0e0";
-          ctx.fillRect(zoneX, procY + procH - 4, zoneW, 4);
-          const shimmerW = zoneW * 0.26;
-          const shimmerX = zoneX + ((frame * 14) % (zoneW + shimmerW)) - shimmerW;
-          const grad = ctx.createLinearGradient(shimmerX, 0, shimmerX + shimmerW, 0);
-          grad.addColorStop(0, "rgba(0,0,0,0)");
-          grad.addColorStop(0.5, "rgba(0,0,0,0.28)");
-          grad.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = grad;
-          ctx.fillRect(zoneX, procY + procH - 4, zoneW, 4);
+            // shimmer/progress line
+            ctx.fillStyle = "#e0e0e0";
+            ctx.fillRect(zoneX, procY + procH - 4, zoneW, 4);
+            const shimmerW = zoneW * 0.26;
+            const shimmerX = zoneX + ((frame * 14) % (zoneW + shimmerW)) - shimmerW;
+            const grad = ctx.createLinearGradient(shimmerX, 0, shimmerX + shimmerW, 0);
+            grad.addColorStop(0, "rgba(0,0,0,0)");
+            grad.addColorStop(0.5, "rgba(0,0,0,0.28)");
+            grad.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = grad;
+            ctx.fillRect(zoneX, procY + procH - 4, zoneW, 4);
+            ctx.restore();
+          }
+
+          if (resultP > 0.01 && resultImg) {
+            ctx.save();
+            ctx.globalAlpha = resultP;
+            // Result image fills internal block by width.
+            const imageAreaX = zoneX + 8;
+            const imageAreaY = procY + 10;
+            const imageAreaW = zoneW - 16;
+            const imageAreaH = procH - 20;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(imageAreaX, imageAreaY, imageAreaW, imageAreaH);
+
+            const ratio = resultImg.width / resultImg.height;
+            const drawW = imageAreaW;
+            const drawH = drawW / ratio;
+            const drawX = imageAreaX;
+            const drawY = imageAreaY + (imageAreaH - drawH) / 2;
+            // Clip image to rounded rectangle.
+            const imageRadius = 18;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(imageAreaX + imageRadius, imageAreaY);
+            ctx.arcTo(imageAreaX + imageAreaW, imageAreaY, imageAreaX + imageAreaW, imageAreaY + imageAreaH, imageRadius);
+            ctx.arcTo(imageAreaX + imageAreaW, imageAreaY + imageAreaH, imageAreaX, imageAreaY + imageAreaH, imageRadius);
+            ctx.arcTo(imageAreaX, imageAreaY + imageAreaH, imageAreaX, imageAreaY, imageRadius);
+            ctx.arcTo(imageAreaX, imageAreaY, imageAreaX + imageAreaW, imageAreaY, imageRadius);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(resultImg, drawX, drawY, drawW, drawH);
+            ctx.restore();
+
+            // Side bottom shadows under photo.
+            const shadowY = imageAreaY + imageAreaH - 8;
+            const leftGrad = ctx.createRadialGradient(drawX + 18, shadowY, 0, drawX + 18, shadowY, 22);
+            leftGrad.addColorStop(0, "rgba(0,0,0,0.22)");
+            leftGrad.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = leftGrad;
+            ctx.fillRect(drawX - 8, shadowY - 12, 52, 28);
+            const rightGrad = ctx.createRadialGradient(drawX + drawW - 18, shadowY, 0, drawX + drawW - 18, shadowY, 22);
+            rightGrad.addColorStop(0, "rgba(0,0,0,0.22)");
+            rightGrad.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = rightGrad;
+            ctx.fillRect(drawX + drawW - 44, shadowY - 12, 52, 28);
+            ctx.restore();
+          }
           ctx.restore();
         }
 
@@ -400,6 +476,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.restore();
       }
 
+      ctx.restore();
       pageTexture.needsUpdate = true;
     },
     [canvas, pageTexture]
@@ -412,7 +489,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       img.onload = () => {
         if (!mounted) return;
         loadedProductImageRef.current = img;
-      drawPage(img, 0, 0, 0);
+        drawPage(img, loadedResultImageRef.current, 0, 0, 0, 0);
       };
       img.onerror = () => {
         if (!mounted) return;
@@ -421,16 +498,33 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
           return;
         }
         loadedProductImageRef.current = null;
-      drawPage(null, 0, 0, 0);
+        drawPage(null, loadedResultImageRef.current, 0, 0, 0, 0);
       };
       img.src = src;
     };
     tryLoad(productImageSrcPrimary, () => tryLoad(productImageSrcFallback));
-    drawPage(null, 0, 0, 0);
+    drawPage(null, loadedResultImageRef.current, 0, 0, 0, 0);
     return () => {
       mounted = false;
     };
   }, [drawPage, productImageSrcPrimary, productImageSrcFallback]);
+
+  React.useEffect(() => {
+    let mounted = true;
+    const img = new Image();
+    img.onload = () => {
+      if (!mounted) return;
+      loadedResultImageRef.current = img;
+    };
+    img.onerror = () => {
+      if (!mounted) return;
+      loadedResultImageRef.current = null;
+    };
+    img.src = resultImageSrc;
+    return () => {
+      mounted = false;
+    };
+  }, [resultImageSrc]);
 
   // Bar height based on source image ratio so width matches video exactly.
   const imgW = (barTexture.image as { width?: number } | undefined)?.width ?? 2048;
@@ -461,10 +555,23 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
+  // Global ~452 maps to local BrowserScene frame ~182 (scene starts at 270).
+  const widgetResult = interpolate(frame, [182, 194], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
 
   React.useEffect(() => {
-    drawPage(loadedProductImageRef.current, clickPulseValue, widgetReveal, widgetProcessing);
-  }, [drawPage, clickPulseValue, widgetReveal, widgetProcessing]);
+    drawPage(
+      loadedProductImageRef.current,
+      loadedResultImageRef.current,
+      clickPulseValue,
+      widgetReveal,
+      widgetProcessing,
+      widgetResult
+    );
+  }, [drawPage, clickPulseValue, widgetReveal, widgetProcessing, widgetResult]);
 
   // Pixel-anchored click position on video (easy to tweak later).
   // Reference: the ORIGINAL first click from previous cursor path (~x=1360, y=340).
