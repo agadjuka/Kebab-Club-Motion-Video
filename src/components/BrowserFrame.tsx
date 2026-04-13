@@ -383,9 +383,9 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         if (processingP > 0.01) {
           ctx.save();
           ctx.globalAlpha = processingP;
-          // processing area fills almost entire widget body
-          const procY = panelY + 112;
-          const procH = panelH - 136;
+          // Keep processing block identical to upload block geometry (fully rounded on all sides).
+          const procY = zoneY;
+          const procH = zoneH;
           ctx.fillStyle = "#f8f8f8";
           const procR = 28;
           ctx.beginPath();
@@ -405,26 +405,47 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
             ctx.save();
             ctx.globalAlpha = processingOpacity;
             const procCx = zoneX + zoneW / 2;
-            const procCy = procY + 95;
-            const spinnerR = 30;
-            ctx.strokeStyle = "#e0e0e0";
-            ctx.lineWidth = 6;
+            const procCy = procY + procH * 0.34;
+            const spinnerR = 28;
+            const spinA = (frame * 0.16) % (Math.PI * 2);
+            const spinB = (-frame * 0.11) % (Math.PI * 2);
+
+            // Soft ring background.
+            ctx.strokeStyle = "#dfdfdf";
+            ctx.lineWidth = 5;
             ctx.beginPath();
             ctx.arc(procCx, procCy, spinnerR, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.strokeStyle = "#000000";
-            ctx.lineWidth = 6;
-            const sweep = (frame * 0.18) % (Math.PI * 2);
+
+            // Main animated arc (replaces static spinner with richer motion like widget processing animation).
+            ctx.strokeStyle = "#111111";
+            ctx.lineWidth = 5.5;
             ctx.beginPath();
-            ctx.arc(procCx, procCy, spinnerR, sweep, sweep + Math.PI * 0.9);
+            ctx.arc(procCx, procCy, spinnerR, spinA, spinA + Math.PI * 0.92);
             ctx.stroke();
+
+            // Secondary ghost arc for more "alive" motion.
+            ctx.strokeStyle = "rgba(0,0,0,0.26)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(procCx, procCy, spinnerR - 6, spinB, spinB + Math.PI * 0.62);
+            ctx.stroke();
+
+            // Orbiting dot accent.
+            const orbitR = spinnerR + 8;
+            const dotX = procCx + Math.cos(spinA + Math.PI * 0.35) * orbitR;
+            const dotY = procCy + Math.sin(spinA + Math.PI * 0.35) * orbitR;
+            ctx.fillStyle = "#000000";
+            ctx.beginPath();
+            ctx.arc(dotX, dotY, 2.2, 0, Math.PI * 2);
+            ctx.fill();
 
             ctx.fillStyle = "#000000";
             ctx.font = "500 15px Inter, Arial, sans-serif";
-            centerText("Processing your style...", procY + 165);
+            centerText("Processing your style...", procCy + 64);
             ctx.fillStyle = "#707070";
             ctx.font = "400 11px Inter, Arial, sans-serif";
-            centerText("Our AI is tailoring the look for you", procY + 189);
+            centerText("Our AI is tailoring the look for you", procCy + 88);
 
             // shimmer/progress line
             ctx.fillStyle = "#e0e0e0";
@@ -451,10 +472,13 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(imageAreaX, imageAreaY, imageAreaW, imageAreaH);
 
-            const ratio = resultImg.width / resultImg.height;
-            const drawW = imageAreaW;
-            const drawH = drawW / ratio;
-            const drawX = imageAreaX;
+            // Spec behavior: object-fit: contain (no crop) inside rounded frame.
+            const imgW = Math.max(1, resultImg.width);
+            const imgH = Math.max(1, resultImg.height);
+            const fitScale = Math.min(imageAreaW / imgW, imageAreaH / imgH);
+            const drawW = imgW * fitScale;
+            const drawH = imgH * fitScale;
+            const drawX = imageAreaX + (imageAreaW - drawW) / 2;
             const drawY = imageAreaY + (imageAreaH - drawH) / 2;
             // Clip image to rounded rectangle.
             const imageRadius = 20;
