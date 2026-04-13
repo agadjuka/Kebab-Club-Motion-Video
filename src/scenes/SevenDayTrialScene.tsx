@@ -227,28 +227,6 @@ export const SevenDayTrialScene: React.FC = () => {
             for your Shopify Store
           </div>
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            alignItems: "baseline",
-            gap: "0.26em",
-            fontFamily: manropeFontFamily,
-            fontSize: "clamp(17px, 2.1vw, 22px)",
-            fontWeight: 300,
-            letterSpacing: "-0.2px",
-            lineHeight: 1.1,
-            textAlign: "center",
-          }}
-        >
-          {GOLD_LINE_WORDS.map((word, i) => (
-            <AnimatedWord key={word} enterFrame={GOLD_TEXT_START + i * GOLD_WORD_STAGGER} color={GOLD}>
-              {word}
-            </AnimatedWord>
-          ))}
-        </div>
       </div>
 
       <div
@@ -256,9 +234,11 @@ export const SevenDayTrialScene: React.FC = () => {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: "23%",
+          bottom: "20%",
           display: "flex",
-          justifyContent: "center",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 16,
           zIndex: 16,
           opacity: sceneOpacity,
         }}
@@ -380,6 +360,29 @@ export const SevenDayTrialScene: React.FC = () => {
               </div>
             )}
           </div>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            alignItems: "baseline",
+            gap: "0.26em",
+            fontFamily: manropeFontFamily,
+            fontSize: "clamp(17px, 2.1vw, 22px)",
+            fontWeight: 300,
+            letterSpacing: "-0.2px",
+            lineHeight: 1.1,
+            textAlign: "center",
+            maxWidth: "min(520px, 100%)",
+          }}
+        >
+          {GOLD_LINE_WORDS.map((word, i) => (
+            <AnimatedWord key={word} enterFrame={GOLD_TEXT_START + i * GOLD_WORD_STAGGER} color={GOLD}>
+              {word}
+            </AnimatedWord>
+          ))}
         </div>
       </div>
     </AbsoluteFill>
