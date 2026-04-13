@@ -60,7 +60,8 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   const videoH = 5.4; // 16:9
   const videoPxW = 1920;
   const videoPxH = 1080;
-  const productImageSrc = staticFile("Women's Denim Overall - VYON Test Store_files/5(1).png");
+  const productImageSrc = staticFile("5(1).png");
+  const loadedProductImageRef = React.useRef<HTMLImageElement | null>(null);
 
   const { texture: pageTexture, canvas } = React.useMemo(() => {
     const c = document.createElement("canvas");
@@ -75,18 +76,18 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   }, []);
 
   const drawPage = React.useCallback(
-    (img: HTMLImageElement | null) => {
+    (img: HTMLImageElement | null, tryOnPress: number) => {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       const w = canvas.width;
       const h = canvas.height;
 
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#ececec";
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, w, h);
 
       // Header
-      ctx.fillStyle = "#f4f4f4";
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, w, 86);
       ctx.strokeStyle = "#d8d8d8";
       ctx.lineWidth = 2;
@@ -105,73 +106,82 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       ctx.font = "700 18px Arial";
       ctx.fillText("USD", w - 230, 50);
 
-      // Left media area
-      const leftW = Math.floor(w * 0.61);
+      // Left media area (full-height product image)
+      const leftW = Math.floor(w * 0.62);
       if (img) {
-        const fitH = h - 92;
+        const targetX = 0;
+        const targetY = 86;
+        const targetW = leftW;
+        const targetH = h - 86;
         const ratio = img.width / img.height;
-        const drawH = fitH * 1.12;
+        const drawH = targetH;
         const drawW = drawH * ratio;
-        const x = (leftW - drawW) / 2;
-        const y = 72 - 22;
-        ctx.drawImage(img, x, y, drawW, drawH);
+        const dx = targetX + (targetW - drawW) / 2;
+
+        // Fit by height (no width-cover crop).
+        ctx.drawImage(img, dx, targetY, drawW, drawH);
       }
 
-      // Right product info
-      const panelX = leftW + 34;
+      // Right product info (shifted higher, more compact typography)
+      const panelX = leftW + 26;
       ctx.fillStyle = "#0f0f12";
-      ctx.font = "900 82px Arial";
-      ctx.fillText("WOMEN'S", panelX, 200);
-      ctx.fillText("DENIM", panelX, 290);
-      ctx.fillText("OVERALL", panelX, 380);
+      ctx.font = "900 38px Arial";
+      ctx.fillText("WOMEN'S DENIM OVERALL", panelX, 170);
 
-      ctx.font = "700 68px Arial";
-      ctx.fillText("$65.00 USD", panelX, 520);
+      ctx.font = "700 40px Arial";
+      ctx.fillText("$65.00 USD", panelX, 250);
 
       ctx.fillStyle = "#4a4a4a";
-      ctx.font = "400 44px Arial";
-      ctx.fillText("Classic denim overall with", panelX, 610);
-      ctx.fillText("multiple pockets.", panelX, 668);
+      ctx.font = "400 28px Arial";
+      ctx.fillText("Classic denim overall with", panelX, 312);
+      ctx.fillText("multiple pockets.", panelX, 350);
 
-      // Buttons
-      const btnW = 690;
-      ctx.fillStyle = "#060606";
-      const tryY = 710;
+      // Buttons (all rows keep same total width)
+      const btnW = 560;
+      const tryPress = Math.max(0, Math.min(1, tryOnPress));
+      const tryY = 392;
+      const tryPressedYOffset = tryPress * 2;
+      const tryDarken = Math.round(tryPress * 28);
+      const tryBase = 6 - tryDarken;
+      const tryColor = `rgb(${tryBase}, ${tryBase}, ${tryBase})`;
+      ctx.fillStyle = tryColor;
       const r = 16;
       ctx.beginPath();
-      ctx.moveTo(panelX + r, tryY);
-      ctx.arcTo(panelX + btnW, tryY, panelX + btnW, tryY + 74, r);
-      ctx.arcTo(panelX + btnW, tryY + 74, panelX, tryY + 74, r);
-      ctx.arcTo(panelX, tryY + 74, panelX, tryY, r);
-      ctx.arcTo(panelX, tryY, panelX + btnW, tryY, r);
+      ctx.moveTo(panelX + r, tryY + tryPressedYOffset);
+      ctx.arcTo(panelX + btnW, tryY + tryPressedYOffset, panelX + btnW, tryY + 74 + tryPressedYOffset, r);
+      ctx.arcTo(panelX + btnW, tryY + 74 + tryPressedYOffset, panelX, tryY + 74 + tryPressedYOffset, r);
+      ctx.arcTo(panelX, tryY + 74 + tryPressedYOffset, panelX, tryY + tryPressedYOffset, r);
+      ctx.arcTo(panelX, tryY + tryPressedYOffset, panelX + btnW, tryY + tryPressedYOffset, r);
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 28px Arial";
-      ctx.fillText("TRY IT ON", panelX + 255, tryY + 47);
+      ctx.font = "700 23px Arial";
+      ctx.fillText("TRY IT ON", panelX + 204, tryY + 46 + tryPressedYOffset);
 
-      const qtyY = 804;
+      const qtyY = 482;
+      const qtyW = 140;
+      const rowGap = 10;
       ctx.fillStyle = "#f8f8f8";
-      ctx.fillRect(panelX, qtyY, 180, 74);
+      ctx.fillRect(panelX, qtyY, qtyW, 74);
       ctx.strokeStyle = "#d8d8d8";
       ctx.lineWidth = 2;
-      ctx.strokeRect(panelX, qtyY, 180, 74);
+      ctx.strokeRect(panelX, qtyY, qtyW, 74);
       ctx.fillStyle = "#191919";
-      ctx.font = "400 36px Arial";
-      ctx.fillText("-", panelX + 28, qtyY + 46);
-      ctx.fillText("1", panelX + 84, qtyY + 46);
-      ctx.fillText("+", panelX + 138, qtyY + 46);
+      ctx.font = "400 30px Arial";
+      ctx.fillText("-", panelX + 24, qtyY + 46);
+      ctx.fillText("1", panelX + 64, qtyY + 46);
+      ctx.fillText("+", panelX + 102, qtyY + 46);
 
       ctx.fillStyle = "#b52828";
-      ctx.fillRect(panelX + 198, qtyY, btnW - 198, 74);
+      ctx.fillRect(panelX + qtyW + rowGap, qtyY, btnW - qtyW - rowGap, 74);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 26px Arial";
-      ctx.fillText("ADD TO CART", panelX + 385, qtyY + 46);
+      ctx.font = "700 22px Arial";
+      ctx.fillText("ADD TO CART", panelX + 320, qtyY + 46);
 
       ctx.fillStyle = "#b52828";
-      ctx.fillRect(panelX, 892, btnW, 74);
+      ctx.fillRect(panelX, 566, btnW, 74);
       ctx.fillStyle = "#ffffff";
-      ctx.fillText("BUY IT NOW", panelX + 275, 938);
+      ctx.fillText("BUY IT NOW", panelX + 220, 613);
 
       pageTexture.needsUpdate = true;
     },
@@ -183,14 +193,16 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
     const img = new Image();
     img.onload = () => {
       if (!mounted) return;
-      drawPage(img);
+      loadedProductImageRef.current = img;
+      drawPage(img, 0);
     };
     img.onerror = () => {
       if (!mounted) return;
-      drawPage(null);
+      loadedProductImageRef.current = null;
+      drawPage(null, 0);
     };
     img.src = productImageSrc;
-    drawPage(null);
+    drawPage(null, 0);
     return () => {
       mounted = false;
     };
@@ -216,11 +228,15 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   const clickPulseValue = clickPulse(frame, clickAtVideoFrame, clickPulseDuration);
   const clickCircleVisible = frame <= clickAtVideoFrame + clickPulseDuration;
 
+  React.useEffect(() => {
+    drawPage(loadedProductImageRef.current, clickPulseValue);
+  }, [drawPage, clickPulseValue]);
+
   // Pixel-anchored click position on video (easy to tweak later).
   // Reference: the ORIGINAL first click from previous cursor path (~x=1360, y=340).
   // Requested adjustment: move it 50px up.
-  const clickXpx = 1360;
-  const clickYpx = 340 - 50;
+  const clickXpx = 1496;
+  const clickYpx = 429;
   const clickCx = (clickXpx / videoPxW - 0.5) * videoW;
   const clickCy = (0.5 - clickYpx / videoPxH) * videoH;
 
