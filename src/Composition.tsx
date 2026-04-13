@@ -27,9 +27,11 @@ export const MyComposition: React.FC = () => {
   const sceneScale = Math.min(width / baseWidth, height / baseHeight);
 
   // ── Timeline ────────────────────────────────────────────────────────────────
-  const logoDuration      = 45; // ~1.5s at 30fps
-  const layoutStart       = logoDuration;
-  const layoutDuration    = 165; // extended: exit animation uses frames 110-158
+  /** Intro (hook + text + zoom/glow) ends here; then matches old layout at global 45+17. */
+  const INTRO_END_FRAME = 62;
+  const layoutStart       = 0;
+  /** Was 45 (logo) + 165 = 210 frames — unchanged so downstream scene anchors stay aligned. */
+  const layoutDuration    = 210;
   // Layout exit begins at layoutFrame 110 → global 155. Text starts at 164 (first word enters frame 168); overlaps layout tail 164–209; text+browser overlap 270–293.
   const textSceneStart = 164;
   const textSceneDuration = 130;
@@ -51,39 +53,12 @@ export const MyComposition: React.FC = () => {
   // Local outFlip begins at browserSwapFrame - transitionFrames = 142 → global 270+142 = 412. Swap at local 166 → global 436.
   const browserSwapFrame = 166;
 
-  // ── Logo animation (Light Sweep + Match Cut) ─────────────────────────────────
-  const sweepPos = interpolate(frame, [3, 22], [-30, 150], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const logoFadeIn = interpolate(frame, [2, 8], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const logoFloatScale = interpolate(frame, [0, 30], [0.92, 1.05], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.quad),
-  });
-  const matchCutP = interpolate(frame, [31, logoDuration - 1], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.in(Easing.cubic),
-  });
-  const logoScale = logoFloatScale * (1 + matchCutP * 50);
-  const logoBlur = matchCutP * 60;
-  const logoOpacity = logoFadeIn * interpolate(matchCutP, [0, 0.15, 0.55], [1, 0.5, 0]);
-  const sweepGlowOpacity = interpolate(frame, [8, 18, 24, 30], [0, 0.45, 0.35, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-
   // ── Layout animation ────────────────────────────────────────────────────────
   const layoutFrame = frame - layoutStart;
+  /** Aligns with previous timeline: old layoutFrame N === global (45+N); now legacy N === global (45+N). */
+  const legacyLayoutFrame = layoutFrame >= 45 ? layoutFrame - 45 : 0;
 
-  const layoutOpacity = interpolate(layoutFrame, [0, 18], [0, 1], {
+  const layoutOpacity = interpolate(layoutFrame, [0, 6], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
@@ -107,25 +82,25 @@ export const MyComposition: React.FC = () => {
 
   // ── Layout exit animation ────────────────────────────────────────────────────
   // Cards exit sharply — short window (25 frames = 0.83 s) + strong ease-in for snap
-  const exitProgress = interpolate(layoutFrame, [110, 124], [0, 1], {
+  const exitProgress = interpolate(legacyLayoutFrame, [110, 124], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.in(Easing.cubic),
   });
 
   // Hero zooms at camera — starts 2 frames after cards begin exiting
-  const heroExitProgress = interpolate(layoutFrame, [112, 128], [0, 1], {
+  const heroExitProgress = interpolate(legacyLayoutFrame, [112, 128], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.in(Easing.cubic),
   });
 
-  const exitOpacityProgress = interpolate(layoutFrame, [110, 122], [0, 1], {
+  const exitOpacityProgress = interpolate(legacyLayoutFrame, [110, 122], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.quad),
   });
-  const heroExitOpacityProgress = interpolate(layoutFrame, [114, 126], [0, 1], {
+  const heroExitOpacityProgress = interpolate(legacyLayoutFrame, [114, 126], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.quad),
@@ -149,60 +124,7 @@ export const MyComposition: React.FC = () => {
       >
       <SceneBackground />
 
-      {/* ── Scene 1: Logo (Light Sweep + Match Cut) ────────────────────── */}
-      <Sequence from={0} durationInFrames={logoDuration}>
-        <AbsoluteFill
-          style={{ justifyContent: "center", alignItems: "center", padding: 60 }}
-        >
-          <div
-            style={{
-              width: "min(420px, 58%)",
-              transform: `scale(${logoScale})`,
-              opacity: logoOpacity,
-              filter: `blur(${logoBlur}px)`,
-              transformOrigin: "50% 55%",
-              position: "relative",
-            }}
-          >
-            <div
-              style={{
-                position: "relative",
-                width: "100%",
-                WebkitMaskImage: `linear-gradient(to right, black 0%, black ${sweepPos - 10}%, transparent ${sweepPos + 8}%, transparent 100%)`,
-                maskImage: `linear-gradient(to right, black 0%, black ${sweepPos - 10}%, transparent ${sweepPos + 8}%, transparent 100%)`,
-              }}
-            >
-              <Img
-                src={staticFile("KETLY для темного.png")}
-                style={{ width: "100%", height: "auto", display: "block" }}
-              />
-            </div>
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                background: `linear-gradient(to right, transparent ${sweepPos - 15}%, rgba(255,255,255,0.25) ${sweepPos - 3}%, rgba(255,255,255,0.5) ${sweepPos}%, rgba(255,255,255,0.25) ${sweepPos + 3}%, transparent ${sweepPos + 15}%)`,
-                mixBlendMode: "overlay",
-                pointerEvents: "none",
-                WebkitMaskImage: `linear-gradient(to right, black 0%, black ${sweepPos - 10}%, transparent ${sweepPos + 8}%, transparent 100%)`,
-                maskImage: `linear-gradient(to right, black 0%, black ${sweepPos - 10}%, transparent ${sweepPos + 8}%, transparent 100%)`,
-              }}
-            />
-            <div
-              style={{
-                position: "absolute",
-                inset: "-40% -30%",
-                background: `radial-gradient(ellipse at ${Math.min(100, Math.max(0, sweepPos))}% 50%, rgba(191,161,95,0.09) 0%, transparent 45%)`,
-                filter: "blur(40px)",
-                pointerEvents: "none",
-                opacity: sweepGlowOpacity,
-              }}
-            />
-          </div>
-        </AbsoluteFill>
-      </Sequence>
-
-      {/* ── Scene 2: Fashion layout ─────────────────────────────────────── */}
+      {/* ── Scene 1: Fashion layout (intro → same choreography as before from ~global 62) ─ */}
       <Sequence from={layoutStart} durationInFrames={layoutDuration} premountFor={fps}>
         <AbsoluteFill
           style={{ padding: `${padY}px ${padX}px`, opacity: layoutOpacity }}
@@ -224,22 +146,93 @@ export const MyComposition: React.FC = () => {
               style={{ position: "relative", display: "grid", placeItems: "center" }}
             >
               {(() => {
-                const p = spring({
-                  frame: Math.max(0, layoutFrame - 6),
-                  fps,
-                  config: { damping: 14, mass: 0.8, stiffness: 180 },
-                });
-                const y          = interpolate(p, [0, 1], [18, 0]);
-                const s          = interpolate(p, [0, 1], [0.96, 1]);
-                const o          = interpolate(layoutFrame, [6, 16], [0, 1], {
+                const inIntro = layoutFrame < INTRO_END_FRAME;
+                const ZOOM_START = 37;
+                const ZOOM_END = INTRO_END_FRAME - 1;
+
+                let y: number;
+                let combinedScale: number;
+                let heroOpacity: number;
+                let glowMul: number;
+
+                if (inIntro) {
+                  y = 0;
+                  heroOpacity = 1;
+                  if (layoutFrame < ZOOM_START) {
+                    combinedScale = 1.95;
+                    glowMul = 0;
+                  } else {
+                    const zoomP = interpolate(layoutFrame, [ZOOM_START, ZOOM_END], [0, 1], {
+                      extrapolateLeft: "clamp",
+                      extrapolateRight: "clamp",
+                      easing: Easing.bezier(0.1, 0.92, 0.12, 1),
+                    });
+                    combinedScale = interpolate(zoomP, [0, 1], [1.95, 1]);
+                    glowMul = zoomP;
+                  }
+                } else {
+                  const p = spring({
+                    frame: Math.max(0, legacyLayoutFrame - 6),
+                    fps,
+                    config: { damping: 14, mass: 0.8, stiffness: 180 },
+                  });
+                  y = interpolate(p, [0, 1], [18, 0]);
+                  const s = interpolate(p, [0, 1], [0.96, 1]);
+                  const o = interpolate(legacyLayoutFrame, [6, 16], [0, 1], {
+                    extrapolateLeft: "clamp",
+                    extrapolateRight: "clamp",
+                  });
+                  heroOpacity = o * (1 - heroExitOpacityProgress);
+                  const heroExitScale = 1 + 3.0 * heroExitProgress;
+                  combinedScale = s * heroExitScale;
+                  glowMul = 1;
+                }
+
+                const lookStage =
+                  layoutFrame < INTRO_END_FRAME
+                    ? 1
+                    : legacyLayoutFrame >= 96
+                      ? 3
+                      : legacyLayoutFrame >= 54
+                        ? 2
+                        : 1;
+
+                const heroBlurStyle = exitBlurHero > 0.05 ? `blur(${exitBlurHero}px)` : undefined;
+
+                const textLineOpacity =
+                  layoutFrame <= 4
+                    ? interpolate(layoutFrame, [0, 4], [0, 1], {
+                        extrapolateLeft: "clamp",
+                        extrapolateRight: "clamp",
+                        easing: Easing.out(Easing.cubic),
+                      })
+                    : layoutFrame < 30
+                      ? 1
+                      : interpolate(layoutFrame, [30, 36], [1, 0], {
+                          extrapolateLeft: "clamp",
+                          extrapolateRight: "clamp",
+                          easing: Easing.in(Easing.cubic),
+                        });
+
+                const trackingEm =
+                  layoutFrame <= 4
+                    ? interpolate(layoutFrame, [0, 4], [-0.08, 0.03], {
+                        extrapolateLeft: "clamp",
+                        extrapolateRight: "clamp",
+                        easing: Easing.out(Easing.cubic),
+                      })
+                    : 0.03;
+
+                const textExitBlur = interpolate(layoutFrame, [30, 36], [0, 16], {
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
+                  easing: Easing.in(Easing.quad),
                 });
-                const lookStage   = layoutFrame >= 96 ? 3 : layoutFrame >= 54 ? 2 : 1;
-
-                const heroOpacity   = o * (1 - heroExitOpacityProgress);
-                const heroExitScale = 1 + 3.0 * heroExitProgress;
-                const heroBlurStyle = exitBlurHero > 0.05 ? `blur(${exitBlurHero}px)` : undefined;
+                const textExitStretch = interpolate(layoutFrame, [30, 36], [1, 1.42], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                  easing: Easing.in(Easing.cubic),
+                });
 
                 return (
                   <div
@@ -247,7 +240,7 @@ export const MyComposition: React.FC = () => {
                       position: "relative",
                       width: "min(340px, 100%)",
                       opacity: heroOpacity,
-                      transform: `translate3d(0, ${y}px, 0) scale(${s * heroExitScale})`,
+                      transform: `translate3d(0, ${y}px, 0) scale(${combinedScale})`,
                       filter: heroBlurStyle,
                       willChange: "transform, opacity",
                     }}
@@ -259,7 +252,7 @@ export const MyComposition: React.FC = () => {
                         background:
                           "radial-gradient(60% 65% at 50% 42%, rgba(217,119,6,0.22) 0%, rgba(191,161,95,0.16) 42%, rgba(0,0,0,0) 100%)",
                         filter: "blur(22px)",
-                        opacity: 0.72,
+                        opacity: 0.72 * glowMul,
                         pointerEvents: "none",
                         transform: "scale(1)",
                       }}
@@ -271,8 +264,7 @@ export const MyComposition: React.FC = () => {
                         borderRadius: 18,
                         overflow: "hidden",
                         border: "1px solid rgba(191,161,95,0.26)",
-                        boxShadow:
-                          "0 0 0 1px rgba(255,255,255,0.03) inset, 0 26px 90px rgba(0,0,0,0.60), 0 0 42px rgba(191,161,95,0.18)",
+                        boxShadow: `0 0 0 1px rgba(255,255,255,0.03) inset, 0 26px 90px rgba(0,0,0,0.60), 0 0 42px rgba(191,161,95,${0.18 * glowMul})`,
                         background: "rgba(0,0,0,0.25)",
                       }}
                     >
@@ -314,10 +306,57 @@ export const MyComposition: React.FC = () => {
                         borderRadius: 999,
                         background: "radial-gradient(ellipse at center, rgba(191,161,95,0.28) 0%, rgba(191,161,95,0.06) 52%, rgba(0,0,0,0) 100%)",
                         filter: "blur(8px)",
-                        opacity: 0.8,
+                        opacity: 0.8 * glowMul,
                         pointerEvents: "none",
                       }}
                     />
+                    {layoutFrame < 37 && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          padding: "0 8%",
+                          zIndex: 24,
+                          pointerEvents: "none",
+                          opacity: textLineOpacity,
+                          transform: `scaleX(${textExitStretch})`,
+                          filter: textExitBlur > 0.2 ? `blur(${textExitBlur}px)` : undefined,
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontFamily: 'Georgia, "Times New Roman", "Palatino Linotype", serif',
+                            fontWeight: 400,
+                            fontSize: "clamp(22px, 4.2vw, 34px)",
+                            letterSpacing: `${trackingEm}em`,
+                            color: "rgba(252, 250, 245, 0.98)",
+                            textAlign: "center",
+                            lineHeight: 1.2,
+                            textShadow: "0 2px 28px rgba(0,0,0,0.55), 0 0 2px rgba(0,0,0,0.9)",
+                          }}
+                        >
+                          The End of Guessing.
+                        </div>
+                        <div
+                          style={{
+                            marginTop: 10,
+                            fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+                            fontSize: 13,
+                            fontWeight: 500,
+                            letterSpacing: "0.12em",
+                            textTransform: "uppercase",
+                            color: "rgba(242,240,233,0.55)",
+                            textAlign: "center",
+                          }}
+                        >
+                          Конец догадкам
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })()}
@@ -331,7 +370,8 @@ export const MyComposition: React.FC = () => {
               { file: "5.jpg", title: "Maxi Dress",        left: 972, top: 240, side: "right" as const, delay: 16, highlight: false, price: "$45.00" },
               { file: "6.jpg", title: "Tailored Pantsuit", left: 810, top: 440, side: "right" as const, delay: 22, highlight: false, price: "$120.00" },
             ] as const).map((it) => {
-              const local = Math.max(0, layoutFrame - it.delay);
+              const local = Math.max(0, legacyLayoutFrame - it.delay);
+              const cardsVisible = layoutFrame >= 45;
 
               const enterS     = spring({ frame: local, fps, config: { damping: 12, mass: 0.8, stiffness: 200 } });
               const enterSlide = interpolate(enterS, [0, 1], [1, 0]);
@@ -346,8 +386,8 @@ export const MyComposition: React.FC = () => {
                 ? `0 0 0 1px rgba(191,161,95,0.22) inset, 0 14px 48px rgba(0,0,0,0.50), 0 0 32px rgba(191,161,95,0.20)`
                 : `0 0 0 1px rgba(255,255,255,0.03) inset, 0 10px 36px rgba(0,0,0,0.40)`;
 
-              const click1Progress = Math.max(0, Math.min(1, (layoutFrame - 54) / 10));
-              const click2Progress = Math.max(0, Math.min(1, (layoutFrame - 96) / 10));
+              const click1Progress = Math.max(0, Math.min(1, (legacyLayoutFrame - 54) / 10));
+              const click2Progress = Math.max(0, Math.min(1, (legacyLayoutFrame - 96) / 10));
               const click1Pulse    = Math.sin(click1Progress * Math.PI);
               const click2Pulse    = Math.sin(click2Progress * Math.PI);
               const cardPress      = it.file === "6.jpg" ? click1Pulse : it.file === "5.jpg" ? click2Pulse : 0;
@@ -373,7 +413,7 @@ export const MyComposition: React.FC = () => {
                     display: "flex",
                     flexDirection: "column",
                     borderColor: it.highlight ? "rgba(191,161,95,0.42)" : "rgba(191,161,95,0.18)",
-                    opacity: inO * (1 - exitOpacityProgress),
+                    opacity: (cardsVisible ? inO : 0) * (1 - exitOpacityProgress),
                     boxShadow: pressShadow,
                     transform: `translate3d(${inX + cardExitX}px, ${inYe}px, 0) scale(${depthScale * pressScale * cardExitScale})`,
                     filter: cardBlur,
@@ -415,7 +455,7 @@ export const MyComposition: React.FC = () => {
 
             {/* Cursor — fades out together with cards */}
             <div style={{ opacity: 1 - exitOpacityProgress, pointerEvents: "none" }}>
-              <LayoutCursorGuide layoutFrame={layoutFrame} fps={fps} />
+              <LayoutCursorGuide layoutFrame={legacyLayoutFrame} fps={fps} />
             </div>
 
             {/* Wipe removed — 3D zoom exit via hero scale + card flyout */}
