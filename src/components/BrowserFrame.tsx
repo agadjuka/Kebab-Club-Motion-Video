@@ -195,11 +195,18 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       const qtyY = 482;
       const qtyW = 140;
       const rowGap = 10;
-      const controlsDown = Math.round(widgetP * 445 + resultP * 250);
+      const panelYForLayout = tryY + 2 - Math.round((1 - widgetP) * 18);
+      const panelHForLayout = Math.round(560 + resultP * 220);
+      const stackedControlsY = panelYForLayout + panelHForLayout + 12;
+      const controlsY = Math.round(
+        interpolate(widgetP, [0, 1], [qtyY, stackedControlsY], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }),
+      );
       if (true) {
         ctx.save();
         ctx.globalAlpha = 1;
-        const controlsY = qtyY + controlsDown;
 
         ctx.fillStyle = "#f8f8f8";
         ctx.fillRect(panelX, controlsY, qtyW, 74);
@@ -227,8 +234,8 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
 
       // Widget reveal (matches vyon-widget upload state)
       if (widgetP > 0.01) {
-        const panelY = tryY + 2 - Math.round((1 - widgetP) * 18);
-        const panelH = Math.round(560 + resultP * 220);
+        const panelY = panelYForLayout;
+        const panelH = panelHForLayout;
         const panelR = 32;
         const centerText = (text: string, y: number) => {
           const m = ctx.measureText(text);
