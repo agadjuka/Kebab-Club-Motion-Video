@@ -44,6 +44,7 @@ export const MyComposition: React.FC = () => {
   const roiVisualTrustStart =
     completeLooksStart + COMPLETE_LOOKS_EXIT_START_LOCAL + ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT;
   const sevenDayTrialStart = roiVisualTrustStart + ROI_SCENE_REQUIRED_LOCAL_FRAMES;
+  /** Старт Ketly = конец trial; задаётся локальным handoff в `SevenDayTrialScene`, не глобальным якорем. */
   const ketlyOutroStart = sevenDayTrialStart + SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES;
   /** Total duration: see Root.tsx `compositionDurationInFrames`. */
   const browserTransitionFrames = 24;

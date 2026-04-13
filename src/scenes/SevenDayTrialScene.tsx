@@ -53,7 +53,18 @@ const SWEEP_END = SWEEP_START + SWEEP_DURATION_FRAMES;
 
 const TAIL_HOLD_FRAMES = 60;
 
-export const SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES = SWEEP_END + TAIL_HOLD_FRAMES;
+/** Полный задуманный таймлайн (sweep + хвост); в композиции сцена обрезается раньше — см. handoff. */
+export const SEVEN_DAY_TRIAL_SCENE_FULL_LOCAL_FRAMES = SWEEP_END + TAIL_HOLD_FRAMES;
+
+/**
+ * Локальный кадр, на котором заканчивается `<Sequence>` trial и начинается Ketly
+ * (следующий глобальный кадр = `sevenDayTrialStart` + это значение).
+ * При типичном `sevenDayTrialStart` = 1025 → переход на глобальном **1114**.
+ */
+export const SEVEN_DAY_TRIAL_TO_KETLY_HANDOFF_LOCAL = 89;
+
+/** Длительность trial в `Composition` / `Root` — совпадает с handoff (контент после него не проигрывается). */
+export const SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES = SEVEN_DAY_TRIAL_TO_KETLY_HANDOFF_LOCAL;
 
 /**
  * 7-Day trial CTA: watermark “7”, offer copy (bottom→top wipe), gold button + light sweep.
