@@ -12,17 +12,12 @@ import {
   AbsoluteFill,
   Easing,
   interpolate,
-  prefetch,
-  Sequence,
-  staticFile,
   useCurrentFrame,
   useVideoConfig,
-  Video,
 } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { BrowserFrame } from "../components/BrowserFrame";
 import { getMockupExitMotion } from "../components/mockupExitMotion";
-import * as THREE from "three";
 
 // ── Camera rig (driven purely by frame, no useFrame) ─────────────────────────
 const CameraRig: React.FC = () => {
@@ -55,9 +50,6 @@ const CameraRig: React.FC = () => {
 // BrowserFrame. THREE.VideoTexture.update() is called by the WebGLRenderer
 // automatically — perfectly in sync with the GPU draw call.
 type ThreeVideoGroupProps = {
-  videoRef1: React.RefObject<HTMLVideoElement | null>;
-  videoRef2: React.RefObject<HTMLVideoElement | null>;
-  swapVideoAtFrame: number;
   transitionScale: number;
   transitionRotateX: number;
   transitionRotateY: number;
@@ -76,9 +68,6 @@ type ThreeVideoGroupProps = {
 };
 
 const ThreeVideoGroup: React.FC<ThreeVideoGroupProps> = ({
-  videoRef1,
-  videoRef2,
-  swapVideoAtFrame,
   transitionScale,
   transitionRotateX,
   transitionRotateY,
@@ -95,39 +84,8 @@ const ThreeVideoGroup: React.FC<ThreeVideoGroupProps> = ({
   extraMoveY,
   extraMoveZ,
 }) => {
+  // Keep a stable hook signature in dev during fast refresh.
   const frame = useCurrentFrame();
-
-  // Cached VideoTexture instances — created once per video element ref.
-  // Doing it during render (not in useMemo) because refs are set by React's
-  // commit phase BEFORE fiber's useLayoutEffect fires the Three.js render.
-  const tex1Ref = React.useRef<THREE.VideoTexture | null>(null);
-  const tex2Ref = React.useRef<THREE.VideoTexture | null>(null);
-
-  const v1 = videoRef1.current;
-  if (v1 && !tex1Ref.current) {
-    const t = new THREE.VideoTexture(v1);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.generateMipmaps = false;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    tex1Ref.current = t;
-  }
-
-  const v2 = videoRef2.current;
-  if (v2 && !tex2Ref.current) {
-    const t = new THREE.VideoTexture(v2);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.generateMipmaps = false;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    tex2Ref.current = t;
-  }
-
-  const activeTexture =
-    frame >= swapVideoAtFrame && tex2Ref.current
-      ? tex2Ref.current
-      : tex1Ref.current ?? null;
-
   return (
     <group
       scale={[
@@ -143,8 +101,8 @@ const ThreeVideoGroup: React.FC<ThreeVideoGroupProps> = ({
       position={[transitionX, extraMoveY, transitionZ + extraMoveZ]}
     >
       <BrowserFrame
-        videoTexture={activeTexture}
-        showInteractions={showInteractions}
+        videoTexture={null}
+        showInteractions={showInteractions && frame >= 0}
         animateEntrance={animateEntrance}
         frameOpacity={frameOpacity}
       />
@@ -178,16 +136,6 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
   const { fps } = useVideoConfig();
   const width = 1280;
   const height = 720;
-  const video2Src = videoSrc2 ? staticFile(videoSrc2) : null;
-
-  const videoRef1 = React.useRef<HTMLVideoElement>(null);
-  const videoRef2 = React.useRef<HTMLVideoElement>(null);
-
-  React.useEffect(() => {
-    if (!video2Src) return;
-    const { free } = prefetch(video2Src, { method: "blob-url" });
-    return () => { free(); };
-  }, [video2Src]);
 
   // Scene fades in quickly as the text is still exiting
   const sceneOpacity = interpolate(frame, [0, 14], [0, 1], {
@@ -209,6 +157,7 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
     easing: Easing.out(Easing.cubic),
   });
 
+  void videoSrc;
   const hasUnifiedFlip = Boolean(videoSrc2);
 
   // Anticipation: stronger pull-back + scale dip before flip (readable on screen)
@@ -349,28 +298,6 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
         }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ filter: `blur(${totalBlur}px)` }}>
-      {/* Hidden DOM video elements. Remotion's frame-sync engine tracks them
-          (seeks to the correct timestamp before capture). THREE.VideoTexture
-          reads them directly during the GPU draw call — no async callbacks. */}
-      <AbsoluteFill style={{ opacity: 0, pointerEvents: "none" }}>
-        <Video
-          ref={videoRef1}
-          src={staticFile(videoSrc)}
-          muted
-        />
-        {videoSrc2 ? (
-          // premountFor ensures videoRef2 is populated (and video2 is decoded)
-          // well before swapVideoAtFrame so the texture swap is instant.
-          <Sequence from={Math.max(0, swapVideoAtFrame)} premountFor={60}>
-            <Video
-              ref={videoRef2}
-              src={video2Src ?? staticFile(videoSrc2)}
-              muted
-            />
-          </Sequence>
-        ) : null}
-      </AbsoluteFill>
-
       <ThreeCanvas
         width={width}
         height={height}
@@ -382,9 +309,6 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
         <directionalLight position={[6, 9, 7]} intensity={0.85} color="#f5f5ff" />
 
         <ThreeVideoGroup
-          videoRef1={videoRef1}
-          videoRef2={videoRef2}
-          swapVideoAtFrame={swapVideoAtFrame}
           transitionScale={finalScale}
           transitionRotateX={finalRotateX}
           transitionRotateY={finalRotateY}
