@@ -60,9 +60,13 @@ function getListRowStartFrame(lineIndex: number): number {
 
 /** `popPhase` window ends at landFrame + 18 — keep scene running until after that. */
 const POP_PHASE_TAIL_FRAMES = 18;
-const SCENE_TAIL_BUFFER_FRAMES = 24;
+/**
+ * Tuned with `FOOTNOTE_DELAY…` so global handoff begins at frame 1021
+ * (`roiVisualTrustStart` 782 + `ROI_HANDOFF_START_LOCAL` 239).
+ */
+const SCENE_TAIL_BUFFER_FRAMES = 0;
 /** Footnote starts this many frames after the third stats row begins. */
-const FOOTNOTE_DELAY_AFTER_THIRD_ROW_FRAMES = 10;
+const FOOTNOTE_DELAY_AFTER_THIRD_ROW_FRAMES = 9;
 
 /** Local frame when the 7-day offer handoff begins (metrics + title + footnote still on screen). */
 export const ROI_HANDOFF_START_LOCAL =
