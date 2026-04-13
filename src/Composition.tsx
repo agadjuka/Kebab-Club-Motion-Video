@@ -16,6 +16,7 @@ import { TextScene } from "./scenes/TextScene";
 import { BrowserScene } from "./scenes/BrowserScene";
 import { CompleteLooksScene, COMPLETE_LOOKS_EXIT_START_LOCAL } from "./scenes/CompleteLooksScene";
 import { RoiVisualTrustScene, ROI_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/RoiVisualTrustScene";
+import { SevenDayTrialScene, SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/SevenDayTrialScene";
 
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
@@ -41,12 +42,8 @@ export const MyComposition: React.FC = () => {
   const ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT = 9;
   const roiVisualTrustStart =
     completeLooksStart + COMPLETE_LOOKS_EXIT_START_LOCAL + ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT;
-  /** Long enough for ROI list + last row pop; derived from `ROI_SCENE_REQUIRED_LOCAL_FRAMES`. */
-  const compositionDurationInFrames = Math.max(
-    1039,
-    roiVisualTrustStart + ROI_SCENE_REQUIRED_LOCAL_FRAMES + 8,
-  );
-  const roiVisualTrustDuration = compositionDurationInFrames - roiVisualTrustStart;
+  const sevenDayTrialStart = roiVisualTrustStart + ROI_SCENE_REQUIRED_LOCAL_FRAMES;
+  /** Total duration: see Root.tsx `compositionDurationInFrames` (= sevenDayTrialStart + trial + buffer). */
   const browserTransitionFrames = 24;
   // Local outFlip begins at browserSwapFrame - transitionFrames = 142 → global 270+142 = 412. Swap at local 166 → global 436.
   const browserSwapFrame = 166;
@@ -88,8 +85,6 @@ export const MyComposition: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-
-  const floatT = Math.max(0, layoutFrame) / fps;
 
   const padX = 28;
   const padY = 22;
@@ -354,7 +349,6 @@ export const MyComposition: React.FC = () => {
               const click2Pulse    = Math.sin(click2Progress * Math.PI);
               const cardPress      = it.file === "6.jpg" ? click1Pulse : it.file === "5.jpg" ? click2Pulse : 0;
               const pressScale     = 1 + cardPress * 0.08;
-              const pressGlow      = cardPress * 0.35;
               const pressShadow    = cardPress > 0.01
                 ? `0 0 0 1px rgba(191,161,95,0.35) inset, 0 20px 60px rgba(0,0,0,0.55), 0 0 ${40 * cardPress}px rgba(191,161,95,0.30)`
                 : shadow;
@@ -445,8 +439,11 @@ export const MyComposition: React.FC = () => {
       <Sequence from={completeLooksStart} durationInFrames={completeLooksDuration}>
         <CompleteLooksScene />
       </Sequence>
-      <Sequence from={roiVisualTrustStart} durationInFrames={roiVisualTrustDuration} premountFor={fps}>
+      <Sequence from={roiVisualTrustStart} durationInFrames={ROI_SCENE_REQUIRED_LOCAL_FRAMES} premountFor={fps}>
         <RoiVisualTrustScene />
+      </Sequence>
+      <Sequence from={sevenDayTrialStart} durationInFrames={SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES} premountFor={fps}>
+        <SevenDayTrialScene />
       </Sequence>
       </div>
     </AbsoluteFill>

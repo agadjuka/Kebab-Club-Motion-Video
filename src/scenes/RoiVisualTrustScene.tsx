@@ -64,16 +64,25 @@ const SCENE_TAIL_BUFFER_FRAMES = 24;
 /** Footnote starts this many frames after the third stats row begins. */
 const FOOTNOTE_DELAY_AFTER_THIRD_ROW_FRAMES = 10;
 
-/**
- * Minimum `<Sequence durationInFrames>` for this scene (last row land + pop + buffer).
- * Keep global composition ≥ roiStart + this value.
- */
-export const ROI_SCENE_REQUIRED_LOCAL_FRAMES =
+/** Local frame when the 7-day offer handoff begins (metrics + title + footnote still on screen). */
+export const ROI_HANDOFF_START_LOCAL =
   getListRowStartFrame(LIST_ROWS.length - 1) +
   FRAMES_ROW_START_TO_LAND +
   POP_PHASE_TAIL_FRAMES +
   SCENE_TAIL_BUFFER_FRAMES +
   FOOTNOTE_DELAY_AFTER_THIRD_ROW_FRAMES;
+
+/** @deprecated Use `ROI_HANDOFF_START_LOCAL` — same value as pre-handoff scene end. */
+export const ROI_SCENE_CONTENT_END_LOCAL = ROI_HANDOFF_START_LOCAL;
+
+/** 0.0–0.5s @ 30fps: metrics + title + footnote exit; gold lines scale to center. Next scene: `SevenDayTrialScene`. */
+export const ROI_METRICS_EXIT_FRAMES = 15;
+
+/**
+ * Minimum `<Sequence durationInFrames>` for ROI Visual Trust: stats + exit only.
+ * Trial CTA follows in `SevenDayTrialScene`.
+ */
+export const ROI_SCENE_REQUIRED_LOCAL_FRAMES = ROI_HANDOFF_START_LOCAL + ROI_METRICS_EXIT_FRAMES;
 
 type RevealLineProps = {
   label: string;
@@ -81,6 +90,8 @@ type RevealLineProps = {
   target: number;
   lineIndex: number;
   frame: number;
+  /** `frame - ROI_HANDOFF_START_LOCAL`; negative before handoff. */
+  handoffLocal: number;
 };
 
 const LABEL_FONT_SIZE = 27;
@@ -114,9 +125,16 @@ const STATS_AND_FOOTNOTE_SHIFT_UP_PX = 64;
 /**
  * List row: marker + label + short accent + stat (count-up). No idle floating after reveal.
  */
-const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex, frame }) => {
+const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex, frame, handoffLocal }) => {
   const start = getListRowStartFrame(lineIndex);
   const local = frame - start;
+
+  const exitP = interpolate(handoffLocal, [0, ROI_METRICS_EXIT_FRAMES], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const barOrigin = handoffLocal >= 0 ? "50% 50%" : "0 50%";
 
   const p = interpolate(local, [0, LINE_REVEAL_FRAMES], [0, 1], {
     extrapolateLeft: "clamp",
@@ -203,6 +221,11 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
     easing: Easing.out(Easing.quad),
   });
 
+  const barScaleX = barProgress * (1 - exitP);
+
+  const rowOpacity = opacity * (1 - exitP);
+  const rowY = y - 10 * exitP;
+
   return (
     <div
       style={{
@@ -210,8 +233,8 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
         alignItems: "baseline",
         width: "100%",
         minHeight: 54,
-        opacity,
-        transform: `translateY(${y}px)`,
+        opacity: rowOpacity,
+        transform: `translateY(${rowY}px)`,
         filter: blur > 0.35 ? `blur(${blur}px)` : undefined,
         willChange: "transform, opacity, filter",
         gap: ROW_GAP_PX,
@@ -227,10 +250,11 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
           background: `radial-gradient(circle at 30% 30%, rgba(255,248,230,0.95), ${GOLD} 55%, rgba(120,90,40,0.9))`,
           boxShadow: `0 0 ${14 + glow * 20}px rgba(191,161,95,${0.45 + glow * 0.35})`,
           transform: `scale(${markerScale})`,
-          opacity: interpolate(p, [0, 0.2], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          opacity:
+            interpolate(p, [0, 0.2], [0, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }) * (1 - exitP),
         }}
       />
       <div
@@ -280,9 +304,9 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
               height: 2,
               borderRadius: 2,
               background: `linear-gradient(90deg, ${GOLD}, rgba(191,161,95,0.42))`,
-              transformOrigin: "0 50%",
-              transform: `scaleX(${barProgress})`,
-              opacity,
+              transformOrigin: barOrigin,
+              transform: `scaleX(${barScaleX})`,
+              opacity: opacity * (1 - exitP * 0.35),
               boxShadow: `0 0 ${8 + barPeakGlow * 14}px rgba(191,161,95,${0.18 + barPeakGlow * 0.32})`,
             }}
           />
@@ -298,7 +322,7 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
             letterSpacing: "0.01em",
             lineHeight: 1.2,
             color: CREAM,
-            opacity: statOpacity * opacity,
+            opacity: statOpacity * opacity * (1 - exitP),
             transform: `scale(${statPop})`,
             textAlign: "right",
             transformOrigin: "100% 50%",
@@ -320,6 +344,13 @@ const RevealLine: React.FC<RevealLineProps> = ({ label, mode, target, lineIndex,
  */
 export const RoiVisualTrustScene: React.FC = () => {
   const frame = useCurrentFrame();
+
+  const handoffLocal = frame - ROI_HANDOFF_START_LOCAL;
+  const exitP = interpolate(handoffLocal, [0, ROI_METRICS_EXIT_FRAMES], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
 
   const sceneOpacity = interpolate(frame, [0, 6], [0, 1], {
     extrapolateLeft: "clamp",
@@ -365,6 +396,8 @@ export const RoiVisualTrustScene: React.FC = () => {
             justifyContent: "center",
             paddingTop: TITLE_BLOCK_PADDING_TOP,
             paddingBottom: TITLE_TO_STATS_GAP_PX,
+            opacity: 1 - exitP,
+            transform: `translateY(${-10 * exitP}px)`,
           }}
         >
           <div
@@ -421,6 +454,7 @@ export const RoiVisualTrustScene: React.FC = () => {
               target={row.target}
               lineIndex={i}
               frame={frame}
+              handoffLocal={handoffLocal}
             />
           ))}
 
@@ -429,8 +463,8 @@ export const RoiVisualTrustScene: React.FC = () => {
               marginTop: 20,
               paddingLeft: 4,
               paddingRight: 4,
-              opacity: footnoteOpacity * sceneOpacity,
-              transform: `translateY(${footnoteY}px)`,
+              opacity: footnoteOpacity * sceneOpacity * (1 - exitP),
+              transform: `translateY(${footnoteY - 10 * exitP}px)`,
             }}
           >
             <p
