@@ -364,6 +364,8 @@ export const MyComposition: React.FC = () => {
                             transformOrigin: "50% 50%",
                             background:
                               "linear-gradient(165deg, rgba(255,255,255,0.2) 0%, rgba(228,210,188,0.14) 45%, rgba(255,255,255,0.12) 100%)",
+                            backdropFilter: "blur(10px) saturate(140%)",
+                            WebkitBackdropFilter: "blur(10px) saturate(140%)",
                             border: "1px solid rgba(255, 255, 255, 0.28)",
                             boxShadow:
                               "0 12px 40px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35)",
@@ -385,7 +387,7 @@ export const MyComposition: React.FC = () => {
                               zIndex: 1,
                               fontFamily: manropeIntroFont,
                               fontWeight: 300,
-                              fontSize: "clamp(22px, 4.2vw, 34px)",
+                              fontSize: "clamp(16px, 2.8vw, 29px)",
                               letterSpacing: `${trackingPx}px`,
                               color: "rgba(252, 250, 246, 0.98)",
                               textAlign: "center",
@@ -395,7 +397,7 @@ export const MyComposition: React.FC = () => {
                               WebkitFontSmoothing: "antialiased",
                             }}
                           >
-                            Let them try it on
+                            Let customers try it on
                           </div>
                         </div>
                       </div>
