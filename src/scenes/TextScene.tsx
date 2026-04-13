@@ -34,8 +34,12 @@ const T1_EXIT_DUR = 16;   // keep original exit feel
 const T2_START = T1_EXIT_START + T1_EXIT_DUR; // start immediately after text-1 fully exits
 const T2_STAGGER = 4;
 const T2_ROW2_START = T2_START + 20;
-const T2_EXIT_START = T2_START + 50; // add a subtle 5-frame hold before exit
-const T2_EXIT_DUR   = 18;
+
+const T2_EXIT_START = T2_START + 50; // subtle hold before exit (как было)
+const T2_EXIT_DUR = 18;
+
+/** Локальный кадр: второй текстовый блок принудительно скрыт (при `textSceneStart === 164` → глобальный 270). Ввод слов не трогаем — только обрезка видимости здесь. */
+export const TEXT_SCENE_TEXT_FULLY_GONE_LOCAL = 106;
 
 // ── Word definitions ──────────────────────────────────────────────────────────
 type WordDef = Omit<AnimatedWordProps, "children" | "enterFrame" | "exitFrame" | "exitDuration"> & {
@@ -121,6 +125,9 @@ export const TextScene: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.linear,
   });
+
+  /** Второй блок: с кадра TEXT_SCENE_TEXT_FULLY_GONE_LOCAL полностью скрыт (без изменения тайминга появления слов). */
+  const text2CutOpacity = frame < TEXT_SCENE_TEXT_FULLY_GONE_LOCAL ? 1 : 0;
 
   // ── Gold divider with laser pulse ────────────────────────────────────────
   const dividerScale = spring({
@@ -240,7 +247,12 @@ export const TextScene: React.FC = () => {
       </div>
 
       {/* ── TEXT 2 ─────────────────────────────────────────────────────── */}
-      <div style={textBlockBase}>
+      <div
+        style={{
+          ...textBlockBase,
+          opacity: text2CutOpacity,
+        }}
+      >
         {/* Row 1: "Built to plug perfectly" */}
         <div
           style={{
