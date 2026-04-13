@@ -332,15 +332,17 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         if (processingP > 0.01) {
           ctx.save();
           ctx.globalAlpha = processingP;
-          // processing area
+          // processing area fills almost entire widget body
+          const procY = panelY + 98;
+          const procH = panelH - 150;
           ctx.fillStyle = "#f8f8f8";
           const procR = 22;
           ctx.beginPath();
-          ctx.moveTo(zoneX + procR, zoneY);
-          ctx.arcTo(zoneX + zoneW, zoneY, zoneX + zoneW, zoneY + zoneH, procR);
-          ctx.arcTo(zoneX + zoneW, zoneY + zoneH, zoneX, zoneY + zoneH, procR);
-          ctx.arcTo(zoneX, zoneY + zoneH, zoneX, zoneY, procR);
-          ctx.arcTo(zoneX, zoneY, zoneX + zoneW, zoneY, procR);
+          ctx.moveTo(zoneX + procR, procY);
+          ctx.arcTo(zoneX + zoneW, procY, zoneX + zoneW, procY + procH, procR);
+          ctx.arcTo(zoneX + zoneW, procY + procH, zoneX, procY + procH, procR);
+          ctx.arcTo(zoneX, procY + procH, zoneX, procY, procR);
+          ctx.arcTo(zoneX, procY, zoneX + zoneW, procY, procR);
           ctx.closePath();
           ctx.fill();
           ctx.strokeStyle = "#f0f0f0";
@@ -348,7 +350,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
           ctx.stroke();
 
           const procCx = zoneX + zoneW / 2;
-          const procCy = zoneY + 62;
+          const procCy = procY + 95;
           const spinnerR = 30;
           ctx.strokeStyle = "#e0e0e0";
           ctx.lineWidth = 6;
@@ -364,14 +366,14 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
 
           ctx.fillStyle = "#000000";
           ctx.font = "500 20px Inter, Arial, sans-serif";
-          centerText("Processing your style...", zoneY + 126);
+          centerText("Processing your style...", procY + 165);
           ctx.fillStyle = "#707070";
           ctx.font = "400 13px Inter, Arial, sans-serif";
-          centerText("Our AI is tailoring the look for you", zoneY + 150);
+          centerText("Our AI is tailoring the look for you", procY + 189);
 
           // shimmer/progress line
           ctx.fillStyle = "#e0e0e0";
-          ctx.fillRect(zoneX, zoneY + zoneH - 4, zoneW, 4);
+          ctx.fillRect(zoneX, procY + procH - 4, zoneW, 4);
           const shimmerW = zoneW * 0.26;
           const shimmerX = zoneX + ((frame * 14) % (zoneW + shimmerW)) - shimmerW;
           const grad = ctx.createLinearGradient(shimmerX, 0, shimmerX + shimmerW, 0);
@@ -379,7 +381,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
           grad.addColorStop(0.5, "rgba(0,0,0,0.28)");
           grad.addColorStop(1, "rgba(0,0,0,0)");
           ctx.fillStyle = grad;
-          ctx.fillRect(zoneX, zoneY + zoneH - 4, zoneW, 4);
+          ctx.fillRect(zoneX, procY + procH - 4, zoneW, 4);
           ctx.restore();
         }
 
