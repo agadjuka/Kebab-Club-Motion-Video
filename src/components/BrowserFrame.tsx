@@ -196,7 +196,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       const qtyW = 140;
       const rowGap = 10;
       const panelYForLayout = tryY + 2 - Math.round((1 - widgetP) * 18);
-      const panelHForLayout = Math.round(560 + resultP * 220);
+      const panelHForLayout = Math.round(560 + resultP * 460);
       const stackedControlsY = panelYForLayout + panelHForLayout + 12;
       const controlsY = Math.round(
         interpolate(widgetP, [0, 1], [qtyY, stackedControlsY], {
@@ -383,9 +383,14 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         if (processingP > 0.01) {
           ctx.save();
           ctx.globalAlpha = processingP;
-          // Keep processing block identical to upload block geometry (fully rounded on all sides).
+          // In result state, inner area grows with panel so portrait image can occupy full zone width without crop.
           const procY = zoneY;
-          const procH = zoneH;
+          const procH = Math.round(
+            interpolate(resultP, [0, 1], [zoneH, panelH - 164], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }),
+          );
           ctx.fillStyle = "#f8f8f8";
           const procR = 28;
           ctx.beginPath();
@@ -465,10 +470,10 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
             ctx.save();
             ctx.globalAlpha = resultP;
             // Result image fills internal block by width.
-            const imageAreaX = zoneX + 8;
-            const imageAreaY = procY + 10;
-            const imageAreaW = zoneW - 16;
-            const imageAreaH = procH - 20;
+            const imageAreaX = zoneX + 6;
+            const imageAreaY = procY + 8;
+            const imageAreaW = zoneW - 12;
+            const imageAreaH = procH - 16;
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(imageAreaX, imageAreaY, imageAreaW, imageAreaH);
 
