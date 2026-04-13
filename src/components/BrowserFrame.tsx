@@ -229,7 +229,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       if (widgetP > 0.01) {
         const panelY = tryY + 2 - Math.round((1 - widgetP) * 18);
         const panelH = Math.round(560 + resultP * 220);
-        const panelR = 26;
+        const panelR = 32;
         const centerText = (text: string, y: number) => {
           const m = ctx.measureText(text);
           ctx.fillText(text, panelX + btnW / 2 - m.width / 2, y);
@@ -237,7 +237,11 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.save();
         ctx.globalAlpha = widgetP;
 
-        // panel shell
+        // panel shell (spec: rounded 32 + layered soft shadow)
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.13)";
+        ctx.shadowBlur = 48;
+        ctx.shadowOffsetY = 12;
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.moveTo(panelX + panelR, panelY);
@@ -247,34 +251,49 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.arcTo(panelX, panelY, panelX + btnW, panelY, panelR);
         ctx.closePath();
         ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.06)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(panelX + panelR, panelY);
+        ctx.arcTo(panelX + btnW, panelY, panelX + btnW, panelY + panelH, panelR);
+        ctx.arcTo(panelX + btnW, panelY + panelH, panelX, panelY + panelH, panelR);
+        ctx.arcTo(panelX, panelY + panelH, panelX, panelY, panelR);
+        ctx.arcTo(panelX, panelY, panelX + btnW, panelY, panelR);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
         ctx.strokeStyle = "#e0e0e0";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
         ctx.stroke();
 
         // header
         ctx.fillStyle = "#000000";
-        ctx.font = "300 30px Inter, Arial, sans-serif";
-        ctx.fillText("TRY IT ON", panelX + 28, panelY + 48);
+        ctx.font = "700 27px Inter, Arial, sans-serif";
+        ctx.fillText("TRY IT ON", panelX + 38, panelY + 62);
         ctx.fillStyle = "#707070";
-        ctx.font = "600 12px Inter, Arial, sans-serif";
-        centerText("WOMEN'S DENIM OVERALL", panelY + 78);
+        ctx.font = "700 13px Inter, Arial, sans-serif";
+        ctx.fillText("WOMEN'S DENIM OVERALL", panelX + 38, panelY + 96);
         ctx.fillStyle = "#8d8d8d";
-        ctx.font = "400 24px Inter, Arial, sans-serif";
-        ctx.fillText("×", panelX + btnW - 36, panelY + 54);
+        ctx.font = "400 23px Inter, Arial, sans-serif";
+        ctx.fillText("×", panelX + btnW - 52, panelY + 62);
 
         // upload zone / processing zone
-        const zoneX = panelX + 22;
-        const zoneY = panelY + 98;
-        const zoneW = btnW - 44;
-        const zoneH = 205;
+        const zoneX = panelX + 38;
+        const zoneY = panelY + 112;
+        const zoneW = btnW - 76;
+        const zoneH = 312;
         const uploadOpacity = 1 - processingP;
         if (uploadOpacity > 0.01) {
           ctx.save();
           ctx.globalAlpha = uploadOpacity;
           ctx.strokeStyle = "#e0e0e0";
           ctx.lineWidth = 1.5;
-          ctx.setLineDash([6, 5]);
-          const zr = 24;
+          ctx.setLineDash([10, 8]);
+          const zr = 28;
           ctx.beginPath();
           ctx.moveTo(zoneX + zr, zoneY);
           ctx.arcTo(zoneX + zoneW, zoneY, zoneX + zoneW, zoneY + zoneH, zr);
@@ -287,13 +306,13 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
 
           ctx.fillStyle = "#f8f8f8";
           ctx.beginPath();
-          ctx.arc(zoneX + zoneW / 2, zoneY + 56, 30, 0, Math.PI * 2);
+          ctx.arc(zoneX + zoneW / 2, zoneY + 90, 36, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = "#000000";
           ctx.lineWidth = 2.2;
           ctx.stroke();
           const iconCx = zoneX + zoneW / 2;
-          const iconCy = zoneY + 56;
+          const iconCy = zoneY + 90;
           ctx.strokeStyle = "#000000";
           ctx.lineWidth = 1.9;
           ctx.beginPath();
@@ -311,46 +330,46 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
           ctx.stroke();
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
-          ctx.arc(iconCx + 16, iconCy + 12, 7, 0, Math.PI * 2);
+          ctx.arc(iconCx + 20, iconCy + 18, 11, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = "#cfcfcf";
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.4;
           ctx.stroke();
           ctx.fillStyle = "#000000";
-          ctx.fillRect(iconCx + 13, iconCy + 10, 6, 4);
-          ctx.fillRect(iconCx + 14.5, iconCy + 8.5, 2, 1.5);
+          ctx.fillRect(iconCx + 16, iconCy + 16, 8, 5);
+          ctx.fillRect(iconCx + 17.5, iconCy + 14, 3, 2);
           ctx.fillStyle = "#ffffff";
-          ctx.fillRect(iconCx + 15, iconCy + 11, 1.8, 1.8);
+          ctx.fillRect(iconCx + 18, iconCy + 17, 2.4, 2.4);
 
           ctx.fillStyle = "#000000";
-          ctx.font = "700 13px Inter, Arial, sans-serif";
-          centerText("UPLOAD FULL-LENGTH PHOTO", zoneY + 116);
+          ctx.font = "700 17px Inter, Arial, sans-serif";
+          centerText("UPLOAD FULL-LENGTH PHOTO", zoneY + 202);
           ctx.fillStyle = "#a0a0a0";
-          ctx.font = "400 12px Inter, Arial, sans-serif";
-          centerText("JPG, PNG - up to 10MB", zoneY + 136);
+          ctx.font = "500 15px Inter, Arial, sans-serif";
+          centerText("JPG, PNG - up to 10MB", zoneY + 238);
 
-          const pillW = 150;
-          const pillH = 30;
+          const pillW = 170;
+          const pillH = 44;
           const pillX = zoneX + (zoneW - pillW) / 2;
-          const pillY = zoneY + 154;
+          const pillY = zoneY + 258;
           ctx.strokeStyle = "#000000";
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.moveTo(pillX + 15, pillY);
-          ctx.arcTo(pillX + pillW, pillY, pillX + pillW, pillY + pillH, 15);
-          ctx.arcTo(pillX + pillW, pillY + pillH, pillX, pillY + pillH, 15);
-          ctx.arcTo(pillX, pillY + pillH, pillX, pillY, 15);
-          ctx.arcTo(pillX, pillY, pillX + pillW, pillY, 15);
+          ctx.moveTo(pillX + 22, pillY);
+          ctx.arcTo(pillX + pillW, pillY, pillX + pillW, pillY + pillH, 22);
+          ctx.arcTo(pillX + pillW, pillY + pillH, pillX, pillY + pillH, 22);
+          ctx.arcTo(pillX, pillY + pillH, pillX, pillY, 22);
+          ctx.arcTo(pillX, pillY, pillX + pillW, pillY, 22);
           ctx.closePath();
           ctx.stroke();
           ctx.fillStyle = "#000000";
-          ctx.font = "700 11px Inter, Arial, sans-serif";
-          centerText("SELECT FILE", pillY + 20);
+          ctx.font = "700 13px Inter, Arial, sans-serif";
+          centerText("SELECT FILE", pillY + 30);
 
           ctx.fillStyle = "#a0a0a0";
-          ctx.font = "600 10px Inter, Arial, sans-serif";
-          centerText("UPLOAD RECOMMENDATIONS", panelY + 360);
-          centerText("CANCEL", panelY + 384);
+          ctx.font = "700 12px Inter, Arial, sans-serif";
+          centerText("UPLOAD RECOMMENDATIONS", panelY + 468);
+          centerText("CANCEL", panelY + 510);
           ctx.restore();
         }
 
@@ -358,10 +377,10 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
           ctx.save();
           ctx.globalAlpha = processingP;
           // processing area fills almost entire widget body
-          const procY = panelY + 98;
+          const procY = panelY + 112;
           const procH = panelH - 136;
           ctx.fillStyle = "#f8f8f8";
-          const procR = 22;
+          const procR = 28;
           ctx.beginPath();
           ctx.moveTo(zoneX + procR, procY);
           ctx.arcTo(zoneX + zoneW, procY, zoneX + zoneW, procY + procH, procR);
@@ -394,10 +413,10 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
             ctx.stroke();
 
             ctx.fillStyle = "#000000";
-            ctx.font = "500 20px Inter, Arial, sans-serif";
+            ctx.font = "500 15px Inter, Arial, sans-serif";
             centerText("Processing your style...", procY + 165);
             ctx.fillStyle = "#707070";
-            ctx.font = "400 13px Inter, Arial, sans-serif";
+            ctx.font = "400 11px Inter, Arial, sans-serif";
             centerText("Our AI is tailoring the look for you", procY + 189);
 
             // shimmer/progress line
@@ -431,7 +450,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
             const drawX = imageAreaX;
             const drawY = imageAreaY + (imageAreaH - drawH) / 2;
             // Clip image to rounded rectangle.
-            const imageRadius = 18;
+            const imageRadius = 20;
             ctx.save();
             ctx.beginPath();
             ctx.moveTo(imageAreaX + imageRadius, imageAreaY);
@@ -463,15 +482,15 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
 
         // footer line + text
         ctx.strokeStyle = "#f0f0f0";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(panelX, panelY + panelH - 40);
         ctx.lineTo(panelX + btnW, panelY + panelH - 40);
         ctx.stroke();
         ctx.fillStyle = "#f8f8f8";
         ctx.fillRect(panelX + 1, panelY + panelH - 40, btnW - 2, 39);
-        ctx.fillStyle = "#707070";
-        ctx.font = "700 10px Inter, Arial, sans-serif";
+        ctx.fillStyle = "#a0a0a0";
+        ctx.font = "700 6px Inter, Arial, sans-serif";
         centerText("POWERED BY KETLY AI - PRIVATE & SECURE", panelY + panelH - 15);
         ctx.restore();
       }
