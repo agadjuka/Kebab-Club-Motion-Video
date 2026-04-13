@@ -383,10 +383,12 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         if (processingP > 0.01) {
           ctx.save();
           ctx.globalAlpha = processingP;
-          // In result state, inner area grows with panel so portrait image can occupy full zone width without crop.
+          // Processing/result area should stretch almost to footer with rounded bottom corners.
           const procY = zoneY;
+          const procTargetBottom = panelY + panelH - 48;
+          const procTargetH = Math.max(zoneH, procTargetBottom - procY);
           const procH = Math.round(
-            interpolate(resultP, [0, 1], [zoneH, panelH - 164], {
+            interpolate(processingP, [0, 1], [zoneH, procTargetH], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
