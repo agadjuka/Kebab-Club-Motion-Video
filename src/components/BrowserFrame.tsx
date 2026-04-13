@@ -77,7 +77,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   }, []);
 
   const drawPage = React.useCallback(
-    (img: HTMLImageElement | null, tryOnPress: number, widgetReveal: number) => {
+    (img: HTMLImageElement | null, tryOnPress: number, widgetReveal: number, widgetProcessing: number) => {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       const w = canvas.width;
@@ -141,6 +141,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       const btnW = 560;
       const tryPress = Math.max(0, Math.min(1, tryOnPress));
       const widgetP = Math.max(0, Math.min(1, widgetReveal));
+      const processingP = Math.max(0, Math.min(1, widgetProcessing));
       const tryY = 392;
       const tryPressedYOffset = tryPress * 2;
       const tryDarken = Math.round(tryPress * 28);
@@ -236,95 +237,151 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.font = "400 24px Inter, Arial, sans-serif";
         ctx.fillText("×", panelX + btnW - 36, panelY + 54);
 
-        // upload zone
+        // upload zone / processing zone
         const zoneX = panelX + 22;
         const zoneY = panelY + 98;
         const zoneW = btnW - 44;
         const zoneH = 205;
-        ctx.strokeStyle = "#e0e0e0";
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([6, 5]);
-        // rounded dashed rect
-        const zr = 24;
-        ctx.beginPath();
-        ctx.moveTo(zoneX + zr, zoneY);
-        ctx.arcTo(zoneX + zoneW, zoneY, zoneX + zoneW, zoneY + zoneH, zr);
-        ctx.arcTo(zoneX + zoneW, zoneY + zoneH, zoneX, zoneY + zoneH, zr);
-        ctx.arcTo(zoneX, zoneY + zoneH, zoneX, zoneY, zr);
-        ctx.arcTo(zoneX, zoneY, zoneX + zoneW, zoneY, zr);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.setLineDash([]);
+        const uploadOpacity = 1 - processingP;
+        if (uploadOpacity > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = uploadOpacity;
+          ctx.strokeStyle = "#e0e0e0";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([6, 5]);
+          const zr = 24;
+          ctx.beginPath();
+          ctx.moveTo(zoneX + zr, zoneY);
+          ctx.arcTo(zoneX + zoneW, zoneY, zoneX + zoneW, zoneY + zoneH, zr);
+          ctx.arcTo(zoneX + zoneW, zoneY + zoneH, zoneX, zoneY + zoneH, zr);
+          ctx.arcTo(zoneX, zoneY + zoneH, zoneX, zoneY, zr);
+          ctx.arcTo(zoneX, zoneY, zoneX + zoneW, zoneY, zr);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.setLineDash([]);
 
-        ctx.fillStyle = "#f8f8f8";
-        ctx.beginPath();
-        ctx.arc(zoneX + zoneW / 2, zoneY + 56, 30, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-        // Cleaner human icon in center circle
-        const iconCx = zoneX + zoneW / 2;
-        const iconCy = zoneY + 56;
-        ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 1.9;
-        ctx.beginPath();
-        ctx.arc(iconCx, iconCy - 10, 4.4, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(iconCx, iconCy - 5);
-        ctx.lineTo(iconCx, iconCy + 8);
-        ctx.moveTo(iconCx - 6.5, iconCy + 0.5);
-        ctx.lineTo(iconCx + 6.5, iconCy + 0.5);
-        ctx.moveTo(iconCx, iconCy + 8);
-        ctx.lineTo(iconCx - 5.5, iconCy + 16);
-        ctx.moveTo(iconCx, iconCy + 8);
-        ctx.lineTo(iconCx + 5.5, iconCy + 16);
-        ctx.stroke();
-        // Small camera badge
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(iconCx + 16, iconCy + 12, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#cfcfcf";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        ctx.fillStyle = "#000000";
-        ctx.fillRect(iconCx + 13, iconCy + 10, 6, 4);
-        ctx.fillRect(iconCx + 14.5, iconCy + 8.5, 2, 1.5);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(iconCx + 15, iconCy + 11, 1.8, 1.8);
+          ctx.fillStyle = "#f8f8f8";
+          ctx.beginPath();
+          ctx.arc(zoneX + zoneW / 2, zoneY + 56, 30, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          const iconCx = zoneX + zoneW / 2;
+          const iconCy = zoneY + 56;
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          ctx.arc(iconCx, iconCy - 10, 4.4, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(iconCx, iconCy - 5);
+          ctx.lineTo(iconCx, iconCy + 8);
+          ctx.moveTo(iconCx - 6.5, iconCy + 0.5);
+          ctx.lineTo(iconCx + 6.5, iconCy + 0.5);
+          ctx.moveTo(iconCx, iconCy + 8);
+          ctx.lineTo(iconCx - 5.5, iconCy + 16);
+          ctx.moveTo(iconCx, iconCy + 8);
+          ctx.lineTo(iconCx + 5.5, iconCy + 16);
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(iconCx + 16, iconCy + 12, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#cfcfcf";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(iconCx + 13, iconCy + 10, 6, 4);
+          ctx.fillRect(iconCx + 14.5, iconCy + 8.5, 2, 1.5);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(iconCx + 15, iconCy + 11, 1.8, 1.8);
 
-        ctx.fillStyle = "#000000";
-        ctx.font = "700 13px Inter, Arial, sans-serif";
-        centerText("UPLOAD FULL-LENGTH PHOTO", zoneY + 116);
-        ctx.fillStyle = "#a0a0a0";
-        ctx.font = "400 12px Inter, Arial, sans-serif";
-        centerText("JPG, PNG - up to 10MB", zoneY + 136);
+          ctx.fillStyle = "#000000";
+          ctx.font = "700 13px Inter, Arial, sans-serif";
+          centerText("UPLOAD FULL-LENGTH PHOTO", zoneY + 116);
+          ctx.fillStyle = "#a0a0a0";
+          ctx.font = "400 12px Inter, Arial, sans-serif";
+          centerText("JPG, PNG - up to 10MB", zoneY + 136);
 
-        // pill button
-        const pillW = 150;
-        const pillH = 30;
-        const pillX = zoneX + (zoneW - pillW) / 2;
-        const pillY = zoneY + 154;
-        ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(pillX + 15, pillY);
-        ctx.arcTo(pillX + pillW, pillY, pillX + pillW, pillY + pillH, 15);
-        ctx.arcTo(pillX + pillW, pillY + pillH, pillX, pillY + pillH, 15);
-        ctx.arcTo(pillX, pillY + pillH, pillX, pillY, 15);
-        ctx.arcTo(pillX, pillY, pillX + pillW, pillY, 15);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.fillStyle = "#000000";
-        ctx.font = "700 11px Inter, Arial, sans-serif";
-        centerText("SELECT FILE", pillY + 20);
+          const pillW = 150;
+          const pillH = 30;
+          const pillX = zoneX + (zoneW - pillW) / 2;
+          const pillY = zoneY + 154;
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(pillX + 15, pillY);
+          ctx.arcTo(pillX + pillW, pillY, pillX + pillW, pillY + pillH, 15);
+          ctx.arcTo(pillX + pillW, pillY + pillH, pillX, pillY + pillH, 15);
+          ctx.arcTo(pillX, pillY + pillH, pillX, pillY, 15);
+          ctx.arcTo(pillX, pillY, pillX + pillW, pillY, 15);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.fillStyle = "#000000";
+          ctx.font = "700 11px Inter, Arial, sans-serif";
+          centerText("SELECT FILE", pillY + 20);
 
-        ctx.fillStyle = "#a0a0a0";
-        ctx.font = "600 10px Inter, Arial, sans-serif";
-        centerText("UPLOAD RECOMMENDATIONS", panelY + 360);
-        centerText("CANCEL", panelY + 384);
+          ctx.fillStyle = "#a0a0a0";
+          ctx.font = "600 10px Inter, Arial, sans-serif";
+          centerText("UPLOAD RECOMMENDATIONS", panelY + 360);
+          centerText("CANCEL", panelY + 384);
+          ctx.restore();
+        }
+
+        if (processingP > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = processingP;
+          // processing area
+          ctx.fillStyle = "#f8f8f8";
+          const procR = 22;
+          ctx.beginPath();
+          ctx.moveTo(zoneX + procR, zoneY);
+          ctx.arcTo(zoneX + zoneW, zoneY, zoneX + zoneW, zoneY + zoneH, procR);
+          ctx.arcTo(zoneX + zoneW, zoneY + zoneH, zoneX, zoneY + zoneH, procR);
+          ctx.arcTo(zoneX, zoneY + zoneH, zoneX, zoneY, procR);
+          ctx.arcTo(zoneX, zoneY, zoneX + zoneW, zoneY, procR);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#f0f0f0";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          const procCx = zoneX + zoneW / 2;
+          const procCy = zoneY + 62;
+          const spinnerR = 30;
+          ctx.strokeStyle = "#e0e0e0";
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(procCx, procCy, spinnerR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 6;
+          const sweep = (frame * 0.18) % (Math.PI * 2);
+          ctx.beginPath();
+          ctx.arc(procCx, procCy, spinnerR, sweep, sweep + Math.PI * 0.9);
+          ctx.stroke();
+
+          ctx.fillStyle = "#000000";
+          ctx.font = "500 20px Inter, Arial, sans-serif";
+          centerText("Processing your style...", zoneY + 126);
+          ctx.fillStyle = "#707070";
+          ctx.font = "400 13px Inter, Arial, sans-serif";
+          centerText("Our AI is tailoring the look for you", zoneY + 150);
+
+          // shimmer/progress line
+          ctx.fillStyle = "#e0e0e0";
+          ctx.fillRect(zoneX, zoneY + zoneH - 4, zoneW, 4);
+          const shimmerW = zoneW * 0.26;
+          const shimmerX = zoneX + ((frame * 14) % (zoneW + shimmerW)) - shimmerW;
+          const grad = ctx.createLinearGradient(shimmerX, 0, shimmerX + shimmerW, 0);
+          grad.addColorStop(0, "rgba(0,0,0,0)");
+          grad.addColorStop(0.5, "rgba(0,0,0,0.28)");
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(zoneX, zoneY + zoneH - 4, zoneW, 4);
+          ctx.restore();
+        }
 
         // footer line + text
         ctx.strokeStyle = "#f0f0f0";
@@ -353,7 +410,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       img.onload = () => {
         if (!mounted) return;
         loadedProductImageRef.current = img;
-        drawPage(img, 0, 0);
+      drawPage(img, 0, 0, 0);
       };
       img.onerror = () => {
         if (!mounted) return;
@@ -362,12 +419,12 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
           return;
         }
         loadedProductImageRef.current = null;
-        drawPage(null, 0, 0);
+      drawPage(null, 0, 0, 0);
       };
       img.src = src;
     };
     tryLoad(productImageSrcPrimary, () => tryLoad(productImageSrcFallback));
-    drawPage(null, 0, 0);
+    drawPage(null, 0, 0, 0);
     return () => {
       mounted = false;
     };
@@ -397,10 +454,15 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
+  const widgetProcessing = interpolate(frame, [109, 123], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
 
   React.useEffect(() => {
-    drawPage(loadedProductImageRef.current, clickPulseValue, widgetReveal);
-  }, [drawPage, clickPulseValue, widgetReveal]);
+    drawPage(loadedProductImageRef.current, clickPulseValue, widgetReveal, widgetProcessing);
+  }, [drawPage, clickPulseValue, widgetReveal, widgetProcessing]);
 
   // Pixel-anchored click position on video (easy to tweak later).
   // Reference: the ORIGINAL first click from previous cursor path (~x=1360, y=340).

@@ -63,7 +63,7 @@ export const DragDropGuide: React.FC<DragDropGuideProps> = ({ videoW, videoH, vi
   // Coordinates in source-video pixels (1920x1080), then mapped to plane units.
   // Start outside the mockup (right-bottom), then drag into the upload area.
   const startPx = { x: 1985, y: 830 };
-  const endPx = { x: 1420, y: 495 };
+  const endPx = { x: 1496, y: 594 };
 
   const pxToPlaneX = (x: number) => (x / 1920 - 0.5) * videoW;
   const pxToPlaneY = (y: number) => (0.5 - y / 1080) * videoH;
