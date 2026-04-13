@@ -149,27 +149,45 @@ export const MyComposition: React.FC = () => {
                 const inIntro = layoutFrame < INTRO_END_FRAME;
                 const ZOOM_START = 37;
                 const ZOOM_END = INTRO_END_FRAME - 1;
+                const HERO_W_NORMAL = 340;
+                /** Almost full inner height, small top/bottom air — same 3:4 card, no scale-crop. */
+                const innerContentH = baseHeight - padY * 2;
+                const introVerticalGutter = 18;
+                const rawIntroW = Math.min(
+                  (innerContentH - introVerticalGutter) * (3 / 4),
+                  baseWidth - padX * 2 - 40,
+                );
+                const INTRO_W = Math.max(HERO_W_NORMAL + 1, rawIntroW);
 
                 let y: number;
                 let combinedScale: number;
                 let heroOpacity: number;
                 let glowMul: number;
 
+                const introZoomEase = Easing.bezier(0.1, 0.92, 0.12, 1);
+                const introZoomP =
+                  inIntro && layoutFrame >= ZOOM_START
+                    ? interpolate(layoutFrame, [ZOOM_START, ZOOM_END], [0, 1], {
+                        extrapolateLeft: "clamp",
+                        extrapolateRight: "clamp",
+                        easing: introZoomEase,
+                      })
+                    : 0;
+
+                const introHeroW =
+                  inIntro && layoutFrame < ZOOM_START
+                    ? INTRO_W
+                    : inIntro
+                      ? interpolate(introZoomP, [0, 1], [INTRO_W, HERO_W_NORMAL])
+                      : HERO_W_NORMAL;
+
+                const heroRadius = interpolate(introHeroW, [HERO_W_NORMAL, INTRO_W], [18, 22]);
+
                 if (inIntro) {
                   y = 0;
                   heroOpacity = 1;
-                  if (layoutFrame < ZOOM_START) {
-                    combinedScale = 1.95;
-                    glowMul = 0;
-                  } else {
-                    const zoomP = interpolate(layoutFrame, [ZOOM_START, ZOOM_END], [0, 1], {
-                      extrapolateLeft: "clamp",
-                      extrapolateRight: "clamp",
-                      easing: Easing.bezier(0.1, 0.92, 0.12, 1),
-                    });
-                    combinedScale = interpolate(zoomP, [0, 1], [1.95, 1]);
-                    glowMul = zoomP;
-                  }
+                  combinedScale = 1;
+                  glowMul = layoutFrame < ZOOM_START ? 0 : introZoomP;
                 } else {
                   const p = spring({
                     frame: Math.max(0, legacyLayoutFrame - 6),
@@ -238,7 +256,7 @@ export const MyComposition: React.FC = () => {
                   <div
                     style={{
                       position: "relative",
-                      width: "min(340px, 100%)",
+                      width: inIntro ? `min(${introHeroW}px, 100%)` : "min(340px, 100%)",
                       opacity: heroOpacity,
                       transform: `translate3d(0, ${y}px, 0) scale(${combinedScale})`,
                       filter: heroBlurStyle,
@@ -261,7 +279,7 @@ export const MyComposition: React.FC = () => {
                       style={{
                         position: "relative",
                         aspectRatio: "3 / 4",
-                        borderRadius: 18,
+                        borderRadius: heroRadius,
                         overflow: "hidden",
                         border: "1px solid rgba(191,161,95,0.26)",
                         boxShadow: `0 0 0 1px rgba(255,255,255,0.03) inset, 0 26px 90px rgba(0,0,0,0.60), 0 0 42px rgba(191,161,95,${0.18 * glowMul})`,
