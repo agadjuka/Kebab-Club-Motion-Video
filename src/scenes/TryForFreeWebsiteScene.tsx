@@ -33,9 +33,15 @@ const TEXT_EXIT_START_LOCAL = 62;
 const TEXT_EXIT_END_LOCAL = 84;
 const VIDEO_SOURCE_FRAMES = 180; // video3.mp4 ~ 6s @ 30fps
 const VIDEO_EXIT_FRAMES = 10;
-const VIDEO_EXIT_START = VIDEO_ENTER_START + VIDEO_SOURCE_FRAMES;
+const VIDEO_FINAL_Y_OFFSET = -14;
+const LINK_APPEAR_START = TEXT_EXIT_START_LOCAL + 8;
+const LINK_CURSOR_MOVE_START = LINK_APPEAR_START + 10;
+const LINK_CURSOR_CLICK_FRAME = LINK_CURSOR_MOVE_START + 24;
+const LINK_CURSOR_CLICK_DURATION = 14;
 
-export const TRY_FOR_FREE_SCENE_REQUIRED_LOCAL_FRAMES = VIDEO_EXIT_START + VIDEO_EXIT_FRAMES;
+export const TRY_FOR_FREE_SCENE_REQUIRED_LOCAL_FRAMES = VIDEO_ENTER_START + VIDEO_SOURCE_FRAMES + VIDEO_EXIT_FRAMES;
+const FINAL_OUT_START = TRY_FOR_FREE_SCENE_REQUIRED_LOCAL_FRAMES - 16;
+const FINAL_OUT_END = TRY_FOR_FREE_SCENE_REQUIRED_LOCAL_FRAMES;
 
 export const TryForFreeWebsiteScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -72,7 +78,7 @@ export const TryForFreeWebsiteScene: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const videoExitP = interpolate(frame, [VIDEO_EXIT_START, VIDEO_EXIT_START + VIDEO_EXIT_FRAMES], [0, 1], {
+  const videoExitP = interpolate(frame, [FINAL_OUT_START, FINAL_OUT_END], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.in(Easing.cubic),
@@ -118,6 +124,65 @@ export const TryForFreeWebsiteScene: React.FC = () => {
     config: { damping: 16, stiffness: 120, mass: 0.8 },
   });
   const videoBounceY = interpolate(videoBounce, [0, 1], [0, -42], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const linkAppearP = interpolate(frame, [LINK_APPEAR_START, LINK_APPEAR_START + 12], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const linkClickProgressRaw = interpolate(
+    frame,
+    [LINK_CURSOR_CLICK_FRAME, LINK_CURSOR_CLICK_FRAME + LINK_CURSOR_CLICK_DURATION],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.linear,
+    },
+  );
+  const linkClickPulse = Math.sin(linkClickProgressRaw * Math.PI);
+  const linkReact = spring({
+    frame: Math.max(0, frame - LINK_CURSOR_CLICK_FRAME),
+    fps,
+    config: { damping: 16, stiffness: 160, mass: 0.75 },
+  });
+  const cursorMove = interpolate(frame, [LINK_CURSOR_MOVE_START, LINK_CURSOR_CLICK_FRAME], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
+  const cursorX = interpolate(cursorMove, [0, 1], [170, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const cursorY = interpolate(cursorMove, [0, 1], [120, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const cursorVisible =
+    frame >= LINK_CURSOR_MOVE_START &&
+    frame <= Math.min(LINK_CURSOR_CLICK_FRAME + LINK_CURSOR_CLICK_DURATION, FINAL_OUT_START - 1);
+  const linkExitP = interpolate(frame, [FINAL_OUT_START + 2, FINAL_OUT_END], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.in(Easing.cubic),
+  });
+  const linkExitOpacity = 1 - linkExitP;
+  const linkExitY = interpolate(linkExitP, [0, 1], [0, 38], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const linkExitX = interpolate(linkExitP, [0, 1], [0, 180], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const linkExitRotate = interpolate(linkExitP, [0, 1], [0, 7], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const linkExitBlur = interpolate(linkExitP, [0, 1], [0, 6], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -186,7 +251,7 @@ export const TryForFreeWebsiteScene: React.FC = () => {
             maxWidth: 1300,
             height: "74%",
             opacity: videoOpacity * videoExitOpacity,
-            transform: `translateY(${videoY + videoBounceY + videoExitY}px) scale(${videoScale * videoExitScale})`,
+            transform: `translateY(${videoY + videoBounceY + videoExitY + VIDEO_FINAL_Y_OFFSET}px) scale(${videoScale * videoExitScale})`,
             filter: videoBlur + videoExitExtraBlur > 0.25 ? `blur(${videoBlur + videoExitExtraBlur}px)` : undefined,
             willChange: "transform, opacity, filter",
             display: "flex",
@@ -194,7 +259,11 @@ export const TryForFreeWebsiteScene: React.FC = () => {
             justifyContent: "center",
           }}
         >
-          <Sequence from={VIDEO_ENTER_START} durationInFrames={VIDEO_SOURCE_FRAMES} layout="none">
+          <Sequence
+            from={VIDEO_ENTER_START}
+            durationInFrames={VIDEO_SOURCE_FRAMES + VIDEO_EXIT_FRAMES + 4}
+            layout="none"
+          >
             <OffthreadVideo
               src={staticFile("video3.mp4")}
               style={{
@@ -208,6 +277,95 @@ export const TryForFreeWebsiteScene: React.FC = () => {
               }}
             />
           </Sequence>
+        </div>
+
+        <div
+          style={{
+            position: "absolute",
+            bottom: "8.2%",
+            left: "50%",
+            transform: `translateX(calc(-50% + ${linkExitX}px)) translateY(${interpolate(linkAppearP, [0, 1], [16, 0]) + linkExitY}px) rotate(${linkExitRotate}deg)`,
+            opacity: linkAppearP * linkExitOpacity,
+            filter: linkExitBlur > 0.1 ? `blur(${linkExitBlur}px)` : undefined,
+            zIndex: 20,
+          }}
+        >
+          <div
+            style={{
+              position: "relative",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <span
+              style={{
+                fontFamily: manropeFontFamily,
+                fontSize: 34,
+                fontWeight: 300,
+                letterSpacing: "-0.2px",
+                color: CREAM,
+                textDecorationLine: "underline",
+                textDecorationColor: "rgba(242, 240, 233, 0.85)",
+                textUnderlineOffset: 6,
+                textDecorationThickness: 2,
+                transform: `scale(${interpolate(linkReact, [0, 1], [1, 1.07])})`,
+                textShadow:
+                  linkClickPulse > 0.01
+                    ? `0 0 ${16 + linkClickPulse * 20}px rgba(191,161,95,${0.32 + linkClickPulse * 0.28})`
+                    : undefined,
+              }}
+            >
+              ketly.app/vyon
+            </span>
+
+            {cursorVisible ? (
+              <div
+                style={{
+                  position: "absolute",
+                  left: `calc(50% + ${cursorX}px)`,
+                  top: `calc(50% + ${cursorY}px)`,
+                  transform: "translate(-50%, -50%)",
+                  pointerEvents: "none",
+                }}
+              >
+                <div
+                  style={{
+                    width: 14,
+                    height: 14,
+                    borderRadius: "50%",
+                    background: "#ffffff",
+                  }}
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    left: "50%",
+                    top: "50%",
+                    width: 34,
+                    height: 34,
+                    borderRadius: "50%",
+                    transform: "translate(-50%, -50%)",
+                    background: "rgba(255,255,255,0.1)",
+                  }}
+                />
+                {linkClickPulse > 0.02 ? (
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: "50%",
+                      top: "50%",
+                      width: 20 + linkClickPulse * 42,
+                      height: 20 + linkClickPulse * 42,
+                      borderRadius: "50%",
+                      transform: "translate(-50%, -50%)",
+                      border: `3px solid rgba(217,119,6,${0.72 * linkClickPulse})`,
+                    }}
+                  />
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
     </AbsoluteFill>
