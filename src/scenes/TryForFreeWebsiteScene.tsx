@@ -156,7 +156,7 @@ export const TryForFreeWebsiteScene: React.FC = () => {
             justifyContent: "center",
           }}
         >
-          <Sequence from={VIDEO_ENTER_START} durationInFrames={VIDEO_SOURCE_FRAMES}>
+          <Sequence from={VIDEO_ENTER_START} durationInFrames={VIDEO_SOURCE_FRAMES} layout="none">
             <OffthreadVideo
               src={staticFile("video3.mp4")}
               style={{
