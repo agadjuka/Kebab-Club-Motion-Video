@@ -25,9 +25,12 @@ const GOLD_SHADOW = "0 0 32px rgba(191,161,95,0.55), 0 0 10px rgba(191,161,95,0.
 
 const TEXT_START = 4;
 const WORD_STAGGER = 4;
-const WORDS = ["Try", "for", "free", "on", "our", "website."] as const;
+const WORDS = ["Try", "for", "free", "on", "our", "Website"] as const;
 const LAST_WORD_ENTER_FRAME = TEXT_START + (WORDS.length - 1) * WORD_STAGGER;
 const VIDEO_ENTER_START = LAST_WORD_ENTER_FRAME + 6;
+/** Local frame where title exits (~global 1087 when this scene starts at 1025). */
+const TEXT_EXIT_START_LOCAL = 62;
+const TEXT_EXIT_END_LOCAL = 84;
 const VIDEO_SOURCE_FRAMES = 180; // video3.mp4 ~ 6s @ 30fps
 const VIDEO_EXIT_FRAMES = 10;
 const VIDEO_EXIT_START = VIDEO_ENTER_START + VIDEO_SOURCE_FRAMES;
@@ -87,6 +90,37 @@ export const TryForFreeWebsiteScene: React.FC = () => {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
+  const textExitP = interpolate(frame, [TEXT_EXIT_START_LOCAL, TEXT_EXIT_END_LOCAL], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.12, 0.85, 0.22, 1),
+  });
+  const textExitOpacity = 1 - textExitP;
+  const textExitY = interpolate(textExitP, [0, 1], [0, -72], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const textExitScale = interpolate(textExitP, [0, 1], [1, 0.92], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const textExitX = interpolate(textExitP, [0, 1], [0, -1120], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const textExitBlur = interpolate(textExitP, [0, 1], [0, 10], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const videoBounce = spring({
+    frame: Math.max(0, frame - TEXT_EXIT_START_LOCAL),
+    fps,
+    config: { damping: 16, stiffness: 120, mass: 0.8 },
+  });
+  const videoBounceY = interpolate(videoBounce, [0, 1], [0, -42], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
@@ -112,18 +146,22 @@ export const TryForFreeWebsiteScene: React.FC = () => {
             flexWrap: "nowrap",
             justifyContent: "center",
             alignItems: "baseline",
-            gap: "0.24em",
+            gap: 20,
             fontFamily: manropeFontFamily,
-            fontSize: "clamp(36px, 4.8vw, 56px)",
+            fontSize: 64,
             fontWeight: 300,
-            letterSpacing: "-0.4px",
+            letterSpacing: "-0.2px",
             color: CREAM,
-            lineHeight: 1.12,
+            lineHeight: 1,
             whiteSpace: "nowrap",
+            opacity: textExitOpacity,
+            filter: textExitBlur > 0.1 ? `blur(${textExitBlur}px)` : undefined,
+            transform: `translateX(${textExitX}px) translateY(${textExitY}px) scale(${textExitScale})`,
+            transformOrigin: "50% 50%",
           }}
         >
           {WORDS.map((word, index) => {
-            if (word === "website.") {
+            if (word === "Website") {
               return (
                 <AnimatedWord
                   key={word}
@@ -148,7 +186,7 @@ export const TryForFreeWebsiteScene: React.FC = () => {
             maxWidth: 1300,
             height: "74%",
             opacity: videoOpacity * videoExitOpacity,
-            transform: `translateY(${videoY + videoExitY}px) scale(${videoScale * videoExitScale})`,
+            transform: `translateY(${videoY + videoBounceY + videoExitY}px) scale(${videoScale * videoExitScale})`,
             filter: videoBlur + videoExitExtraBlur > 0.25 ? `blur(${videoBlur + videoExitExtraBlur}px)` : undefined,
             willChange: "transform, opacity, filter",
             display: "flex",
