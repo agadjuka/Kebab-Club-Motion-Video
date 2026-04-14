@@ -23,6 +23,7 @@ import { TextScene } from "./scenes/TextScene";
 import { BrowserScene } from "./scenes/BrowserScene";
 import { CompleteLooksScene, COMPLETE_LOOKS_EXIT_START_LOCAL } from "./scenes/CompleteLooksScene";
 import { RoiVisualTrustScene, ROI_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/RoiVisualTrustScene";
+import { TryForFreeWebsiteScene, TRY_FOR_FREE_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/TryForFreeWebsiteScene";
 import { SevenDayTrialScene, SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/SevenDayTrialScene";
 import { KetlyOutroScene, KETLY_OUTRO_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/KetlyOutroScene";
 
@@ -52,7 +53,8 @@ export const MyComposition: React.FC = () => {
   const ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT = 9;
   const roiVisualTrustStart =
     completeLooksStart + COMPLETE_LOOKS_EXIT_START_LOCAL + ROI_SCENE_LEAD_AFTER_COMPLETE_LOOKS_EXIT;
-  const sevenDayTrialStart = roiVisualTrustStart + ROI_SCENE_REQUIRED_LOCAL_FRAMES;
+  const tryForFreeStart = roiVisualTrustStart + ROI_SCENE_REQUIRED_LOCAL_FRAMES;
+  const sevenDayTrialStart = tryForFreeStart + TRY_FOR_FREE_SCENE_REQUIRED_LOCAL_FRAMES;
   /** Старт Ketly = конец trial; задаётся локальным handoff в `SevenDayTrialScene`, не глобальным якорем. */
   const ketlyOutroStart = sevenDayTrialStart + SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES;
   /** Total duration: see Root.tsx `compositionDurationInFrames`. */
@@ -557,6 +559,9 @@ export const MyComposition: React.FC = () => {
       </Sequence>
       <Sequence from={roiVisualTrustStart} durationInFrames={ROI_SCENE_REQUIRED_LOCAL_FRAMES} premountFor={fps}>
         <RoiVisualTrustScene />
+      </Sequence>
+      <Sequence from={tryForFreeStart} durationInFrames={TRY_FOR_FREE_SCENE_REQUIRED_LOCAL_FRAMES} premountFor={fps}>
+        <TryForFreeWebsiteScene />
       </Sequence>
       <Sequence from={sevenDayTrialStart} durationInFrames={SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES} premountFor={fps}>
         <SevenDayTrialScene />
