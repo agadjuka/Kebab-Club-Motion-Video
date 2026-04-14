@@ -25,6 +25,12 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const clickAtVideoFrame = 54;
+  const widgetRevealGlobalP = interpolate(frame, [clickAtVideoFrame + 1, clickAtVideoFrame + 18], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
 
   // Entrance + idle 3D motion
   const entS = animateEntrance
@@ -35,11 +41,12 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   const entRotY = interpolate(entS, [0, 1], [-0.38, 0]);
   const entScale = interpolate(entS, [0, 1], [0.62, 1]);
 
-  const idleMix = interpolate(frame, [50, 90], [0, 1], {
+  const idleMixRaw = interpolate(frame, [50, 90], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
+  const idleMix = idleMixRaw * (1 - widgetRevealGlobalP);
   const t = frame / fps;
   // Idle sway — larger amplitude so the mockup reads in motion
   const idleX = Math.sin(t * 0.55 + 0.4) * 0.048 * idleMix;
@@ -133,11 +140,13 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       }
 
       // Right product info: after local transition (~frame 166), scale down to fit more content.
-      const compactP = interpolate(frame, [166, 182], [0, 1], {
+      const compactPRaw = interpolate(frame, [166, 182], [0, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
         easing: Easing.out(Easing.cubic),
       });
+      const widgetPForLayout = Math.max(0, Math.min(1, widgetReveal));
+      const compactP = compactPRaw * (1 - widgetPForLayout);
       const rightScale = interpolate(compactP, [0, 1], [1, 0.86], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
@@ -195,15 +204,15 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       const qtyY = 482;
       const qtyW = 140;
       const rowGap = 10;
-      const panelYForLayout = tryY + 2 - Math.round((1 - widgetP) * 18);
-      const panelHForLayout = Math.round(560 + resultP * 460);
+      const panelYForLayout = tryY + 2 - (1 - widgetP) * 18;
+      // Expand by processing stage (already finished before result), so result photo appears on stable geometry.
+      const panelExpandP = processingP;
+      const panelHForLayout = 560 + panelExpandP * 460;
       const stackedControlsY = panelYForLayout + panelHForLayout + 12;
-      const controlsY = Math.round(
-        interpolate(widgetP, [0, 1], [qtyY, stackedControlsY], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        }),
-      );
+      const controlsY = interpolate(widgetP, [0, 1], [qtyY, stackedControlsY], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
       if (true) {
         ctx.save();
         ctx.globalAlpha = 1;
@@ -387,12 +396,10 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
           const procY = zoneY;
           const procTargetBottom = panelY + panelH - 48;
           const procTargetH = Math.max(zoneH, procTargetBottom - procY);
-          const procH = Math.round(
-            interpolate(processingP, [0, 1], [zoneH, procTargetH], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-          );
+          const procH = interpolate(processingP, [0, 1], [zoneH, procTargetH], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          });
           ctx.fillStyle = "#f8f8f8";
           const procR = 28;
           ctx.beginPath();
@@ -414,38 +421,24 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
             const procCx = zoneX + zoneW / 2;
             const procCy = procY + procH * 0.34;
             const spinnerR = 28;
-            const spinA = (frame * 0.16) % (Math.PI * 2);
-            const spinB = (-frame * 0.11) % (Math.PI * 2);
-
-            // Soft ring background.
+            // Static status mark (no motion).
             ctx.strokeStyle = "#dfdfdf";
             ctx.lineWidth = 5;
             ctx.beginPath();
             ctx.arc(procCx, procCy, spinnerR, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Main animated arc (replaces static spinner with richer motion like widget processing animation).
             ctx.strokeStyle = "#111111";
             ctx.lineWidth = 5.5;
             ctx.beginPath();
-            ctx.arc(procCx, procCy, spinnerR, spinA, spinA + Math.PI * 0.92);
+            ctx.arc(procCx, procCy, spinnerR, Math.PI * 0.2, Math.PI * 1.12);
             ctx.stroke();
 
-            // Secondary ghost arc for more "alive" motion.
             ctx.strokeStyle = "rgba(0,0,0,0.26)";
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.arc(procCx, procCy, spinnerR - 6, spinB, spinB + Math.PI * 0.62);
+            ctx.arc(procCx, procCy, spinnerR - 6, Math.PI * 1.35, Math.PI * 1.92);
             ctx.stroke();
-
-            // Orbiting dot accent.
-            const orbitR = spinnerR + 8;
-            const dotX = procCx + Math.cos(spinA + Math.PI * 0.35) * orbitR;
-            const dotY = procCy + Math.sin(spinA + Math.PI * 0.35) * orbitR;
-            ctx.fillStyle = "#000000";
-            ctx.beginPath();
-            ctx.arc(dotX, dotY, 2.2, 0, Math.PI * 2);
-            ctx.fill();
 
             ctx.fillStyle = "#000000";
             ctx.font = "500 15px Inter, Arial, sans-serif";
@@ -598,15 +591,10 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   // Single click, tied to VIDEO local time (BrowserScene local frame),
   // so edits to earlier scenes won't break click timing.
   // Shifted a bit earlier again for better sync.
-  const clickAtVideoFrame = 54;
   const clickPulseDuration = 14;
   const clickPulseValue = clickPulse(frame, clickAtVideoFrame, clickPulseDuration);
   const clickCircleVisible = frame <= clickAtVideoFrame + clickPulseDuration;
-  const widgetReveal = interpolate(frame, [clickAtVideoFrame + 1, clickAtVideoFrame + 18], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  const widgetReveal = widgetRevealGlobalP;
   const widgetProcessing = interpolate(frame, [109, 123], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
