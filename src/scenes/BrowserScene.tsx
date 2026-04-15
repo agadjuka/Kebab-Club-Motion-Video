@@ -20,6 +20,11 @@ import { BrowserFrame } from "../components/BrowserFrame";
 import { getMockupExitMotion } from "../components/mockupExitMotion";
 import { DESIGN_CANVAS_H, DESIGN_CANVAS_W } from "../designCanvas";
 
+/**
+ * Uniform scale for the 9:16 frame. Kept low so the mockup + PDP read comfortably in portrait.
+ */
+const MOCKUP_GROUP_SCALE = 1.3 * 0.42;
+
 // ── Camera rig (driven purely by frame, no useFrame) ─────────────────────────
 const CameraRig: React.FC = () => {
   const frame = useCurrentFrame();
@@ -90,9 +95,9 @@ const ThreeVideoGroup: React.FC<ThreeVideoGroupProps> = ({
   return (
     <group
       scale={[
-        1.3 * transitionScale * extraScale,
-        1.3 * transitionScale * extraScale,
-        1.3 * transitionScale * extraScale,
+        MOCKUP_GROUP_SCALE * transitionScale * extraScale,
+        MOCKUP_GROUP_SCALE * transitionScale * extraScale,
+        MOCKUP_GROUP_SCALE * transitionScale * extraScale,
       ]}
       rotation={[
         transitionRotateX + extraRotateX,

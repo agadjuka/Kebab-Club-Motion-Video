@@ -123,20 +123,25 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       ctx.font = "700 18px Arial";
       ctx.fillText("USD", w - 230, 50);
 
-      // Left media area (full-height product image)
-      const leftW = Math.floor(w * 0.62);
+      // Left media area — contain inside column (wide landscape photos no longer spill into PDP text).
+      const leftW = Math.floor(w * 0.56);
+      const rightPad = 22;
       if (img) {
         const targetX = 0;
         const targetY = 86;
         const targetW = leftW;
         const targetH = h - 86;
-        const ratio = img.width / img.height;
-        const drawH = targetH;
-        const drawW = drawH * ratio;
+        const scale = Math.min(targetW / img.width, targetH / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
         const dx = targetX + (targetW - drawW) / 2;
-
-        // Fit by height (no width-cover crop).
-        ctx.drawImage(img, dx, targetY, drawW, drawH);
+        const dy = targetY + (targetH - drawH) / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(targetX, targetY, targetW, targetH);
+        ctx.clip();
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+        ctx.restore();
       }
 
       // Right product info: after local transition (~frame 166), scale down to fit more content.
@@ -158,9 +163,21 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       ctx.translate(rightAnchorX, rightAnchorY);
       ctx.scale(rightScale, rightScale);
       ctx.translate(-rightAnchorX, -rightAnchorY);
+      const maxRightCol = w - rightPad;
+      const btnW = Math.min(560, Math.max(320, maxRightCol - panelX));
+
       ctx.fillStyle = "#0f0f12";
-      ctx.font = "900 38px Arial";
-      ctx.fillText("WOMEN'S DENIM OVERALL", panelX, 170);
+      let titlePx = 38;
+      const titleText = "WOMEN'S DENIM OVERALL";
+      const titleMaxW = maxRightCol - panelX;
+      for (let guard = 0; guard < 18; guard += 1) {
+        ctx.font = `900 ${titlePx}px Arial`;
+        if (ctx.measureText(titleText).width <= titleMaxW || titlePx <= 22) {
+          break;
+        }
+        titlePx -= 1;
+      }
+      ctx.fillText(titleText, panelX, 170);
 
       ctx.font = "700 40px Arial";
       ctx.fillText("$65.00 USD", panelX, 250);
@@ -170,8 +187,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       ctx.fillText("Classic denim overall with", panelX, 312);
       ctx.fillText("multiple pockets.", panelX, 350);
 
-      // Buttons (all rows keep same total width)
-      const btnW = 560;
+      // Buttons (all rows share width btnW ≤ canvas)
       const tryPress = Math.max(0, Math.min(1, tryOnPress));
       const widgetP = Math.max(0, Math.min(1, widgetReveal));
       const processingP = Math.max(0, Math.min(1, widgetProcessing));
@@ -197,7 +213,9 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.font = "700 23px Arial";
-        ctx.fillText("TRY IT ON", panelX + 204, tryY + 46 + tryPressedYOffset);
+        const tryLabel = "TRY IT ON";
+        const tryTw = ctx.measureText(tryLabel).width;
+        ctx.fillText(tryLabel, panelX + (btnW - tryTw) / 2, tryY + 46 + tryPressedYOffset);
         ctx.restore();
       }
 
@@ -228,16 +246,21 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         ctx.fillText("1", panelX + 64, controlsY + 46);
         ctx.fillText("+", panelX + 102, controlsY + 46);
 
+        const addRect = { x: panelX + qtyW + rowGap, w: btnW - qtyW - rowGap };
         ctx.fillStyle = "#b52828";
-        ctx.fillRect(panelX + qtyW + rowGap, controlsY, btnW - qtyW - rowGap, 74);
+        ctx.fillRect(addRect.x, controlsY, addRect.w, 74);
         ctx.fillStyle = "#ffffff";
         ctx.font = "700 22px Arial";
-        ctx.fillText("ADD TO CART", panelX + 320, controlsY + 46);
+        const addLabel = "ADD TO CART";
+        const addTw = ctx.measureText(addLabel).width;
+        ctx.fillText(addLabel, addRect.x + (addRect.w - addTw) / 2, controlsY + 46);
 
         ctx.fillStyle = "#b52828";
         ctx.fillRect(panelX, controlsY + 84, btnW, 74);
         ctx.fillStyle = "#ffffff";
-        ctx.fillText("BUY IT NOW", panelX + 220, controlsY + 131);
+        const buyLabel = "BUY IT NOW";
+        const buyTw = ctx.measureText(buyLabel).width;
+        ctx.fillText(buyLabel, panelX + (btnW - buyTw) / 2, controlsY + 131);
         ctx.restore();
       }
 
