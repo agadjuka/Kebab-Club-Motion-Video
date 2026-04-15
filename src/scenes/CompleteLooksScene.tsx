@@ -14,6 +14,9 @@ import { DESIGN_CANVAS_H, DESIGN_CANVAS_W } from "../designCanvas";
 
 const GOLD = "rgba(191,161,95,1)";
 const CREAM = "rgba(242,240,233,0.95)";
+/** “Sell Looks …” under base circle + Base item pill */
+const Z_TITLE = 8;
+const Z_BASE_STACK = 22;
 
 /** Local frame when Complete Looks scatter exit begins — Composition ties ROI start to this. */
 /** Local frame when exit motion begins; global = 533 + this (= 773). */
@@ -65,6 +68,7 @@ type CircleCardProps = {
   scatterDy?: number;
   scatterR?: number;
   scatterAmt?: number;
+  zIndex?: number;
 };
 
 const CircleCard: React.FC<CircleCardProps> = ({
@@ -81,6 +85,7 @@ const CircleCard: React.FC<CircleCardProps> = ({
   scatterDy = 0,
   scatterR = 0,
   scatterAmt = 0,
+  zIndex,
 }) => {
   const ox = scatterDx * scatterAmt;
   const oy = scatterDy * scatterAmt;
@@ -100,6 +105,7 @@ const CircleCard: React.FC<CircleCardProps> = ({
       opacity,
       boxShadow: glow,
       filter: blur > 0.3 ? `blur(${blur}px)` : undefined,
+      zIndex,
     }}
   >
     <Img
@@ -121,7 +127,8 @@ const PerimeterFlow: React.FC<{
   scatterDx?: number;
   scatterDy?: number;
   scatterAmt?: number;
-}> = ({ x, y, size, opacity, rotationDeg, trailScale = 1, scatterDx = 0, scatterDy = 0, scatterAmt = 0 }) => {
+  zIndex?: number;
+}> = ({ x, y, size, opacity, rotationDeg, trailScale = 1, scatterDx = 0, scatterDy = 0, scatterAmt = 0, zIndex }) => {
   const ox = scatterDx * scatterAmt;
   const oy = scatterDy * scatterAmt;
   const ringSize = size + 10;
@@ -146,6 +153,7 @@ const PerimeterFlow: React.FC<{
           opacity,
           boxShadow: "0 0 10px rgba(191,161,95,0.38)",
           pointerEvents: "none",
+          zIndex,
         }}
       />
       <div
@@ -164,6 +172,7 @@ const PerimeterFlow: React.FC<{
           filter: "blur(2.5px)",
           boxShadow: "0 0 12px rgba(191,161,95,0.42)",
           pointerEvents: "none",
+          zIndex,
         }}
       />
     </>
@@ -181,7 +190,8 @@ const CirclePriceChip: React.FC<{
   scatterDy?: number;
   scatterR?: number;
   scatterAmt?: number;
-}> = ({ left, top, price, opacity, size, scatterDx = 0, scatterDy = 0, scatterAmt = 0 }) => {
+  zIndex?: number;
+}> = ({ left, top, price, opacity, size, scatterDx = 0, scatterDy = 0, scatterAmt = 0, zIndex = 12 }) => {
   const ox = scatterDx * scatterAmt;
   const oy = scatterDy * scatterAmt;
   const fs = size === "lg" ? 30 : 21;
@@ -196,7 +206,7 @@ const CirclePriceChip: React.FC<{
         transform: `translate(calc(-50% + ${ox}px), ${oy}px)`,
         opacity,
         pointerEvents: "none",
-        zIndex: 12,
+        zIndex,
       }}
     >
       <div
@@ -394,20 +404,25 @@ export const CompleteLooksScene: React.FC = () => {
   });
 
   const sceneStart = 43;
-  /** Phase 1: title moves from scene-2 center up toward header band */
-  const titleExitProgress = interpolate(frame, [42, sceneStart + 10], [0, 1], {
+  /** Soft scene-in: slight rise + opacity (no two-step jerk) */
+  const titleSceneIn = interpolate(frame, [0, 22], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const titleSceneInY = interpolate(titleSceneIn, [0, 1], [20, 0]);
+  const titleSceneInOp = interpolate(titleSceneIn, [0, 1], [0.82, 1]);
+  /** With first circle: title moves up and holds (park band below top safe area) */
+  const titlePark = interpolate(frame, [sceneStart + 2, sceneStart + 22], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  /** With baseMoveUp: title exits left (not further up) */
+  const titleExitLeft = interpolate(frame, [sceneStart + 25, sceneStart + 44], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
-  });
-
-  /** Phase 2: title continues off-screen upward */
-  const TITLE_EXIT_UP_START = sceneStart + 39;
-  const TITLE_EXIT_UP_END = sceneStart + 62;
-  const titleExitUp = interpolate(frame, [TITLE_EXIT_UP_START, TITLE_EXIT_UP_END], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.bezier(0.12, 0.85, 0.22, 1),
   });
 
   /** Composition ~23s: 510 + 180 = 690 → local frame 180 = sceneStart + 137 */
@@ -445,8 +460,8 @@ export const CompleteLooksScene: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  /** Was horizontal “move left”; portrait: base leaves center with slight overshoot (back) upward. */
-  const baseMoveUp = interpolate(frame, [sceneStart + 26, sceneStart + 44], [0, 1], {
+  /** Base eases up to upper band — starts after title is gone (see TITLE_EXIT_UP_END). */
+  const baseMoveUp = interpolate(frame, [sceneStart + 25, sceneStart + 43], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.back(1.35)),
@@ -528,7 +543,10 @@ export const CompleteLooksScene: React.FC = () => {
 
   // ── Positions: base (shirt) smaller + upper band; rec1 & rec2 bottom row → merge to cFinal ──
   const cFinal = { x: cx, y: cy - H * 0.032 };
-  const BASE_DIAM = Math.round(W * 0.33);
+  const FINAL_DIAM = Math.round(W * 0.39);
+  /** Upsell block: below top band, slightly above 4th (final) circle */
+  const upsellBlockTop = Math.round(cFinal.y - FINAL_DIAM / 2 - 78);
+  const BASE_DIAM = Math.round(W * 0.38);
   const R_BASE = BASE_DIAM / 2;
   const REC_DIAM = Math.round(W * 0.275);
   const R_REC = REC_DIAM / 2;
@@ -541,7 +559,8 @@ export const CompleteLooksScene: React.FC = () => {
   const ENTER_FROM_BELOW = Math.round(H * 0.2);
 
   const PRICE_GAP = 11;
-  const PILL_ABOVE_BASE = Math.round(H * 0.1);
+  /** “Base item” sits clearly above the circle rim */
+  const PILL_ABOVE_BASE = Math.round(H * 0.128);
   const REC1_RING_OUTER_TOP = Math.round(R_REC + 12);
   const SECTION_PILL_H = 58;
   const PILL_ABOVE_RING = 14;
@@ -561,8 +580,10 @@ export const CompleteLooksScene: React.FC = () => {
   const rec2CircleX = interpolate(rec2In, [0, 1], [cx, rec2X]);
   const rec2CircleY = interpolate(rec2In, [0, 1], [cRec2.y + ENTER_FROM_BELOW, rec2Y]);
 
-  const baseCircleX = cx;
-  const baseCircleY = interpolate(baseMoveUp, [0, 1], [cy, C_BASE_TARGET_Y]);
+  /** Upper rest position, then base travels down into merge like rec circles */
+  const baseYAfterMove = interpolate(baseMoveUp, [0, 1], [cy, C_BASE_TARGET_Y]);
+  const baseCircleX = interpolate(assembleProgress, [0, 1], [cx, cFinal.x]);
+  const baseCircleY = interpolate(assembleProgress, [0, 1], [baseYAfterMove, cFinal.y]);
   const baseCircleOpacity = preFinalOpacity * titleReady * baseEnter;
 
   const baseSectionPillTop = baseCircleY - PILL_ABOVE_BASE;
@@ -576,22 +597,17 @@ export const CompleteLooksScene: React.FC = () => {
   const particlesVisible = rec1In > 0.8 && preFinalOpacity > 0.1;
 
   const baseBottomY = baseCircleY + R_BASE;
-  const rowTopY = Math.min(rec1CircleY, rec2CircleY) - R_REC;
-  const hubY = baseBottomY + Math.max(0, rowTopY - baseBottomY) * 0.4;
+  /** Single vertical spine: base bottom → just above VYON pill (no horizontal crossbar) */
+  const lineEndY = vyonSectionPillTop - 6;
   const lineGrow = interpolate(
     frame,
-    [sceneStart + 38, sceneStart + 56],
+    [sceneStart + 40, sceneStart + 58],
     [0, 1],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) },
   );
-  const lineVLen = Math.max(8, hubY - baseBottomY);
+  const lineVLen = Math.max(0, lineEndY - baseBottomY);
   const lineConnHeight = lineGrow * lineVLen;
-  const pairLeft = Math.min(rec1CircleX, rec2CircleX);
-  const pairRight = Math.max(rec1CircleX, rec2CircleX);
-  const pairSpan = Math.max(8, pairRight - pairLeft);
-  const horizConnWidth = lineGrow * pairSpan;
-  const horizConnLeft = cx - horizConnWidth / 2;
-  const linePlusY = baseBottomY + (lineGrow * lineVLen) / 2;
+  const linePlusY = lineVLen > 0 ? (baseBottomY + lineEndY) / 2 : baseBottomY + 40;
 
   /** Handoff: soft spring + 1-frame stagger (motion-design: damping↑ stiffness↓ = slower, readable travel) */
   const EXIT_START = COMPLETE_LOOKS_EXIT_START_LOCAL;
@@ -617,29 +633,31 @@ export const CompleteLooksScene: React.FC = () => {
   const eTotal = exitAmt(10);
   /** Exit travel — portrait: mostly upward (design px) */
   const OFF = Math.max(W, H) * 0.72;
-  /** Final merged look — fits inside design width */
-  const FINAL_DIAM = Math.round(W * 0.39);
   const totalValueOffsetY = Math.round(H * 0.131);
   const mergeFlashD = Math.round(FINAL_DIAM * 1.42);
   const shockRingD1 = Math.round(FINAL_DIAM * 1.14);
   const shockRingD2 = Math.round(FINAL_DIAM * 0.87);
   const goldRingD = FINAL_DIAM + 28;
 
+  const titleShiftY = titleSceneInY - H * 0.21 * titlePark;
+  const titleExitX = -W * 0.56 * titleExitLeft;
+  const titleOpacity = titleSceneInOp * (1 - titleExitLeft);
+
   return (
     <AbsoluteFill style={{ background: "#050505" }}>
       <SceneBackground animatedPan panAmplitude={24} />
       <div>
-      {/* ── Title: same vertical center as TextScene → eases up toward header → exits off top ── */}
+      {/* ── Title: soft in → park up with base circle → exit left when base rides up ── */}
       <div
         style={{
           position: "absolute",
           left: "50%",
           top: "50%",
-          zIndex: 20,
+          zIndex: Z_TITLE,
           pointerEvents: "none",
-          opacity: 1 - titleExitUp,
-          filter: `blur(${10 * titleExitUp}px)`,
-          transform: `translate(-50%, -50%) translateY(${-H * 0.34 * titleExitProgress}px) translateY(${-H * 0.52 * titleExitUp}px) scale(${(1 - 0.09 * titleExitProgress) * (1 - 0.08 * titleExitUp)})`,
+          opacity: titleOpacity,
+          filter: titleExitLeft > 0.02 ? `blur(${5 * titleExitLeft}px)` : undefined,
+          transform: `translate(calc(-50% + ${titleExitX}px), -50%) translateY(${titleShiftY}px) scale(${0.985 + 0.015 * titleSceneIn - 0.07 * titleExitLeft})`,
           transformOrigin: "50% 50%",
           display: "flex",
           flexDirection: "column",
@@ -691,7 +709,7 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: "50%",
-          top: Math.round(H * 0.058),
+          top: upsellBlockTop,
           zIndex: 24,
           pointerEvents: "none",
           display: "flex",
@@ -765,7 +783,7 @@ export const CompleteLooksScene: React.FC = () => {
         </div>
       </div>
 
-      {/* ── T-connector: vertical from base bottom to hub, horizontal across bottom row ── */}
+      {/* ── Vertical spine: base bottom → top edge of VYON pill (no horizontal segment) ── */}
       <div
         style={{
           position: "absolute",
@@ -775,19 +793,6 @@ export const CompleteLooksScene: React.FC = () => {
           height: lineConnHeight,
           background: "linear-gradient(180deg, rgba(191,161,95,0.95), rgba(191,161,95,0.2))",
           boxShadow: "0 0 16px rgba(191,161,95,0.65)",
-          opacity: preFinalOpacity * titleReady,
-          transform: `translateY(${-OFF * eConn}px)`,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: horizConnLeft,
-          top: hubY - 1,
-          width: horizConnWidth,
-          height: 2,
-          background: "linear-gradient(90deg, rgba(191,161,95,0.2), rgba(191,161,95,0.95), rgba(191,161,95,0.2))",
-          boxShadow: "0 0 12px rgba(191,161,95,0.5)",
           opacity: preFinalOpacity * titleReady,
           transform: `translateY(${-OFF * eConn}px)`,
         }}
@@ -832,7 +837,7 @@ export const CompleteLooksScene: React.FC = () => {
         style={{
           position: "absolute",
           left: baseCircleX - 9,
-          top: interpolate(baseMoveUp, [0, 1], [cy - 10, linePlusY - 9]),
+          top: linePlusY - 9,
           width: 18,
           height: 18,
           borderRadius: "50%",
@@ -859,6 +864,7 @@ export const CompleteLooksScene: React.FC = () => {
         scatterDy={-OFF}
         scatterR={0}
         scatterAmt={eBase}
+        zIndex={Z_BASE_STACK}
       />
       <PerimeterFlow
         x={baseCircleX}
@@ -869,6 +875,7 @@ export const CompleteLooksScene: React.FC = () => {
         scatterDx={0}
         scatterDy={-OFF}
         scatterAmt={eBase}
+        zIndex={Z_BASE_STACK}
       />
 
       <div
@@ -879,6 +886,7 @@ export const CompleteLooksScene: React.FC = () => {
           opacity: baseCircleOpacity,
           willChange: "transform",
           transform: `translate(calc(-50%), ${-OFF * eBase}px)`,
+          zIndex: Z_BASE_STACK,
         }}
       >
         Base item
@@ -906,6 +914,7 @@ export const CompleteLooksScene: React.FC = () => {
         scatterDy={-OFF}
         scatterR={0}
         scatterAmt={ePrice1}
+        zIndex={Z_BASE_STACK}
       />
 
       {/* ── Recommendation circles ──────────────────────────────────────── */}

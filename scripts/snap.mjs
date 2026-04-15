@@ -1,4 +1,4 @@
-/**
+с/**
  * Fast screenshot tool. Bundles once, then renders any number of frames instantly.
  * Usage: node scripts/snap.mjs 0 10 20 35 44
  * Output: dev-export/frames/frame-0000.png, frame-0010.png, etc.
