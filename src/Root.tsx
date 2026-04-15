@@ -27,8 +27,8 @@ export const RemotionRoot: React.FC = () => {
         component={MyComposition}
         durationInFrames={compositionDurationInFrames}
         fps={30}
-        width={1920}
-        height={1080}
+        width={1080}
+        height={1920}
       />
     </>
   );

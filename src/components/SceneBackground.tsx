@@ -23,7 +23,7 @@ export const SceneBackground: React.FC<SceneBackgroundProps> = ({
       <AbsoluteFill
         style={{
           background:
-            "radial-gradient(1000px 580px at 50% 44%, rgba(191,161,95,0.14) 0%, rgba(0,0,0,0) 68%)",
+            "radial-gradient(ellipse 90% 55% at 50% 52%, rgba(191,161,95,0.14) 0%, rgba(0,0,0,0) 68%)",
           transform: `translateX(${panX}px)`,
           pointerEvents: "none",
         }}

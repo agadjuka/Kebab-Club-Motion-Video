@@ -26,13 +26,15 @@ import { RoiVisualTrustScene, ROI_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/R
 import { TryForFreeWebsiteScene, TRY_FOR_FREE_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/TryForFreeWebsiteScene";
 import { SevenDayTrialScene, SEVEN_DAY_TRIAL_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/SevenDayTrialScene";
 import { KetlyOutroScene, KETLY_OUTRO_SCENE_REQUIRED_LOCAL_FRAMES } from "./scenes/KetlyOutroScene";
+import { DESIGN_CANVAS_H, DESIGN_CANVAS_W } from "./designCanvas";
 
 export const MyComposition: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
-  const baseWidth = 1280;
-  const baseHeight = 720;
+  const baseWidth = DESIGN_CANVAS_W;
+  const baseHeight = DESIGN_CANVAS_H;
   const sceneScale = Math.min(width / baseWidth, height / baseHeight);
+  const isPortrait = baseHeight > baseWidth;
 
   // ── Timeline ────────────────────────────────────────────────────────────────
   /** Intro (hook + text + zoom/glow) ends here; then matches old layout at global 45+17. */
@@ -70,10 +72,10 @@ export const MyComposition: React.FC = () => {
   /** Без fade всего layout — иначе ломается backdrop у intro-плашки. */
   const layoutOpacity = 1;
 
-  const padX = 28;
-  const padY = 22;
-  const designW = 1080;
-  const designH = 640;
+  const padX = 10;
+  const padY = 12;
+  const designW = baseWidth - padX * 2;
+  const designH = baseHeight - padY * 2;
   const layoutScale = Math.min(1, (baseWidth - padX * 2) / designW, (baseHeight - padY * 2) / designH);
 
   const cardStyleBase: React.CSSProperties = {
@@ -137,39 +139,53 @@ export const MyComposition: React.FC = () => {
         >
           <div
             style={{
-              width: "min(1120px, 100%)",
+              width: "min(720px, 100%)",
               height: "100%",
               margin: "0 auto",
               position: "relative",
-              display: "grid",
-              placeItems: "center",
+              minHeight: designH,
               transform: `scale(${layoutScale})`,
               transformOrigin: "50% 50%",
             }}
           >
-            {/* ── Center portrait ────────────────────────────────────── */}
+            {/* ── Hero (intro ≈ full bleed, then large center band) ─── */}
             <div
-              style={{ position: "relative", display: "grid", placeItems: "center" }}
+              style={{
+                position: "relative",
+                width: "100%",
+                minHeight: 400,
+              }}
             >
               {(() => {
+                const innerContentH = baseHeight - padY * 2;
+                const innerContentW = baseWidth - padX * 2;
+                /** Card layout (px): used so the hero stays vertically centered in the middle band — no post-intro jump. */
+                const CARD_W = 128;
+                const TOP_CARDS_TOP = 22;
+                const BOTTOM_MARGIN = 12;
+                /** Total height of one product card (thumb + labels). */
+                const CARD_BLOCK_H = 238;
+                const topRowBottom = TOP_CARDS_TOP + CARD_BLOCK_H;
+                const bottomRowTop = innerContentH - BOTTOM_MARGIN - CARD_BLOCK_H;
+                /** Vertical center of the strip between the two card rows — hero is always centered here. */
+                const heroBandMidY = (topRowBottom + bottomRowTop) / 2;
+
                 const inIntro = layoutFrame < INTRO_END_FRAME;
                 const ZOOM_START = 47;
                 const ZOOM_END = INTRO_END_FRAME - 1;
                 const HERO_ZOOM_END = 60;
-                const HERO_W_NORMAL = 340;
-                /** Almost full inner height, small top/bottom air — same 3:4 card, no scale-crop. */
-                const innerContentH = baseHeight - padY * 2;
+                const HERO_W_NORMAL = isPortrait ? 480 : 340;
                 const introVerticalGutter = 18;
-                const rawIntroW = Math.min(
-                  (innerContentH - introVerticalGutter) * (3 / 4),
-                  baseWidth - padX * 2 - 40,
-                );
+                const maxIntroByHeight = (3 / 4) * (innerContentH - introVerticalGutter);
+                let rawIntroW = Math.min(maxIntroByHeight, innerContentW - 8, innerContentW);
+                if (isPortrait) {
+                  rawIntroW = Math.min(rawIntroW, innerContentW - 4);
+                }
                 const INTRO_W = Math.max(HERO_W_NORMAL + 1, rawIntroW);
 
                 let y: number;
                 let combinedScale: number;
                 let heroOpacity: number;
-                let glowMul: number;
 
                 const introZoomEase = Easing.bezier(0.1, 0.92, 0.12, 1);
                 const introZoomP =
@@ -199,13 +215,16 @@ export const MyComposition: React.FC = () => {
                       ? interpolate(heroWidthZoomP, [0, 1], [INTRO_W, HERO_W_NORMAL])
                       : HERO_W_NORMAL;
 
-                const heroRadius = interpolate(introHeroW, [HERO_W_NORMAL, INTRO_W], [18, 22]);
+                const heroHNow = (introHeroW * 4) / 3;
+                /** One anchor: hero block top so the photo stays centered in the band while width animates. */
+                const heroTopPx = heroBandMidY - heroHNow / 2;
+
+                const heroRadius = interpolate(introHeroW, [HERO_W_NORMAL, INTRO_W], [20, 28]);
 
                 if (inIntro) {
                   y = 0;
                   heroOpacity = 1;
                   combinedScale = 1;
-                  glowMul = layoutFrame < ZOOM_START ? 0 : introZoomP;
                 } else {
                   y = 0;
                   const o = interpolate(legacyLayoutFrame, [6, 16], [0, 1], {
@@ -215,7 +234,6 @@ export const MyComposition: React.FC = () => {
                   heroOpacity = o * (1 - heroExitOpacityProgress);
                   const heroExitScale = 1 + 3.0 * heroExitProgress;
                   combinedScale = heroExitScale;
-                  glowMul = 1;
                 }
 
                 const lookStage =
@@ -293,37 +311,31 @@ export const MyComposition: React.FC = () => {
                 const pillTransform = `translate3d(0, ${pillEnterY + pillExitLift}px, 0) scale(${pillEnterScale * pillExitScaleMul}) rotate(${pillEnterRotate + pillExitRotate}deg)`;
 
                 return (
-                  <div
+                    <div
                     style={{
-                      position: "relative",
-                      width: inIntro ? `min(${introHeroW}px, 100%)` : "min(340px, 100%)",
+                      position: "absolute",
+                      left: "50%",
+                      top: heroTopPx,
+                      width: inIntro
+                        ? `min(${introHeroW}px, 100%)`
+                        : `min(${HERO_W_NORMAL}px, 100%)`,
+                      maxWidth: "100%",
                       opacity: heroOpacity,
-                      transform: `translate3d(0, ${y}px, 0) scale(${combinedScale})`,
+                      transform: `translate(-50%, 0) translate3d(0, ${y}px, 0) scale(${combinedScale})`,
                       filter: heroBlurStyle,
                       willChange: "transform, opacity",
                     }}
                   >
                     <div
                       style={{
-                        position: "absolute",
-                        inset: "-10% -14% -14%",
-                        background:
-                          "radial-gradient(60% 65% at 50% 42%, rgba(217,119,6,0.22) 0%, rgba(191,161,95,0.16) 42%, rgba(0,0,0,0) 100%)",
-                        filter: "blur(22px)",
-                        opacity: 0.72 * glowMul,
-                        pointerEvents: "none",
-                        transform: "scale(1)",
-                      }}
-                    />
-                    <div
-                      style={{
                         position: "relative",
                         aspectRatio: "3 / 4",
                         borderRadius: heroRadius,
                         overflow: "hidden",
-                        border: "1px solid rgba(191,161,95,0.26)",
-                        boxShadow: `0 0 0 1px rgba(255,255,255,0.03) inset, 0 26px 90px rgba(0,0,0,0.60), 0 0 42px rgba(191,161,95,${0.18 * glowMul})`,
-                        background: "rgba(0,0,0,0.25)",
+                        border: "1px solid rgba(191,161,95,0.22)",
+                        boxShadow:
+                          "0 0 0 1px rgba(255,255,255,0.04) inset, 0 22px 70px rgba(0,0,0,0.55)",
+                        background: "rgba(0,0,0,0.2)",
                       }}
                     >
                       <Img
@@ -356,18 +368,6 @@ export const MyComposition: React.FC = () => {
                         }}
                       />
                     </div>
-                    <div
-                      style={{
-                        position: "absolute",
-                        left: "10%", right: "10%", bottom: -16,
-                        height: 24,
-                        borderRadius: 999,
-                        background: "radial-gradient(ellipse at center, rgba(191,161,95,0.28) 0%, rgba(191,161,95,0.06) 52%, rgba(0,0,0,0) 100%)",
-                        filter: "blur(8px)",
-                        opacity: 0.8 * glowMul,
-                        pointerEvents: "none",
-                      }}
-                    />
                     {layoutFrame >= PHOTO_ONLY_END && layoutFrame < INTRO_END_FRAME && (
                       <div
                         style={{
@@ -384,8 +384,8 @@ export const MyComposition: React.FC = () => {
                         <div
                           style={{
                             position: "relative",
-                            maxWidth: "92%",
-                            padding: "16px 26px",
+                            maxWidth: "min(98vw, 720px)",
+                            padding: "20px 36px",
                             borderRadius: 999,
                             overflow: "hidden",
                             opacity: pillOpacity,
@@ -397,7 +397,7 @@ export const MyComposition: React.FC = () => {
                             WebkitBackdropFilter: "blur(10px) saturate(140%)",
                             border: "1px solid rgba(255, 255, 255, 0.28)",
                             boxShadow:
-                              "0 12px 40px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35)",
+                              "0 16px 48px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.38)",
                           }}
                         >
                           <div
@@ -416,11 +416,12 @@ export const MyComposition: React.FC = () => {
                               zIndex: 1,
                               fontFamily: manropeIntroFont,
                               fontWeight: 300,
-                              fontSize: "clamp(16px, 2.8vw, 29px)",
+                              fontSize: isPortrait ? "clamp(17px, 5.2vw, 30px)" : "clamp(16px, 2.8vw, 29px)",
                               letterSpacing: `${trackingPx}px`,
                               color: "rgba(252, 250, 246, 0.98)",
                               textAlign: "center",
-                              lineHeight: 1.15,
+                              lineHeight: 1.2,
+                              whiteSpace: "nowrap",
                               opacity: textInnerOpacity,
                               textShadow: "0 1px 14px rgba(0,0,0,0.35)",
                               WebkitFontSmoothing: "antialiased",
@@ -436,13 +437,13 @@ export const MyComposition: React.FC = () => {
               })()}
             </div>
 
-            {/* ── Side cards ─────────────────────────────────────────── */}
+            {/* ── Cards: 2 above / 3 below; positions derived from CARD_W + inner width ─ */}
             {([
-              { file: "2.jpg", title: "Casual Jumpsuit",   left:  14, top:  80, side: "left"  as const, delay:  0, highlight: false, price: "$55.00" },
-              { file: "3.jpg", title: "Denim Overall",     left:  26, top: 390, side: "left"  as const, delay:  6, highlight: false, price: "$65.00" },
-              { file: "4.jpg", title: "Midi Dress",        left: 820, top:  20, side: "right" as const, delay: 10, highlight: true,  price: "$60.00" },
-              { file: "5.jpg", title: "Maxi Dress",        left: 972, top: 240, side: "right" as const, delay: 16, highlight: false, price: "$45.00" },
-              { file: "6.jpg", title: "Tailored Pantsuit", left: 810, top: 440, side: "right" as const, delay: 22, highlight: false, price: "$120.00" },
+              { file: "2.jpg", title: "Casual Jumpsuit",   left: 215, top:  22, side: "left"  as const, delay:  0, highlight: false, price: "$55.00" },
+              { file: "4.jpg", title: "Midi Dress",        left: 357, top:  22, side: "right" as const, delay:  4, highlight: true,  price: "$60.00" },
+              { file: "3.jpg", title: "Denim Overall",     left: 144, top: 1006, side: "left"  as const, delay:  8, highlight: false, price: "$65.00" },
+              { file: "5.jpg", title: "Maxi Dress",        left: 286, top: 1006, side: "right" as const, delay: 16, highlight: false, price: "$45.00" },
+              { file: "6.jpg", title: "Tailored Pantsuit", left: 428, top: 1006, side: "right" as const, delay: 22, highlight: false, price: "$120.00" },
             ] as const).map((it) => {
               const local = Math.max(0, legacyLayoutFrame - it.delay);
               const cardsVisible = layoutFrame >= 55;
@@ -483,7 +484,7 @@ export const MyComposition: React.FC = () => {
                     position: "absolute",
                     left: it.left,
                     top: it.top,
-                    width: 130,
+                    width: 128,
                     padding: 10,
                     display: "flex",
                     flexDirection: "column",

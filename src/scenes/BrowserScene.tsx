@@ -18,6 +18,7 @@ import {
 import { ThreeCanvas } from "@remotion/three";
 import { BrowserFrame } from "../components/BrowserFrame";
 import { getMockupExitMotion } from "../components/mockupExitMotion";
+import { DESIGN_CANVAS_H, DESIGN_CANVAS_W } from "../designCanvas";
 
 // ── Camera rig (driven purely by frame, no useFrame) ─────────────────────────
 const CameraRig: React.FC = () => {
@@ -134,8 +135,8 @@ export const BrowserScene: React.FC<BrowserSceneProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const width = 1280;
-  const height = 720;
+  const width = DESIGN_CANVAS_W;
+  const height = DESIGN_CANVAS_H;
 
   // Scene fades in quickly as the text is still exiting
   const sceneOpacity = interpolate(frame, [0, 14], [0, 1], {

@@ -37,10 +37,10 @@ export const LayoutCursorGuide: React.FC<LayoutCursorGuideProps> = ({layoutFrame
   const click2Start = 96;
   const click2End = 106;
 
-  const startPos: Point = {x: 1160, y: 640};
-  // Targets are based on current card coordinates in Composition.tsx
-  const tailoredPantsuit: Point = {x: 900, y: 610}; // item 6 (right-bottom)
-  const maxiDress: Point = {x: 1058, y: 410}; // item 5 (right-middle)
+  const startPos: Point = {x: 520, y: 1080};
+  // Card centers — keep in sync with Composition layout (bottom row: 6 then 5).
+  const tailoredPantsuit: Point = {x: 492, y: 1125}; // 6.jpg
+  const maxiDress: Point = {x: 350, y: 1125}; // 5.jpg
 
   let cursorPos = startPos;
   if (t >= move1Start && t < move1End) {
