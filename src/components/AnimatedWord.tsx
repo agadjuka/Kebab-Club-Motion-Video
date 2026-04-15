@@ -15,6 +15,11 @@ export type AnimatedWordProps = {
   fontStyle?: React.CSSProperties["fontStyle"];
   /** Renders an animated underline — intended for highlighted brand words */
   showUnderline?: boolean;
+  /**
+   * When true (default), letter-spacing animates from wide to normal — looks nice but changes
+   * measured width and can reflow wrapped flex rows. Disable for blocks that must stay stable.
+   */
+  animateLetterSpacing?: boolean;
 };
 
 /**
@@ -31,6 +36,7 @@ export const AnimatedWord: React.FC<AnimatedWordProps> = ({
   fontWeight,
   fontStyle,
   showUnderline = false,
+  animateLetterSpacing = true,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -44,7 +50,12 @@ export const AnimatedWord: React.FC<AnimatedWordProps> = ({
     config: { damping: 22, mass: 0.65, stiffness: 140 },
   });
 
-  const enterY = interpolate(enterSpring, [0, 1], [24, 0]);
+  /** Clamp so spring overshoot cannot drive Y past 0 — avoids micro-jitter with flex layout. */
+  const enterSpringT = Math.min(1, enterSpring);
+  const enterY = interpolate(enterSpringT, [0, 1], [24, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   const enterOpacity = interpolate(localEnter, [0, 8], [0, 1], {
     extrapolateLeft: "clamp",
@@ -58,11 +69,13 @@ export const AnimatedWord: React.FC<AnimatedWordProps> = ({
     easing: Easing.out(Easing.cubic),
   });
 
-  const enterTracking = interpolate(localEnter, [0, 14], [0.35, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  const enterTracking = animateLetterSpacing
+    ? interpolate(localEnter, [0, 14], [0.35, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.out(Easing.cubic),
+      })
+    : 0;
 
   // ── Underline (brand highlight only) ────────────────────────────────────
   const underlineScale = spring({

@@ -96,6 +96,12 @@ const flexRow: React.CSSProperties = {
   gap: "0.26em",
 };
 
+/** One line per row — avoids wrap/reflow while words stagger in (both text blocks). */
+const flexRowNoWrap: React.CSSProperties = {
+  ...flexRow,
+  flexWrap: "nowrap",
+};
+
 const textBlockBase: React.CSSProperties = {
   position: "absolute",
   top: "50%",
@@ -154,7 +160,12 @@ export const TextScene: React.FC = () => {
   });
 
   // Helper: renders a list of WordDef with optional shared exit
-  const renderWords = (words: readonly WordDef[], exitFrame?: number, exitDuration = T1_EXIT_DUR) =>
+  const renderWords = (
+    words: readonly WordDef[],
+    exitFrame?: number,
+    exitDuration = T1_EXIT_DUR,
+    animateLetterSpacing = true,
+  ) =>
     words.map((word) => (
       <AnimatedWord
         key={word.text + String(word.enterFrame)}
@@ -165,6 +176,7 @@ export const TextScene: React.FC = () => {
         textShadow={word.textShadow}
         fontWeight={word.fontWeight}
         showUnderline={word.showUnderline}
+        animateLetterSpacing={animateLetterSpacing}
       >
         {word.text}
       </AnimatedWord>
@@ -186,7 +198,7 @@ export const TextScene: React.FC = () => {
         {/* Row 1: "Meet the VYON —" */}
         <div
           style={{
-            ...flexRow,
+            ...flexRowNoWrap,
             fontFamily: manropeFontFamily,
             fontSize: 64,
             fontWeight: 300,
@@ -195,7 +207,7 @@ export const TextScene: React.FC = () => {
             lineHeight: 1,
           }}
         >
-          {renderWords(text1Row1, T1_EXIT_START)}
+          {renderWords(text1Row1, T1_EXIT_START, T1_EXIT_DUR, false)}
         </div>
 
         {/* Gold separator line with laser pulse */}
@@ -233,7 +245,7 @@ export const TextScene: React.FC = () => {
         {/* Row 2: "ultimate Virtual Try-On experience." */}
         <div
           style={{
-            ...flexRow,
+            ...flexRowNoWrap,
             fontFamily: manropeFontFamily,
             fontSize: 34,
             fontWeight: 300,
@@ -242,7 +254,7 @@ export const TextScene: React.FC = () => {
             lineHeight: 1.3,
           }}
         >
-          {renderWords(text1Row2, T1_EXIT_START)}
+          {renderWords(text1Row2, T1_EXIT_START, T1_EXIT_DUR, false)}
         </div>
       </div>
 
@@ -256,7 +268,7 @@ export const TextScene: React.FC = () => {
         {/* Row 1: "Built to plug perfectly" */}
         <div
           style={{
-            ...flexRow,
+            ...flexRowNoWrap,
             fontFamily: manropeFontFamily,
             fontSize: 50,
             fontWeight: 300,
@@ -265,13 +277,13 @@ export const TextScene: React.FC = () => {
             lineHeight: 1.1,
           }}
         >
-          {renderWords(text2Row1, T2_EXIT_START, T2_EXIT_DUR)}
+          {renderWords(text2Row1, T2_EXIT_START, T2_EXIT_DUR, false)}
         </div>
 
         {/* Row 2: "into your Shopify store" */}
         <div
           style={{
-            ...flexRow,
+            ...flexRowNoWrap,
             fontFamily: manropeFontFamily,
             fontSize: 50,
             fontWeight: 300,
@@ -280,7 +292,7 @@ export const TextScene: React.FC = () => {
             lineHeight: 1.1,
           }}
         >
-          {renderWords(text2Row2, T2_EXIT_START, T2_EXIT_DUR)}
+          {renderWords(text2Row2, T2_EXIT_START, T2_EXIT_DUR, false)}
         </div>
       </div>
     </AbsoluteFill>
