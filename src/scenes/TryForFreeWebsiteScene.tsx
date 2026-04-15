@@ -13,6 +13,10 @@ import {
 import { loadFont } from "@remotion/google-fonts/Manrope";
 import { AnimatedWord } from "../components/AnimatedWord";
 import { SceneBackground } from "../components/SceneBackground";
+import { DESIGN_CANVAS_H, DESIGN_CANVAS_W } from "../designCanvas";
+import { useStaticVideoIntrinsicSize } from "../hooks/useStaticVideoIntrinsicSize";
+
+const VIDEO3_SRC = staticFile("video3.mp4");
 
 const { fontFamily: manropeFontFamily } = loadFont("normal", {
   weights: ["300", "600", "700"],
@@ -25,7 +29,9 @@ const GOLD_SHADOW = "0 0 32px rgba(191,161,95,0.55), 0 0 10px rgba(191,161,95,0.
 
 const TEXT_START = 4;
 const WORD_STAGGER = 4;
-const WORDS = ["Try", "for", "free", "on", "our", "Website"] as const;
+/** Single-line headline; last word is gold */
+const TITLE_WORDS = ["Try", "for", "free", "on", "our", "Website"] as const;
+const WORDS = TITLE_WORDS;
 const LAST_WORD_ENTER_FRAME = TEXT_START + (WORDS.length - 1) * WORD_STAGGER;
 const VIDEO_ENTER_START = LAST_WORD_ENTER_FRAME + 6;
 /** Local frame where title exits (~global 1087 when this scene starts at 1025). */
@@ -34,6 +40,10 @@ const TEXT_EXIT_END_LOCAL = 84;
 const VIDEO_SOURCE_FRAMES = 180; // video3.mp4 ~ 6s @ 30fps
 const VIDEO_EXIT_FRAMES = 10;
 const VIDEO_FINAL_Y_OFFSET = -14;
+/** Panel width vs design canvas; height follows real video aspect from file metadata */
+const VIDEO_PANEL_WIDTH_FRAC = 0.93;
+/** If the derived height would exceed the scene band, shrink width so the frame still fits */
+const VIDEO_PANEL_MAX_H_FRAC = 0.5;
 const LINK_APPEAR_START = TEXT_EXIT_START_LOCAL + 8;
 const LINK_CURSOR_MOVE_START = LINK_APPEAR_START + 10;
 const LINK_CURSOR_CLICK_FRAME = LINK_CURSOR_MOVE_START + 24;
@@ -46,6 +56,18 @@ const FINAL_OUT_END = TRY_FOR_FREE_SCENE_REQUIRED_LOCAL_FRAMES;
 export const TryForFreeWebsiteScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const intrinsic = useStaticVideoIntrinsicSize(VIDEO3_SRC);
+  const videoWOverH = intrinsic ? intrinsic.width / intrinsic.height : 16 / 9;
+  const W = DESIGN_CANVAS_W;
+  const titleFontSize = Math.min(42, Math.max(26, Math.round(W * 0.056)));
+
+  const videoPanelMaxH = Math.round(DESIGN_CANVAS_H * VIDEO_PANEL_MAX_H_FRAC);
+  let videoPanelW = Math.round(W * VIDEO_PANEL_WIDTH_FRAC);
+  let videoPanelH = Math.round(videoPanelW / videoWOverH);
+  if (videoPanelH > videoPanelMaxH) {
+    videoPanelH = videoPanelMaxH;
+    videoPanelW = Math.round(videoPanelH * videoWOverH);
+  }
 
   const sceneOpacity = interpolate(frame, [0, 7], [0, 1], {
     extrapolateLeft: "clamp",
@@ -200,56 +222,68 @@ export const TryForFreeWebsiteScene: React.FC = () => {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          padding: "6% 5% 7%",
-          gap: 40,
+          padding: "5% 4% 6%",
+          gap: 32,
           opacity: sceneOpacity,
         }}
       >
         <div
           style={{
             display: "flex",
-            flexWrap: "nowrap",
+            flexDirection: "column",
+            alignItems: "center",
             justifyContent: "center",
-            alignItems: "baseline",
-            gap: 20,
+            width: "100%",
+            maxWidth: W - 32,
+            padding: "0 16px",
+            boxSizing: "border-box",
             fontFamily: manropeFontFamily,
-            fontSize: 64,
             fontWeight: 300,
             letterSpacing: "-0.2px",
             color: CREAM,
-            lineHeight: 1,
-            whiteSpace: "nowrap",
+            lineHeight: 1.12,
             opacity: textExitOpacity,
             filter: textExitBlur > 0.1 ? `blur(${textExitBlur}px)` : undefined,
             transform: `translateX(${textExitX}px) translateY(${textExitY}px) scale(${textExitScale})`,
             transformOrigin: "50% 50%",
           }}
         >
-          {WORDS.map((word, index) => {
-            if (word === "Website") {
-              return (
-                <AnimatedWord
-                  key={word}
-                  enterFrame={TEXT_START + index * WORD_STAGGER}
-                  color={GOLD}
-                  textShadow={GOLD_SHADOW}
-                  fontWeight={600}
-                  fontStyle="italic"
-                >
-                  {word}
-                </AnimatedWord>
-              );
-            }
-
-            return <AnimatedWord key={word} enterFrame={TEXT_START + index * WORD_STAGGER}>{word}</AnimatedWord>;
-          })}
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "nowrap",
+              justifyContent: "center",
+              alignItems: "baseline",
+              gap: 10,
+              fontSize: titleFontSize,
+              maxWidth: "100%",
+            }}
+          >
+            {TITLE_WORDS.map((word, index) => (
+              <AnimatedWord
+                key={`${word}-${index}`}
+                enterFrame={TEXT_START + index * WORD_STAGGER}
+                animateLetterSpacing={false}
+                color={word === "Website" ? GOLD : undefined}
+                textShadow={word === "Website" ? GOLD_SHADOW : undefined}
+                fontWeight={word === "Website" ? 600 : undefined}
+                fontStyle={word === "Website" ? "italic" : undefined}
+              >
+                {word}
+              </AnimatedWord>
+            ))}
+          </div>
         </div>
 
         <div
           style={{
-            width: "80%",
-            maxWidth: 1300,
-            height: "74%",
+            width: videoPanelW,
+            height: videoPanelH,
+            flexShrink: 0,
+            borderRadius: 28,
+            border: "1px solid rgba(255,255,255,0.18)",
+            boxShadow: "0 36px 90px rgba(0,0,0,0.62), 0 0 44px rgba(191,161,95,0.2)",
+            overflow: "hidden",
             opacity: videoOpacity * videoExitOpacity,
             transform: `translateY(${videoY + videoBounceY + videoExitY + VIDEO_FINAL_Y_OFFSET}px) scale(${videoScale * videoExitScale})`,
             filter: videoBlur + videoExitExtraBlur > 0.25 ? `blur(${videoBlur + videoExitExtraBlur}px)` : undefined,
@@ -257,6 +291,7 @@ export const TryForFreeWebsiteScene: React.FC = () => {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            background: "rgba(0,0,0,0.35)",
           }}
         >
           <Sequence
@@ -265,15 +300,12 @@ export const TryForFreeWebsiteScene: React.FC = () => {
             layout="none"
           >
             <OffthreadVideo
-              src={staticFile("video3.mp4")}
+              src={VIDEO3_SRC}
               style={{
-                width: "auto",
+                width: "100%",
                 height: "100%",
-                maxWidth: "100%",
                 objectFit: "fill",
-                borderRadius: 28,
-                border: "1px solid rgba(255,255,255,0.18)",
-                boxShadow: "0 36px 90px rgba(0,0,0,0.62), 0 0 44px rgba(191,161,95,0.2)",
+                display: "block",
               }}
             />
           </Sequence>
@@ -282,9 +314,9 @@ export const TryForFreeWebsiteScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            bottom: "8.2%",
+            bottom: "12.5%",
             left: "50%",
-            transform: `translateX(calc(-50% + ${linkExitX}px)) translateY(${interpolate(linkAppearP, [0, 1], [16, 0]) + linkExitY}px) rotate(${linkExitRotate}deg)`,
+            transform: `translateX(calc(-50% + ${linkExitX}px)) translateY(${interpolate(linkAppearP, [0, 1], [16, 0]) + linkExitY - 18}px) rotate(${linkExitRotate}deg)`,
             opacity: linkAppearP * linkExitOpacity,
             filter: linkExitBlur > 0.1 ? `blur(${linkExitBlur}px)` : undefined,
             zIndex: 20,
