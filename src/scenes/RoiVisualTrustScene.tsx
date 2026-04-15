@@ -3,6 +3,7 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Manrope";
 import { AnimatedWord } from "../components/AnimatedWord";
 import { SceneBackground } from "../components/SceneBackground";
+import { DESIGN_CANVAS_H, DESIGN_CANVAS_W } from "../designCanvas";
 
 const { fontFamily: manropeFontFamily } = loadFont("normal", {
   weights: ["300", "500", "600", "700"],
@@ -120,11 +121,12 @@ const DISCLAIMER_TEXT =
  * In-flow reserve only (invisible): same vertical space as the old title block so stats rows stay put.
  * The visible title is absolutely positioned — changing `TITLE_ABSOLUTE_TOP` does not move the list.
  */
-const TITLE_BLOCK_PADDING_TOP = "10vh";
+const TITLE_BLOCK_PADDING_TOP_PX = Math.round(DESIGN_CANVAS_H * 0.1);
 const TITLE_TO_STATS_GAP_PX = 24;
 const TITLE_LINE_BOX_PX = Math.round(TITLE_FONT_SIZE * 1.15);
 /** Lower than the old in-flow title band without stealing space from the stats block */
-const TITLE_ABSOLUTE_TOP = "31vh";
+const TITLE_ABSOLUTE_TOP_PX = Math.round(DESIGN_CANVAS_H * 0.31);
+const LIST_MAX_RENDER_WIDTH_PX = Math.min(LIST_MAX_WIDTH_PX, DESIGN_CANVAS_W - 112);
 /**
  * Shifts the stats list + disclaimer upward (px). Tune until the layout looks right.
  * Does not move the title.
@@ -402,7 +404,7 @@ export const RoiVisualTrustScene: React.FC = () => {
           style={{
             flexShrink: 0,
             width: "100%",
-            paddingTop: TITLE_BLOCK_PADDING_TOP,
+            paddingTop: TITLE_BLOCK_PADDING_TOP_PX,
             paddingBottom: TITLE_TO_STATS_GAP_PX,
             pointerEvents: "none",
           }}
@@ -415,7 +417,7 @@ export const RoiVisualTrustScene: React.FC = () => {
             position: "absolute",
             left: 56,
             right: 56,
-            top: TITLE_ABSOLUTE_TOP,
+            top: TITLE_ABSOLUTE_TOP_PX,
             display: "flex",
             justifyContent: "center",
             opacity: 1 - exitP,
@@ -431,7 +433,7 @@ export const RoiVisualTrustScene: React.FC = () => {
               alignItems: "baseline",
               gap: "0.22em",
               width: "100%",
-              maxWidth: `min(${LIST_MAX_WIDTH_PX}px, calc(100vw - 112px))`,
+              maxWidth: LIST_MAX_RENDER_WIDTH_PX,
               fontFamily: manropeFontFamily,
               fontSize: TITLE_FONT_SIZE,
               fontWeight: 300,
@@ -462,7 +464,7 @@ export const RoiVisualTrustScene: React.FC = () => {
             justifyContent: "center",
             gap: 10,
             width: "100%",
-            maxWidth: `min(${LIST_MAX_WIDTH_PX}px, calc(100vw - 112px))`,
+            maxWidth: LIST_MAX_RENDER_WIDTH_PX,
             marginLeft: "auto",
             marginRight: "auto",
             minHeight: 0,

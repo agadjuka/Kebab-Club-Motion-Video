@@ -37,6 +37,8 @@ const VIDEO_ENTER_START = LAST_WORD_ENTER_FRAME + 6;
 /** Local frame where title exits (~global 1087 when this scene starts at 1025). */
 const TEXT_EXIT_START_LOCAL = 62;
 const TEXT_EXIT_END_LOCAL = 84;
+const TEXT_EXIT_X_PX = -920;
+const TEXT_EXIT_Y_PX = -48;
 const VIDEO_SOURCE_FRAMES = 180; // video3.mp4 ~ 6s @ 30fps
 const VIDEO_EXIT_FRAMES = 10;
 const VIDEO_FINAL_Y_OFFSET = -14;
@@ -121,22 +123,22 @@ export const TryForFreeWebsiteScene: React.FC = () => {
   const textExitP = interpolate(frame, [TEXT_EXIT_START_LOCAL, TEXT_EXIT_END_LOCAL], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.bezier(0.12, 0.85, 0.22, 1),
+    easing: Easing.inOut(Easing.cubic),
   });
   const textExitOpacity = 1 - textExitP;
-  const textExitY = interpolate(textExitP, [0, 1], [0, -72], {
+  const textExitY = interpolate(textExitP, [0, 1], [0, TEXT_EXIT_Y_PX], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const textExitScale = interpolate(textExitP, [0, 1], [1, 0.92], {
+  const textExitScale = interpolate(textExitP, [0, 1], [1, 0.98], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const textExitX = interpolate(textExitP, [0, 1], [0, -1120], {
+  const textExitX = interpolate(textExitP, [0, 1], [0, TEXT_EXIT_X_PX], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const textExitBlur = interpolate(textExitP, [0, 1], [0, 10], {
+  const textExitBlur = interpolate(textExitP, [0, 1], [0, 4], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -246,6 +248,7 @@ export const TryForFreeWebsiteScene: React.FC = () => {
             filter: textExitBlur > 0.1 ? `blur(${textExitBlur}px)` : undefined,
             transform: `translateX(${textExitX}px) translateY(${textExitY}px) scale(${textExitScale})`,
             transformOrigin: "50% 50%",
+            willChange: "transform, opacity, filter",
           }}
         >
           <div
