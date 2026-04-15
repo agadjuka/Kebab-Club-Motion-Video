@@ -251,7 +251,7 @@ export const SevenDayTrialScene: React.FC = () => {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: "20%",
+          bottom: "34%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",

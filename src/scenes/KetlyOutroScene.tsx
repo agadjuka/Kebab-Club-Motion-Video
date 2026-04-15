@@ -56,9 +56,11 @@ const POP_END = 34;
 const RESOLVE_END = 48;
 /** Burst under logo (hides swap). */
 const SWAP_FLASH_FRAMES = 2;
-/** Logo moves to upper third after resolve settles. */
+/** Logo moves up after resolve settles (more negative = higher final position). */
 const LOGO_MOVE_START = 50;
 const LOGO_MOVE_END = 64;
+/** Final vertical offset (px) after `LOGO_MOVE_END` (more negative = higher). */
+const LOGO_LIFT_END_PX = -420;
 /** Stagger 0.1s between rows. */
 const CONTACT_STAGGER_FRAMES = 3;
 const CONTACT_ROW_FRAMES = 14;
@@ -180,7 +182,7 @@ export const KetlyOutroScene: React.FC = () => {
   const logoLiftPx =
     frame < LOGO_MOVE_START
       ? 0
-      : interpolate(frame, [LOGO_MOVE_START, LOGO_MOVE_END], [0, -210], {
+      : interpolate(frame, [LOGO_MOVE_START, LOGO_MOVE_END], [0, LOGO_LIFT_END_PX], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
           easing: Easing.out(Easing.cubic),
@@ -433,12 +435,12 @@ export const KetlyOutroScene: React.FC = () => {
           position: "absolute",
           left: 0,
           right: 0,
-          top: "59%",
+          top: "55%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           gap: 16,
-          marginTop: 12,
+          marginTop: 10,
           zIndex: 17,
           opacity: sceneOpacity,
           pointerEvents: "none",
