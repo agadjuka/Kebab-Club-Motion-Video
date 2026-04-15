@@ -124,7 +124,7 @@ const TITLE_BLOCK_PADDING_TOP = "10vh";
 const TITLE_TO_STATS_GAP_PX = 24;
 const TITLE_LINE_BOX_PX = Math.round(TITLE_FONT_SIZE * 1.15);
 /** Lower than the old in-flow title band without stealing space from the stats block */
-const TITLE_ABSOLUTE_TOP = "26vh";
+const TITLE_ABSOLUTE_TOP = "31vh";
 /**
  * Shifts the stats list + disclaimer upward (px). Tune until the layout looks right.
  * Does not move the title.
