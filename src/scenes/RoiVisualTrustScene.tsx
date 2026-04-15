@@ -116,9 +116,15 @@ const FOOTNOTE_REVEAL_FRAMES = 16;
 const DISCLAIMER_TEXT =
   "* PROJECTED PERFORMANCE METRICS BASED ON INDUSTRY BENCHMARKS FOR AI VIRTUAL TRY-ON ENGAGEMENT.";
 
-/** Title stays in the upper band; stats + footnote center in the space below. */
+/**
+ * In-flow reserve only (invisible): same vertical space as the old title block so stats rows stay put.
+ * The visible title is absolutely positioned — changing `TITLE_ABSOLUTE_TOP` does not move the list.
+ */
 const TITLE_BLOCK_PADDING_TOP = "10vh";
 const TITLE_TO_STATS_GAP_PX = 24;
+const TITLE_LINE_BOX_PX = Math.round(TITLE_FONT_SIZE * 1.15);
+/** Lower than the old in-flow title band without stealing space from the stats block */
+const TITLE_ABSOLUTE_TOP = "26vh";
 /**
  * Shifts the stats list + disclaimer upward (px). Tune until the layout looks right.
  * Does not move the title.
@@ -392,15 +398,29 @@ export const RoiVisualTrustScene: React.FC = () => {
         }}
       >
         <div
+          aria-hidden
           style={{
             flexShrink: 0,
             width: "100%",
-            display: "flex",
-            justifyContent: "center",
             paddingTop: TITLE_BLOCK_PADDING_TOP,
             paddingBottom: TITLE_TO_STATS_GAP_PX,
+            pointerEvents: "none",
+          }}
+        >
+          <div style={{ height: TITLE_LINE_BOX_PX }} />
+        </div>
+
+        <div
+          style={{
+            position: "absolute",
+            left: 56,
+            right: 56,
+            top: TITLE_ABSOLUTE_TOP,
+            display: "flex",
+            justifyContent: "center",
             opacity: 1 - exitP,
             transform: `translateY(${-10 * exitP}px)`,
+            zIndex: 11,
           }}
         >
           <div
