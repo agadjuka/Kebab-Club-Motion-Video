@@ -1,0 +1,27 @@
+{{- 'vyon-widget.css' | asset_url | stylesheet_tag -}}
+{{- 'vyon-instructions.css' | asset_url | stylesheet_tag -}}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script>
+  window._vyonCosmosUrl = '{{ 'Cosmos.json' | asset_url }}';
+  window._vyonInstAssets = {
+    img1: '{{ 'inst-1.jpg' | asset_url }}',
+    img2: '{{ 'inst-2.jpg' | asset_url }}',
+    img3: '{{ 'inst-3.jpg' | asset_url }}',
+    img4: '{{ 'inst-4.jpg' | asset_url }}',
+    img5: '{{ 'inst-5.jpg' | asset_url }}',
+    img6: '{{ 'inst-6.jpg' | asset_url }}'
+  };
+</script>
+
+{{- 'vyon-instructions.js' | asset_url | script_tag -}}
+{{- 'vyon-widget.js' | asset_url | script_tag -}}
+{{- 'cart-inject.js' | asset_url | script_tag -}}
+
+{% schema %}
+{
+  "name": "VYON Cart Drawer",
+  "target": "body"
+}
+{% endschema %}
